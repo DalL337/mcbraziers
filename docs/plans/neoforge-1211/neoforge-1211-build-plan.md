@@ -803,7 +803,8 @@ models draw wrong, ADR-007's fallback is taken and recorded.
 >   yes for lit, fire, a connection, placement, facing and signal fire.
 >   With the line that tells the game taken out, the file restored from a
 >   copy and its hash compared: no for all six.
-> - CI on pull request #19.
+> - CI on pull request #19: passed, with the 58 game tests and the unit
+>   tests, the job taking 1 minute 42 seconds (run 46182763310).
 >
 > **Not checked in this slice:**
 >
