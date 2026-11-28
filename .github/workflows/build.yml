@@ -1,4 +1,5 @@
-# Builds the NeoForge 1.21.1 port of MC Braziers on every pull request into the port branch and on the branch itself.
+# Builds and tests the NeoForge 1.21.1 port of MC Braziers on every pull request into the port branch and on the
+# branch itself.
 # Pinned actions and the security reviews: docs/TOOLING.md (NeoForge 1.21.1 Stack; Dev Tools, CI).
 name: Build
 
@@ -30,10 +31,9 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      # Prepares the game and compiles the mod. The unit tests and the headless game tests come back in slice 4 of
-      # the port. javac reports warnings without failing, so this step fails on them itself: the check suite allows
-      # none.
-      - name: Build
+      # Prepares the game and compiles the mod, then runs the unit tests and, on a headless server, the game tests.
+      # javac reports warnings without failing, so this step fails on them itself: the check suite allows none.
+      - name: Build and test
         shell: bash
         run: |
           ./gradlew build --stacktrace 2>&1 | tee build.log

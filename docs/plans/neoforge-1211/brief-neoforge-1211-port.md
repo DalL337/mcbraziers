@@ -400,6 +400,12 @@ game's code, and each has a slice that proves or replaces it:
 > unchanged, the loot tables do not. Both are in
 > [the build plan](neoforge-1211-build-plan.md), slice 3 addendum.
 
+> **Addendum (2026-11-28, slice 4 built):** Item 2 is now answered in full:
+> the game tests run as a second mod, loaded only by the game-test run.
+> Item 7 was looked for again in NeoForge 21.1.266 and stands: it has no
+> client game tests. Both are in
+> [the build plan](neoforge-1211-build-plan.md), slice 4 addendum.
+
 ## Open Questions
 
 They are the owner's, and are listed in

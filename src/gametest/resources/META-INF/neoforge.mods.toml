@@ -1,0 +1,17 @@
+# The game tests of MC Braziers, as a mod of their own. Only the game-test run loads it; it is never shipped.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "mcbraziers_gametest"
+# Not the mod's version: this mod is never released, so it does not follow MC Braziers' version.
+version = "1"
+displayName = "MC Braziers game tests"
+
+[[dependencies.mcbraziers_gametest]]
+modId = "mcbraziers"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

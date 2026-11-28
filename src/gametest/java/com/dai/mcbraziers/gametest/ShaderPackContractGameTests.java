@@ -2,14 +2,16 @@ package com.dai.mcbraziers.gametest;
 
 import com.dai.mcbraziers.block.BrazierBlock;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The names shader packs match to give braziers coloured light ({@code docs/plans/shaders/brief-shader-pack-contract.md}).
@@ -17,6 +19,8 @@ import net.minecraft.world.level.block.state.properties.Property;
  * the Photon PR (sixthsurge/photon#692) uses the same entries. Each is resolved the way Iris resolves it: the tag by id
  * from the live registry, each filter's property by name, and its value with {@link Property#getValue(String)}.
  */
+@GameTestHolder(ModGameTests.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public class ShaderPackContractGameTests {
 
     // %mcbraziers:braziers:fire=<fire>:lit=true, one entry per fire type
@@ -25,9 +29,9 @@ public class ShaderPackContractGameTests {
     // mcbraziers:copper_campfire:lit=true and mcbraziers:amethyst_campfire:lit=true
     private static final List<String> CAMPFIRES = List.of("mcbraziers:copper_campfire", "mcbraziers:amethyst_campfire");
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void brazierTagEntriesMatchEveryBrazier(GameTestHelper helper) {
-        TagKey<Block> tag = TagKey.create(Registries.BLOCK, Identifier.parse(BRAZIER_TAG));
+        TagKey<Block> tag = TagKey.create(Registries.BLOCK, ResourceLocation.parse(BRAZIER_TAG));
         int tagged = 0;
         for (Block block : BuiltInRegistries.BLOCK) {
             String id = BuiltInRegistries.BLOCK.getKey(block).toString();
@@ -46,10 +50,10 @@ public class ShaderPackContractGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void campfireEntriesMatch(GameTestHelper helper) {
         for (String id : CAMPFIRES) {
-            Block block = BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id)).orElse(null);
+            Block block = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).orElse(null);
             helper.assertTrue(block != null, "no block " + id);
             assertFilterMatches(helper, block, id, "lit", "true");
         }

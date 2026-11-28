@@ -12,18 +12,22 @@ import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.DeferredBlock;
 
 /**
  * The brazier blocks' state count and saved form ({@code docs/adrs/012-block-state-diet.md}). The game builds
  * a block state for every combination of a block's properties, so one more property doubles the count. The
  * numbers here are the ADR's: change the ADR first, then the test.
  */
+@GameTestHolder(ModGameTests.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public class BlockStateBudgetGameTests {
 
     /** ADR-012, decision 2: the campfire's 32 states x 4 fire types x 3 placements (floor, floor closed, wall) x 16 joins. */
@@ -33,9 +37,7 @@ public class BlockStateBudgetGameTests {
     /** PRD: 8 copper aging and wax states, then iron, diamond, obsidian, crying obsidian, prismarine, netherite. */
     private static final int BRAZIERS = 14;
 
-    private static final Block IRON_BRAZIER = ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.IRON, ""));
-
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void eachBrazierBlockKeepsToItsStateCount(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
         countStates(ModBlocks.BRAZIERS, STATES_PER_BRAZIER, problems);
@@ -48,11 +50,11 @@ public class BlockStateBudgetGameTests {
         helper.succeed();
     }
 
-    private static void countStates(Map<BrazierVariant, Block> blocks, int expected, List<String> problems) {
+    private static void countStates(Map<BrazierVariant, DeferredBlock<BrazierBlock>> blocks, int expected, List<String> problems) {
         blocks.forEach((variant, block) -> {
-            int states = block.getStateDefinition().getPossibleStates().size();
+            int states = block.get().getStateDefinition().getPossibleStates().size();
             if (states != expected) {
-                problems.add(block + " has " + states);
+                problems.add(block.get() + " has " + states);
             }
         });
     }
@@ -64,9 +66,9 @@ public class BlockStateBudgetGameTests {
      * back as it was, a closed floor brazier reads back open, and a hanging brazier reads back as an open
      * floor brazier, keeping its fire and lit state.
      */
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void statesSavedBeforeTheCutReadBackAsTheAdrSays(GameTestHelper helper) {
-        BlockState lit = IRON_BRAZIER.defaultBlockState()
+        BlockState lit = ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.IRON, "")).get().defaultBlockState()
                 .setValue(BrazierBlock.FIRE, BrazierFire.SOUL).setValue(CampfireBlock.LIT, true);
 
         BlockState wall = lit.setValue(BrazierBlock.MOUNT, BrazierMount.WALL).setValue(CampfireBlock.FACING, Direction.SOUTH);
@@ -81,7 +83,7 @@ public class BlockStateBudgetGameTests {
     /** Saves {@code state}, rewrites its placement and grate the way the old two properties stored them, and reads it back. */
     private static void assertReadsBack(GameTestHelper helper, BlockState state, String oldPlacement, String oldClosed,
             BlockState expected, String what) {
-        JsonElement saved = BlockState.FULL_CODEC.encodeStart(JsonOps.INSTANCE, state).getOrThrow();
+        JsonElement saved = BlockState.CODEC.encodeStart(JsonOps.INSTANCE, state).getOrThrow();
         JsonObject properties = savedProperties(saved);
         properties.addProperty("placement", oldPlacement);
         properties.addProperty("closed", oldClosed);

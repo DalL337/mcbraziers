@@ -2,6 +2,8 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision: as proposed. Slice 4 built the
+  harness the same day (pull request #16).
 - 2026-11-27 — Proposed — drafted with the port plan; awaiting the owner's
   decision.
 
@@ -100,3 +102,10 @@ project's verification rules, beside `main`'s.
 
 - Brief, Not Verified 7: slice 4 looks once more for client game-test support
   on NeoForge 1.21.1. If it exists, this ADR is amended before slice 5.
+
+> **Addendum (2026-11-28, slice 4 built):** Looked for again in NeoForge
+> 21.1.266 itself, and not found. Its development setup defines five kinds
+> of run (client, server, data, game-test server, and unit tests with the
+> game loaded), and its game-test code is server-side only. Decision 4
+> stands, and this ADR is not amended. The branch's check suite (decision
+> 5) is recorded in the project's verification rules.

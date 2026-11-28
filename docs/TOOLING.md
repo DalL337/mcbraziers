@@ -202,7 +202,7 @@ Not shipped in the mod.
 |---|---|---|---|---|
 | Blockbench (desktop) | Model and texture editor for the mod's assets | 5.0.7, updated by the owner | GPL-3.0 | from existing state, 2026-10-18 |
 | Blockbench MCP headless server | Lets Claude Code read, edit, validate, convert, and render Blockbench models without the app | 1.10.1, pinned (below) | GPL-3.0 | owner decision, 2026-10-18 |
-| JUnit (Jupiter + Platform launcher) | Runs the recipe contract test in `./gradlew build` | ~~6.1.3 through `junit-bom`, pinned in `gradle.properties` (`junit_version`)~~ → on this branch, out of the build since 2026-11-28; it returns with the unit tests in slice 4 of the port | EPL-2.0 | fast path, 2026-10-18 |
+| JUnit (Jupiter + Platform launcher) | Runs the recipe contract test in `./gradlew build` | ~~6.1.3 through `junit-bom`, pinned in `gradle.properties` (`junit_version`)~~ → ~~on this branch, out of the build since 2026-11-28; it returns with the unit tests in slice 4 of the port~~ → back in this branch's build since slice 4, 2026-11-28: 6.1.3 through `junit-bom`, pinned in `gradle.properties` (`junit_version`). It runs the cooking-steps unit test; the recipe contract test returns in slice 9. Maven Central serves JUnit's own groups only | EPL-2.0 | fast path, 2026-10-18 |
 | Node.js | Runs the LORE checks and the brazier art generator (`tools/art`) | 24.14 on the owner's machine; the scripts use only Node's built-in modules, no npm packages | MIT | from existing state, 2026-10-18 |
 | GitHub Actions | CI: `.github/workflows/build.yml` runs `./gradlew build` ~~on pull requests and on `main`~~ → on this branch since 2026-11-28, on pull requests into `mc/1.21.1-neoforge` and on pushes to it | runner `ubuntu-24.04`; actions pinned by commit (below) | — (GitHub service) | owner decision, 2026-10-18 |
 | `actions/checkout` | Checks out the repository in CI | v7.0.1, pinned to commit `3d3c42e5aac5ba805825da76410c181273ba90b1` | MIT | owner decision, 2026-10-18 |
@@ -277,6 +277,15 @@ Not shipped in the mod.
 > applies NeoForge's ready-made patches to the game's jars instead, so the
 > first run built in 49 seconds (run 46154470492, pull request #14). Until
 > slice 4 of the port brings the tests back, CI compiles and packages only.
+
+> **Addendum (2026-11-28, slice 4: CI runs the tests):** `./gradlew build`
+> now also runs the unit tests and, on a headless game-test server, the game
+> tests, so CI does too. The plugin fetches the game's assets for every kind
+> of run, the server ones included, so a CI run whose cache is cold downloads
+> them from Mojang (3,890 files, 790 MiB) before the tests start. The first
+> such run built in 1 minute 34 seconds (run 46160383302, pull request #16).
+> The files are checked against Mojang's own hashes, as the toolchain review
+> describes.
 
 ### Blockbench MCP Headless Server (added 2026-10-18, owner decision)
 
