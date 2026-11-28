@@ -136,3 +136,12 @@ reviews it before the first build and records the result in the branch's
 
 - Brief, Not Verified 1 and 2: whether the repository's Gradle version and
   the two-source-set mod work under ModDevGradle. Slice 2 answers both.
+
+> **Addendum (2026-11-28, slice 2 built):** Both work. Decision 4: the
+> wrapper stays at Gradle 9.7.1. Decision 6: the mod is `main` plus
+> `client`, and the fallback was not needed; the game tests as a second mod
+> are still to be shown in slice 4. Decisions 1 and 2: the builds pinned on
+> the day are NeoForge 21.1.266 and ModDevGradle 2.0.148. Decision 7: the
+> mixin files are declared in the metadata from the slices that port their
+> classes, 3 and 6. Detail: the build plan's slice 2 addendum and
+> `docs/TOOLING.md`.

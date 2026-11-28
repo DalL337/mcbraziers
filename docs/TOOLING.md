@@ -20,6 +20,11 @@ in this file (`lore/policies/tooling.md` §4).
 
 ## Mod Stack
 
+> **Addendum (2026-11-28, NeoForge 1.21.1 port, slice 2):** On the
+> `mc/1.21.1-neoforge` branch this section is history. It describes the
+> Fabric build, which lives on `main`. The stack this branch builds with is
+> in [NeoForge 1.21.1 Stack](#neoforge-1211-stack) below.
+
 Recorded from existing state, 2026-10-18 (brownfield seed,
 `lore/policies/tooling.md` §6). Versions come from `gradle.properties`,
 `build.gradle`, and `gradle/wrapper/gradle-wrapper.properties`; licenses from
@@ -58,6 +63,137 @@ Struck values were superseded by the 26.3 port on 2026-10-18 (addenda below).
 > missing JDK fails the build instead of downloading one. Evidence: local
 > research journal `.research/2026-10-18-port-26-3.md`.
 
+## NeoForge 1.21.1 Stack
+
+Added 2026-11-28, owner decision
+([ADR-002](adrs/002-neoforge-1211-build-stack.md), accepted 2026-11-28),
+built in slice 2 of
+[the port's build plan](plans/neoforge-1211/neoforge-1211-build-plan.md).
+This is the stack of the `mc/1.21.1-neoforge` branch. Versions come from
+`gradle.properties` and `gradle/wrapper/gradle-wrapper.properties`.
+Publication dates are each file's `Last-Modified` on NeoForge's Maven
+repository, and licenses are each project's license file on GitHub, all read
+on 2026-11-28.
+
+| Item | Role | Version and pinning | License |
+|---|---|---|---|
+| Java | Language; bytecode target | release 21, which Minecraft 1.21.1 runs on. The Gradle daemon is pinned to a local Java 21 by `gradle/gradle-daemon-jvm.properties`, and `gradle.properties` turns off Gradle's JDK download | — |
+| Minecraft | Game target | 1.21.1 | proprietary (not checked) |
+| NeoForge | Mod loader and API: the platform the mod runs on | 21.1.266, published 2026-11-12; pinned exactly (`neo_version`) | LGPL-2.1; not bundled |
+| ModDevGradle | Gradle plugin `net.neoforged.moddev`: prepares the game for development and starts it | 2.0.148, published 2026-09-29; pinned exactly (`moddev_version`) | LGPL-2.1; dev-only |
+| NeoForm Runtime | The tool the plugin runs to download, decompile and rebuild the game | 2.0.31, published 2026-09-11; fixed by the plugin's version | LGPL-2.1; dev-only |
+| Mojang's names | Readable names for the game's code | Come with the game setup; Parchment's parameter names are not added | Mojang's terms, in the file's own header: use for development; not to be redistributed complete and unmodified. The mod ships none of it |
+| Gradle | Build tool | 9.7.1 via the wrapper, the same as `main`, with `distributionSha256Sum` pinned (first-build addendum below) | Apache-2.0 |
+
+Both pins follow the project's age rule: a build is pinned only once it is
+two weeks old. On 2026-11-28 that ruled out NeoForge 21.1.267 (11 days old)
+and 21.1.268 (2 days), and ModDevGradle 2.0.149 (2 days).
+
+Not carried over from the Fabric build: Fabric Loader, Fabric API and Fabric
+Loom. Mixin and MixinExtras come with NeoForge, at versions the NeoForge
+build fixes (Mixin `0.16.4+mixin.0.8.7`, MixinExtras 0.5.5). Nothing is
+bundled into the mod, so the license allowlist needs no exception.
+
+### Toolchain Review Before First Use (2026-11-28)
+
+ModDevGradle downloads tools and runs them on the machine that builds, which
+is a new place where third-party code runs (`lore/policies/security.md`
+Rule 1, ADR-002 decision 10). This review was written before the first build
+on the branch. It rests on reading the plugin's and NeoForm Runtime's source
+jars and the module files on NeoForge's Maven repository; nothing was run to
+produce it. Evidence: local research journal
+`.research/2026-11-28-neoforge-1211-slice2-build-foundation.md`.
+
+- **What a build downloads:**
+  - *The plugin*, from the Gradle Plugin Portal, with one library it depends
+    on (`gradle-idea-ext` 1.2, JetBrains, Apache-2.0).
+  - *NeoForge 21.1.266 and what it names*, from
+    `maven.neoforged.net/releases`: the loader, Mixin, and the libraries the
+    game setup needs.
+  - *The game's own libraries*, from Mojang's `libraries.minecraft.net`.
+  - *Minecraft 1.21.1 itself*, from Mojang's servers: the client and server
+    jars, the name map, and the assets.
+- **What a build runs:**
+  - *The plugin*, inside Gradle.
+  - *NeoForm Runtime*, as a separate Java 21 process. It runs the tools that
+    turn Mojang's jars into a game the mod can compile against: a merger, a
+    renamer, the Vineflower decompiler 1.10.1, a patcher, and the Java
+    compiler.
+  - *The game*, when a run task is started (`runClient`, `runServer`). That
+    opens a window or a server console; it is never hidden.
+- **Where it writes:** Gradle's user folder (`caches/neoformruntime`), the
+  project's `build/` and `run/` folders, and `.vscode/launch.json` when
+  VS Code itself runs Gradle. All but the first are ignored by git.
+- **What is pinned:**
+  - The two versions in `gradle.properties`. Between them they fix every
+    tool: the plugin names NeoForm Runtime 2.0.31 and its tools by exact
+    version, and NeoForge 21.1.266 names the game setup
+    (`1.21.1-20240808.144430`), the loader (FancyModLoader 4.0.45) and its
+    libraries by exact version.
+  - The Gradle distribution (`distributionSha256Sum`) and, in CI, the wrapper
+    jar's checksum.
+- **What is verified:**
+  - The plugin jar the Plugin Portal serves has the sha256 NeoForge
+    publishes for it on its own repository
+    (`e4cab1e28fcede52101ffc5bb5052fe8a4dd41b699992c52c8ec1c267e306017`),
+    checked once on 2026-11-28.
+  - NeoForm Runtime checks each file it downloads from Mojang against the
+    SHA-1 in Mojang's own manifests, and fails on a mismatch.
+- **No JDK is downloaded.** The starter project applies a plugin that
+  downloads JDKs (`foojay-resolver-convention`); this build leaves it out
+  and sets `org.gradle.java.installations.auto-download=false`. A missing
+  Java 21 fails the build.
+- **Not followed from the starter project:** its unpinned GitHub Actions,
+  its unpinned Gradle wrapper checksum, and its newest-build NeoForge
+  version.
+- **Residual risk:**
+  - Gradle does not check the hash of the plugin, of NeoForge, or of the
+    libraries and tools they name. A compromised file on the Plugin Portal,
+    on NeoForge's Maven or on Mojang's library server would run in the build
+    or in the game. `main` has the same exposure with Fabric's repositories.
+    Gradle's dependency verification would close it for both builds; it is
+    not adopted, and adopting it is an owner decision.
+  - Mojang's launcher manifest, the list NeoForm Runtime starts from, has no
+    hash to check against. It is trusted over HTTPS.
+  - The age rule is applied to the two pins by hand. What they name is at
+    least as old, because each was published before the build that names
+    it. Nothing in the build enforces the rule.
+  - The game itself contacts Mojang's services when it runs, as any copy of
+    Minecraft does. NeoForge's update check is on by default
+    (`versionCheck = true` in `run/config/fml.toml`).
+- **Upgrades:** moving either pin repeats this review for what the new
+  version names.
+
+> **Addendum (2026-11-28, first build and first runs, slice 2):** What the
+> review expected held. What running it added:
+>
+> - **Gradle stays at 9.7.1**, the wrapper `main` pins
+>   (`distributionSha256Sum`
+>   `acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a`,
+>   wrapper jar sha256
+>   `7a9ce74cff467ca1bf60a4fcd9f05185acceda4d0f382434d393e17864262c5d`).
+>   ModDevGradle 2.0.148 works with it; the starter project's 9.2.1 was not
+>   needed.
+> - **Sizes and times on the owner's machine:** the first build prepared the
+>   game in about four minutes. The first run then downloaded the game's
+>   assets once, 3,890 files and 790 MiB, into Gradle's user folder; this
+>   happens before a server run too.
+> - **A development server listens on port 25565 without checking
+>   accounts** while it runs (the game's "offline mode", its default here).
+>   It runs only while `./gradlew runServer` does.
+> - **A development server needs no `eula.txt`.** The game counts the EULA
+>   as agreed in a development run; the build writes no such file.
+> - **No update check showed in the logs** of the development runs, though
+>   the setting is on.
+> - `.vscode/launch.json` was not written by builds started from a terminal.
+>   The plugin writes it only when VS Code itself runs Gradle.
+>
+> Two sentences of the review above were corrected after the runs, on these
+> last two points: it had said that NeoForge checks for its own updates, and
+> that the launch file is written whenever Gradle runs under VS Code.
+>
+> Evidence: the same journal, steps 14 to 20.
+
 ## Dev Tools
 
 Not shipped in the mod.
@@ -66,11 +202,11 @@ Not shipped in the mod.
 |---|---|---|---|---|
 | Blockbench (desktop) | Model and texture editor for the mod's assets | 5.0.7, updated by the owner | GPL-3.0 | from existing state, 2026-10-18 |
 | Blockbench MCP headless server | Lets Claude Code read, edit, validate, convert, and render Blockbench models without the app | 1.10.1, pinned (below) | GPL-3.0 | owner decision, 2026-10-18 |
-| JUnit (Jupiter + Platform launcher) | Runs the recipe contract test in `./gradlew build` | 6.1.3 through `junit-bom`, pinned in `gradle.properties` (`junit_version`) | EPL-2.0 | fast path, 2026-10-18 |
+| JUnit (Jupiter + Platform launcher) | Runs the recipe contract test in `./gradlew build` | ~~6.1.3 through `junit-bom`, pinned in `gradle.properties` (`junit_version`)~~ → on this branch, out of the build since 2026-11-28; it returns with the unit tests in slice 4 of the port | EPL-2.0 | fast path, 2026-10-18 |
 | Node.js | Runs the LORE checks and the brazier art generator (`tools/art`) | 24.14 on the owner's machine; the scripts use only Node's built-in modules, no npm packages | MIT | from existing state, 2026-10-18 |
-| GitHub Actions | CI: `.github/workflows/build.yml` runs `./gradlew build` on pull requests and on `main` | runner `ubuntu-24.04`; actions pinned by commit (below) | — (GitHub service) | owner decision, 2026-10-18 |
+| GitHub Actions | CI: `.github/workflows/build.yml` runs `./gradlew build` ~~on pull requests and on `main`~~ → on this branch since 2026-11-28, on pull requests into `mc/1.21.1-neoforge` and on pushes to it | runner `ubuntu-24.04`; actions pinned by commit (below) | — (GitHub service) | owner decision, 2026-10-18 |
 | `actions/checkout` | Checks out the repository in CI | v7.0.1, pinned to commit `3d3c42e5aac5ba805825da76410c181273ba90b1` | MIT | owner decision, 2026-10-18 |
-| `actions/setup-java` | Installs Temurin Java 25 in CI and caches Gradle's files | v6.0.1, pinned to commit `de7274f081f381c8f8158605e0321c36c376e2e6` | MIT | owner decision, 2026-10-18 |
+| `actions/setup-java` | Installs Temurin Java ~~25~~ → 21 (this branch, 2026-11-28) in CI and caches Gradle's files | v6.0.1, pinned to commit `de7274f081f381c8f8158605e0321c36c376e2e6` | MIT | owner decision, 2026-10-18 |
 
 > **Addendum (2026-10-18, art generator):** `tools/art/brazier-art.mjs` writes
 > the brazier textures and floor part models (`docs/plans/art/copper-brazier-art.md`).
@@ -130,6 +266,17 @@ Not shipped in the mod.
   bit, which Windows doesn't track, so Linux could not run it. The bit is now
   set.
 - **Rationale:** local research journal `.research/2026-10-18-ci-github-actions.md`.
+
+> **Addendum (2026-11-28, the port branch's workflow):** `mc/1.21.1-neoforge`
+> carries its own copy of the workflow: Java 21, on pushes to the branch and
+> on pull requests into it, with the same two pinned actions, runner image
+> and wrapper check. The review above holds for it, with one change in what
+> runs: the build now runs NeoForm Runtime
+> ([toolchain review](#toolchain-review-before-first-use-2026-11-28)). In CI
+> the plugin does not decompile the game. It sees the `CI` variable and
+> applies NeoForge's ready-made patches to the game's jars instead, so the
+> first run built in 49 seconds (run 46154470492, pull request #14). Until
+> slice 4 of the port brings the tests back, CI compiles and packages only.
 
 ### Blockbench MCP Headless Server (added 2026-10-18, owner decision)
 

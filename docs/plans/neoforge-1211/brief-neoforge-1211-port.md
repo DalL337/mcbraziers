@@ -383,6 +383,12 @@ game's code, and each has a slice that proves or replaces it:
    files read; the search was not exhaustive (slice 4).
 8. The cost of 87,808 block states in the target pack (slices 7 and 10).
 
+> **Addendum (2026-11-28, slice 2 built):** Item 1 is answered: the build
+> runs on the repository's Gradle 9.7.1 wrapper. Item 2 is answered for
+> `main` plus `client`; the game tests as a second mod remain for slice 4.
+> How each was shown is in
+> [the build plan](neoforge-1211-build-plan.md), slice 2 addendum.
+
 ## Open Questions
 
 They are the owner's, and are listed in
