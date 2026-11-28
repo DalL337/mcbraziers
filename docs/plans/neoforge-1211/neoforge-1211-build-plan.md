@@ -958,7 +958,9 @@ The mod adds no copper bars and no nugget of its own.
 >   copper-fire braziers by the hundred, at 98.5% of the ramp's brightness,
 >   and in none of the iron one's; no picture has a soul flame colour. The
 >   log has no warning or error naming the mod.
-> - CI on pull request #20.
+> - CI on pull request #20: passed, with the unit tests and the 65 game
+>   tests in each of the two games, the job taking 2 minutes 5 seconds
+>   (run 46195791879). Slice 7's job, with one game, took 1 minute 42.
 >
 > **Not checked in this slice:**
 >
