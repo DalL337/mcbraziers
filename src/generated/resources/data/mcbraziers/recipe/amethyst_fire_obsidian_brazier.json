@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "obsidian_brazier",
+  "key": {
+    "B": {
+      "item": "mcbraziers:obsidian_bars"
+    },
+    "C": {
+      "item": "mcbraziers:amethyst_campfire"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "BCB",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mcbraziers:amethyst_fire_obsidian_brazier"
+  }
+}

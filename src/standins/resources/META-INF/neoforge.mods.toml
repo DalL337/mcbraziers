@@ -1,0 +1,13 @@
+# Stand-ins for another mod's copper content. Minecraft 1.21.1 has no copper bars and no copper nugget; a pack may
+# carry a mod that adds them under vanilla's own ids (ADR-008). This mod registers bare items under those ids, so
+# that the data run can write the copper recipes and one of the two game-test runs can craft with them. It is
+# never shipped.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "mcbraziers_standins"
+# Not the mod's version: this mod is never released.
+version = "1"
+displayName = "MC Braziers stand-ins for copper bars and nuggets"

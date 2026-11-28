@@ -8,10 +8,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LevelAccessor;
@@ -730,12 +733,16 @@ public class BrazierBlock extends CampfireBlock {
 
     // --- Support helpers ---
 
-    // Minecraft 1.21.1 has no minecraft:chains tag. Until slice 8 of the port reads both tags, a chain is a
-    // block in the c:chains tag, which NeoForge fills with vanilla's chain.
+    // A chain is a block in either chains tag (ADR-008, decision 5). NeoForge's c:chains holds vanilla's chain.
+    // minecraft:chains is vanilla's own tag from Minecraft 1.21.9 on; this game has none, but a mod that adds
+    // copper chains to 1.21.1 defines it and puts them there.
+    private static final TagKey<Block> MINECRAFT_CHAINS = TagKey.create(Registries.BLOCK, ResourceLocation.withDefaultNamespace("chains"));
+
     protected static boolean canSupportCeiling(LevelReader level, BlockPos abovePos) {
         BlockState aboveState = level.getBlockState(abovePos);
         return aboveState.isFaceSturdy(level, abovePos, Direction.DOWN)
                 || aboveState.is(Tags.Blocks.CHAINS)
+                || aboveState.is(MINECRAFT_CHAINS)
                 || aboveState.getBlock() instanceof BrazierBlock;
     }
 

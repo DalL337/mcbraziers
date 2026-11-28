@@ -12,6 +12,50 @@
         "#cfa0f3",
         "#fdf1ff"
       ]
+    },
+    {
+      "type": "mcbraziers:recolor",
+      "source": "minecraft:block/chain",
+      "sprite": "mcbraziers:block/copper_chain",
+      "ramp": [
+        "#84412b",
+        "#a75a40",
+        "#a75a40",
+        "#b26247"
+      ]
+    },
+    {
+      "type": "mcbraziers:recolor",
+      "source": "minecraft:block/chain",
+      "sprite": "mcbraziers:block/exposed_copper_chain",
+      "ramp": [
+        "#665849",
+        "#8f705b",
+        "#8f705b",
+        "#a87762"
+      ]
+    },
+    {
+      "type": "mcbraziers:recolor",
+      "source": "minecraft:block/chain",
+      "sprite": "mcbraziers:block/weathered_copper_chain",
+      "ramp": [
+        "#3e5e54",
+        "#497164",
+        "#497164",
+        "#6c975c"
+      ]
+    },
+    {
+      "type": "mcbraziers:recolor",
+      "source": "minecraft:block/chain",
+      "sprite": "mcbraziers:block/oxidized_copper_chain",
+      "ramp": [
+        "#3b6655",
+        "#3e816b",
+        "#3e816b",
+        "#4c9484"
+      ]
     }
   ]
 }

@@ -2,6 +2,6 @@
   "parent": "mcbraziers:block/brazier/ceiling_cage",
   "textures": {
     "body": "mcbraziers:block/copper_brazier",
-    "chain": "minecraft:block/chain"
+    "chain": "mcbraziers:block/copper_chain"
   }
 }

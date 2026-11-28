@@ -13,9 +13,12 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionHand;
@@ -27,9 +30,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -44,6 +49,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class HangingBrazierGameTests {
 
     private static final BrazierVariant IRON = new BrazierVariant(BrazierTier.IRON, "");
+
+    /** The chains tag vanilla has from Minecraft 1.21.9 on. On 1.21.1 it exists only where a mod's data defines it. */
+    private static final TagKey<Block> MINECRAFT_CHAINS = TagKey.create(Registries.BLOCK, ResourceLocation.withDefaultNamespace("chains"));
 
     private static Block hanging(BrazierTier tier, String prefix) {
         return ModBlocks.HANGING_BRAZIERS.get(new BrazierVariant(tier, prefix)).get();
@@ -97,6 +105,61 @@ public class HangingBrazierGameTests {
             helper.assertTrue(BrazierBlock.placementOf(placed) == BrazierPlacement.CEILING, "it should be hanging, got " + placed);
             helper.assertTrue(BrazierBlock.isClosed(placed), "a hanging brazier's grate is closed");
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = ModGameTests.EMPTY)
+    public void aHangingBrazierHoldsUnderABlockInEitherChainsTag(GameTestHelper helper) {
+        // ADR-008, decision 5: a hanging brazier hangs from a block in c:chains or in minecraft:chains.
+        // Vanilla's chain is in c:chains only. The end rod stands in for another mod's copper chain: the test
+        // mod's data puts it in minecraft:chains (src/gametest/resources/data/minecraft/tags/block/chains.json).
+        // Neither has an underside a block can hang from, so only the tags can be holding the brazier.
+        BlockState chain = Blocks.CHAIN.defaultBlockState();
+        BlockState chainTurned = chain.setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+        BlockState standIn = Blocks.END_ROD.defaultBlockState();
+        BlockState standInTurned = standIn.setValue(BlockStateProperties.FACING, Direction.DOWN);
+        helper.assertTrue(chain.is(Tags.Blocks.CHAINS) && !chain.is(MINECRAFT_CHAINS), "vanilla's chain should be in c:chains only");
+        helper.assertTrue(standIn.is(MINECRAFT_CHAINS) && !standIn.is(Tags.Blocks.CHAINS), "the end rod should be in minecraft:chains only");
+
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        List<List<BlockState>> supports = List.of(List.of(chain, chainTurned), List.of(standIn, standInTurned));
+        for (int i = 0; i < supports.size(); i++) {
+            BlockPos above = new BlockPos(1 + 3 * i, 3, 1);
+            BlockPos pos = above.below();
+            BlockState support = supports.get(i).get(0);
+            helper.setBlock(above, support);
+            helper.assertFalse(support.isFaceSturdy(helper.getLevel(), helper.absolutePos(above), Direction.DOWN),
+                    support.getBlock() + " should have no underside to hang from");
+
+            ModGameTests.placeAt(helper, player, new ItemStack(ModItems.brazierItem(IRON, BrazierFire.NORMAL)), above, Direction.DOWN);
+            helper.assertTrue(helper.getBlockState(pos).getBlock() == hanging(BrazierTier.IRON, ""),
+                    "the item should hang a brazier under " + support.getBlock() + ", got " + helper.getBlockState(pos));
+
+            // the block above changes to another state of itself: the brazier is asked again and is still held
+            helper.setBlock(above, supports.get(i).get(1));
+            helper.assertTrue(helper.getBlockState(pos).getBlock() == hanging(BrazierTier.IRON, ""),
+                    "the brazier should still hang under " + support.getBlock() + ", got " + helper.getBlockState(pos));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = ModGameTests.EMPTY)
+    public void aHangingBrazierFallsUnderABlockInNeitherChainsTag(GameTestHelper helper) {
+        // ADR-008, decision 5, the other way round. An oak fence is in neither tag and has no underside to hang
+        // from, so a brazier whose chain becomes a fence falls.
+        BlockPos above = new BlockPos(1, 3, 1);
+        BlockPos pos = above.below();
+        BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+        helper.assertTrue(!fence.is(Tags.Blocks.CHAINS) && !fence.is(MINECRAFT_CHAINS), "an oak fence should be in neither chains tag");
+
+        helper.setBlock(above, Blocks.CHAIN);
+        helper.setBlock(pos, hanging(BrazierTier.IRON, "").defaultBlockState());
+        helper.assertBlockPresent(hanging(BrazierTier.IRON, ""), pos);
+
+        helper.setBlock(above, fence);
+        helper.assertFalse(fence.isFaceSturdy(helper.getLevel(), helper.absolutePos(above), Direction.DOWN),
+                "an oak fence should have no underside to hang from");
+        helper.assertBlockPresent(Blocks.AIR, pos);
         helper.succeed();
     }
 

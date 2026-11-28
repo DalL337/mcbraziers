@@ -2,6 +2,10 @@
 
 ## Status
 
+- 2026-11-28 — Amended, for the NeoForge 1.21.1 branch only — conditions on the
+  copper recipes and 5 fallback recipes (84 recipe files; second amendment at the
+  end of Rules; ADR-008). The owner ratified the fallbacks' ids, groups and
+  unlocks the same day.
 - 2026-10-18 — Amended — crying obsidian bars and braziers, and amethyst fire (79 recipes;
   amendment at the end of Rules).
 - 2026-10-18 — Verified in game — the owner crafted the recipes in the 26.3 dev client:
@@ -129,6 +133,71 @@ Each rule is written to be checked automatically (see Enforcement).
 >   amethyst shard (R11).
 > - **R8:** waxing covers all four fires: 4 stages × 4 fires = 16.
 
+> **Amendment (2026-11-28, the NeoForge 1.21.1 branch only;
+> [ADR-008](../../adrs/008-neoforge-1211-copper-content.md), accepted by the
+> owner):** Minecraft 1.21.1 has no copper bars and no copper nugget. On the
+> branch `mc/1.21.1-neoforge` these rules replace the matching parts above;
+> the Fabric build's contract is unchanged. Vanilla facts were checked against
+> the Minecraft 1.21.1 game files. The recipe ids, groups and unlocks of the
+> five new recipes below were drafted with slice 8 of the port and are the
+> owner's to ratify with it.
+>
+> - **Conditions.** A recipe may carry a load condition, written in NeoForge's
+>   `neoforge:conditions` list. A recipe whose condition fails does not exist
+>   in that game: it cannot be crafted and is not in the recipe book. Its
+>   unlock file carries the same condition. Only the conditions named here are
+>   allowed, and every other recipe carries none.
+> - **R2:** the mod ships exactly **84** recipe files, the 79 above and 5
+>   fallbacks:
+>
+>   | Recipes | Files | Load when |
+>   |---|---|---|
+>   | Copper braziers: 8 bars items × 4 campfires | 32 | that recipe's bars item exists |
+>   | Plain copper brazier from ingots, one per campfire | 4 | `minecraft:copper_bars` does not exist |
+>   | Copper Campfire | 1 | the tag `c:nuggets/copper` is not empty |
+>   | Copper Campfire from an ingot | 1 | the tag `c:nuggets/copper` is empty |
+>   | Every other recipe | 46 | always |
+>   | **Total** | **84** | |
+>
+>   So a game in which a mod supplies all eight copper bars and a copper
+>   nugget has the Fabric build's 79 recipes and no other. A game with neither
+>   has 51: the 46, the 4 ingot braziers and the ingot campfire.
+> - **R5, copper.** The 32 copper brazier recipes are unchanged: 8 of
+>   `minecraft:<state>copper_bars` around the campfire. Each carries
+>   `neoforge:item_exists` for its own bars item.
+> - **R5a, new: the plain copper brazier from ingots.** Shaped
+>   `BBB / BCB / BBB` with `B` = `minecraft:copper_ingot` and `C` = each of the
+>   four campfires (R4) makes 1 plain copper brazier of that fire:
+>   `copper_brazier`, `soul_copper_brazier`, `copper_fire_copper_brazier`,
+>   `amethyst_fire_copper_brazier`. Each carries `neoforge:not` of
+>   `neoforge:item_exists` for `minecraft:copper_bars`. There is no ingot
+>   recipe for an aged or waxed copper brazier: without copper bars those come
+>   from aging in the world and from waxing (R8).
+> - **R7, Copper Campfire.** `N` is the tag `#c:nuggets/copper`, so any mod's
+>   copper nugget is taken. The recipe carries `neoforge:not` of
+>   `neoforge:tag_empty` for that tag. A second recipe has `N` =
+>   `minecraft:copper_ingot` and carries `neoforge:tag_empty` for the same
+>   tag. The Amethyst Campfire is unchanged.
+> - **R9:** every ingredient and result is a registered item or a tag, in
+>   vanilla 1.21.1 or the mod, except the copper bars, which exist where the
+>   recipe's condition holds.
+> - **R10:** checked against vanilla 1.21.1's recipes, for all 84.
+> - **R11:** an ingot brazier and the ingot campfire unlock from a copper
+>   ingot. The Copper Campfire unlocks from any item in `c:nuggets/copper`.
+> - **R12:** an ingot brazier is in the group `copper_brazier`, with the bars
+>   recipe it stands in for.
+> - **R13:** two recipes can now have the same result. The fallback takes the
+>   result's id with the ingredient it is made from, as vanilla names a second
+>   recipe for an item: `<result>_from_copper_ingots` for the four braziers,
+>   `copper_campfire_from_copper_ingot` for the campfire.
+> - **Enforcement on the branch** (ADR-009): the recipes are written by
+>   NeoForge data generation, `./gradlew runData`, into
+>   `src/generated/resources`. `RecipeContractTest` derives all 84 from these
+>   rules, conditions included, and compares the committed files. The game
+>   tests run twice, in a game without copper bars or a nugget and in one
+>   where a stand-in mod registers them, and check in each which recipes
+>   exist and that sample grids craft.
+
 ## Recipe Count
 
 | Kind | Count |
@@ -233,6 +302,10 @@ recipes, and the old brazier recipes.
 
 ## Decisions
 
+- 2026-11-28 (owner), for the NeoForge 1.21.1 branch: the five fallback
+  recipes keep the ids, groups and unlocks of the amendment of that day
+  (`<result>_from_copper_ingots`, `copper_campfire_from_copper_ingot`; the
+  group of the recipe each stands in for; unlocked by a copper ingot).
 - 2026-10-18 (owner): prefix naming (`soul_iron_brazier`, "Soul Iron Brazier").
 - 2026-10-18 (owner): each brazier's three fire variants share one recipe-book
   button.

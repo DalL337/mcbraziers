@@ -2,6 +2,16 @@
 
 ## Status
 
+- 2026-11-28 — Slice 8 built — the copper tier is whole: braziers hang
+  from either chains tag, copper fire has its own flame, hanging copper
+  braziers have copper-coloured chains, and the copper recipes load where
+  another mod supplies copper bars and a nugget, with ingot fallbacks
+  where none does (pull request #20). The owner accepted ADR-009 and
+  chose to port the recipe generator in this slice, so the recipes, the
+  recipe contract test and the recipe game tests are back; slice 9 keeps
+  the loot, tag and language generators.
+- 2026-11-28 — Slice 7 merged — pull request #19, on the owner's word, who
+  accepted the shared model with it (ADR-007, decision 6).
 - 2026-11-28 — Slice 7 built — the models draw on 1.21.1, and the client
   log has no missing model or texture from the mod (pull request #19).
   The first measurement found the cost ADR-010 was looking for: loaded
@@ -867,6 +877,112 @@ The mod adds no copper bars and no nugget of its own.
 
 **Acceptance:** all of the above; ADR-008 and the PRD agree with the build.
 
+> **Addendum (2026-11-28, slice 8 built):** The copper tier is whole on
+> 1.21.1. Pull request #20. Part of slice 9 was built with it, on the
+> owner's decision: the recipe generator, the recipe contract test and the
+> recipe game tests.
+>
+> **Why slice 9's work is here.** This slice asks for copper recipes that
+> load and craft, tested in two games and guarded by the contract test.
+> Slice 9 is where recipes were to return to the jar, with the generator
+> and those tests. The owner was asked how the recipes should be written
+> for 1.21.1: a conversion script, the generator now, or leaving them to
+> slice 9. The owner chose the generator now, which accepts ADR-009.
+>
+> **What was built:**
+>
+> - **Hanging.** A brazier hangs from a block in `c:chains` or in
+>   `minecraft:chains`.
+> - **The copper flame.** `mcbraziers:copper_fire_flame`, vanilla's soul
+>   flame recoloured while the game loads. The stand-in of slice 3 is gone.
+> - **The copper chains.** Vanilla's chain recoloured the same way, one
+>   ramp for each aging stage; the model script points the four hanging
+>   copper models at them. The stand-in of slice 7 is gone.
+> - **The colours** were read from the two games' files. Minecraft 26.3's
+>   copper flame is the 1.21.1 soul flame's shape in four other colours,
+>   and each of its copper chains is the 1.21.1 chain's shape in three. So
+>   the ramps land every colour of the 1.21.1 textures exactly on the later
+>   game's. One pixel of the exposed chain and two of the weathered one
+>   have a fourth colour there that a recolour cannot place.
+> - **The recipe generator** on NeoForge's data generation.
+>   `./gradlew runData` writes 84 recipes and their 84 unlock files into
+>   `src/generated/resources`. It cannot write into `src/main/generated`: a
+>   data run deletes every file in its output folder that it did not write,
+>   and the carried models, loot tables and tags are there. The 158 carried
+>   recipe and unlock files are removed.
+> - **The copper recipes** (ADR-008): 32 that load only where their bars
+>   exist, 4 that make the plain copper brazier from 8 copper ingots where
+>   `minecraft:copper_bars` does not exist, the Copper Campfire from any
+>   item in `c:nuggets/copper`, and from a copper ingot where that tag is
+>   empty.
+> - **A stand-in mod**, `mcbraziers_standins`, never shipped: the eight
+>   copper bars and the copper nugget as bare items under vanilla's ids. The
+>   data run needs it, because a recipe can only be written with an item
+>   that exists, and the second test game is made of it.
+> - **The recipe contract** is amended for the branch: the conditions, the
+>   five fallback recipes with their ids, groups and unlocks, and the
+>   counts, 84 files of which 79 load in a game with all the copper content
+>   and 51 in a game with none.
+> - **The PRD's table of differences** is confirmed, with three small
+>   additions.
+>
+> **Tests, run on 2026-11-28:**
+>
+> - `./gradlew build`: passed with no warnings. 16 unit tests: the 7 of
+>   before, 2 for the copper colours, 7 of the recipe contract. "All 65
+>   required tests passed" twice, once in each game: the 58 of before, 2
+>   for hanging, 1 for each fire's flame, 4 for recipes.
+> - Each new test was seen to fail first, or was broken on purpose
+>   afterwards, the file restored from a copy with its hash compared:
+>   - hanging: the `minecraft:chains` test failed before the code changed;
+>     `c:chains` not read, and every block holding a brazier, each fail two
+>     tests;
+>   - colours: the unit test failed before the ramps existed; a changed
+>     colour in the flame ramp and in a chain ramp each fail it; copper fire
+>     back on the soul flame fails the flame test. A first try at the flame
+>     ramp changed one colour by a single unit on a step that carries 14% of
+>     a blend, and rounding hid it: the test sees a change that alters a
+>     drawn colour, not one that small;
+>   - recipes, five changes to the generator, the recipes generated again
+>     each time: an ingot brazier made from iron ingots; the copper braziers
+>     without their condition; the ingot campfire's condition turned round;
+>     the ingot campfire taking coal, which the vanilla-conflict rule
+>     catches only because it reads the campfire recipe as NeoForge replaces
+>     it; the ingot braziers with no condition. Each failed the contract
+>     test, and each but the coal one, which was run against the contract
+>     test alone, failed game tests in the game where it shows.
+> - In game, in a world built for it, one window: the chain enlarged five
+>   times is copper-brown, brown-grey, grey-green and teal on the four
+>   stages, and vanilla's dark grey-blue on an iron brazier beside them.
+>   The flame particle's three colours are in the pictures of the
+>   copper-fire braziers by the hundred, at 98.5% of the ramp's brightness,
+>   and in none of the iron one's; no picture has a soul flame colour. The
+>   log has no warning or error naming the mod.
+> - CI on pull request #20: passed, with the unit tests and the 65 game
+>   tests in each of the two games, the job taking 2 minutes 5 seconds
+>   (run 46195791879). Slice 7's job, with one game, took 1 minute 42.
+>
+> **Not checked in this slice:**
+>
+> - With a real mod's copper bars, chains and nugget in place of the
+>   stand-ins. That is slice 10, in the pack.
+> - What a client draws for the flame is checked by the pictures above and
+>   is on the visual checklist; no automated test has a client.
+> - The checklist's entries for this slice, which are the owner's.
+>
+> **For later slices:**
+>
+> - Slice 9 is smaller: see its addendum.
+> - Slice 10: the copper recipes with the pack's own copper bars and
+>   nugget; whether the pack's copper bars recipe and vanilla's copper
+>   trapdoor recipe are both craftable (ADR-008, follow-ups).
+
+> **Addendum (2026-11-28, owner decisions on the merge):** Pull request #20
+> was merged on the owner's word, and the owner kept the five fallback
+> recipes' ids, groups and unlocks as proposed. The visual checklist's
+> entries for this slice are still to be run; the acceptance of the look
+> waits on that, as for slices 4 and 7.
+
 ## Slice 9 — Data and Generators
 
 **Goal:** all data in the jar is generated for 1.21.1 and guarded by the
@@ -890,6 +1006,32 @@ recipe contract.
 
 **Acceptance:** the full suite passes: all 57 ported game tests, the id test
 and the unit tests. The owner has reviewed the generated diff.
+
+> **Addendum (2026-11-28, what slice 8 took from this slice):** The owner
+> accepted ADR-009 when slice 8 reached the copper recipes, and chose to
+> port the recipe generator there. Built in slice 8, and no longer tasks
+> here:
+>
+> - the recipe provider, and the data run;
+> - recipes and their unlock files generated and back in the jar;
+> - `RecipeContractTest`, with expectations from the amended contract;
+> - the recipe game tests, now four, run in two games;
+> - the mutation checks on the provider.
+>
+> One task changed: the data run writes to `src/generated/resources`, not
+> to the folder the carried files live in (ADR-009, addendum).
+>
+> Left for this slice:
+>
+> - Port the loot, tag and language providers into the same data run.
+>   Their output moves to `src/generated/resources`; the carried files they
+>   replace are removed from `src/main/generated`.
+> - Review the diff of the generated loot tables, tags and language file
+>   against the carried ones: only intended changes. The loot tables were
+>   rewritten for 1.21.1 by a script in slice 5, so the generated ones are
+>   compared with that script's output.
+> - Whether `tools/data/loot-tables-to-1.21.1.mjs` is kept once the loot
+>   provider writes the tables.
 
 ## Slice 10 — Pack Acceptance
 
@@ -940,4 +1082,6 @@ requesting player's pack.
 |---|---|
 | ~~Slice 5~~ | ~~How the loot tables are written again for 1.21.1: a conversion script (recommended) or the loot provider moved up from slice 9 (slice 3 addendum)~~ Decided 2026-11-28, owner: a conversion script in `tools/`, at the start of slice 5 |
 | ~~Slice 7's merge~~ | ~~Whether the floor-and-wall braziers draw through one shared model per block (slice 7 addendum; ADR-007, addendum of 2026-11-28). Recommended: yes~~ Decided 2026-11-28, owner: yes, with the merge of pull request #19 |
+| ~~Slice 8's recipes~~ | ~~How the recipes are written for 1.21.1: a conversion script, the generator now, or left to slice 9~~ Decided 2026-11-28, owner: the generator now, which accepts ADR-009 |
+| ~~Slice 8's merge~~ | ~~The ids, groups and unlocks of the five fallback recipes (recipe contract, amendment of 2026-11-28). Proposed: `<result>_from_copper_ingots` and `copper_campfire_from_copper_ingot`, in the bars recipe's group, unlocked by a copper ingot~~ Decided 2026-11-28, owner: as proposed |
 | Slice 10 | What load cost is acceptable (ADR-010) |

@@ -36,17 +36,15 @@ public enum BrazierFire implements StringRepresentable {
     }
 
     /**
-     * Flame particle for wall and hanging braziers: the one vanilla's matching torch uses, or for amethyst
-     * fire, which has no vanilla torch, the mod's purple flame.
-     *
-     * <p>Minecraft 1.21.1 has no copper flame. Until slice 8 of the port gives copper fire a flame of the mod's
-     * own, it stands in with the soul flame.
+     * Flame particle for wall and hanging braziers: the one vanilla's matching torch uses, or the mod's own
+     * where this game has no such flame. That is amethyst fire, which has no vanilla torch, and copper fire,
+     * whose torch came after Minecraft 1.21.1 (ADR-008, decision 7).
      */
     public SimpleParticleType flameParticle() {
         return switch (this) {
             case NORMAL -> ParticleTypes.FLAME;
             case SOUL -> ParticleTypes.SOUL_FIRE_FLAME;
-            case COPPER -> ParticleTypes.SOUL_FIRE_FLAME;
+            case COPPER -> ModParticles.COPPER_FIRE_FLAME.get();
             case AMETHYST -> ModParticles.AMETHYST_FIRE_FLAME.get();
         };
     }

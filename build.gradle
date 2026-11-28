@@ -32,6 +32,10 @@ sourceSets {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
+    // The copper bars and the copper nugget that another mod supplies on Minecraft 1.21.1 (ADR-008), as bare items
+    // under vanilla's own ids. A third mod, loaded only by the data run, which needs the items to write the copper
+    // recipes, and by the second game-test run, which crafts with them. Never shipped.
+    standins
 }
 
 // ./gradlew runClient -PwithoutMod starts the same game without MC Braziers, to measure what the mod costs at
@@ -49,19 +53,26 @@ sourceSets {
         resources {
             // generated assets and data live beside the hand-written ones, as on main
             srcDir 'src/main/generated'
+            // What ./gradlew runData writes: the recipes and their unlock files (ADR-009). A folder of its own,
+            // because a data run deletes every file in its output folder that it did not write itself, and
+            // src/main/generated holds the carried models, loot tables and tags.
+            srcDir 'src/generated/resources'
             exclude '.cache/**'
-            exclude 'data/*/recipe/**'                      // slice 9
-            exclude 'data/*/advancement/**'                 // slice 9
         }
     }
     client {
-        java { exclude 'com/dai/mcbraziers/datagen/**' }    // the data generators: slice 9
+        java {
+            // The recipe generator is ported (slice 8). The loot, tag and language generators come in slice 9;
+            // the model generator is not ported (ADR-009, decision 3).
+            exclude 'com/dai/mcbraziers/datagen/McBraziersLootProvider.java'
+            exclude 'com/dai/mcbraziers/datagen/McBraziersBlockTagProvider.java'
+            exclude 'com/dai/mcbraziers/datagen/McBraziersLanguageProvider.java'
+            exclude 'com/dai/mcbraziers/datagen/McBraziersModelProvider.java'
+        }
     }
     gametest {
         java {
-            // The recipe tests come back with the recipes in slice 9. The Fabric build's client game tests and
-            // their helpers are not ported (ADR-004).
-            exclude 'com/dai/mcbraziers/gametest/RecipeGameTests.java'
+            // The Fabric build's client game tests and their helpers are not ported (ADR-004).
             exclude 'com/dai/mcbraziers/gametest/*ClientGameTest.java'
             exclude 'com/dai/mcbraziers/gametest/ClientScenarios.java'
             exclude 'com/dai/mcbraziers/gametest/ParticleLog.java'
@@ -73,7 +84,6 @@ sourceSets {
         }
     }
     test {
-        java { exclude '**/RecipeContractTest.java' }       // slice 9
         // the unit tests also cover client code that needs no game to run (the recolour mapping)
         compileClasspath += sourceSets.client.output
         runtimeClasspath += sourceSets.client.output
@@ -109,6 +119,7 @@ neoForge {
     addModdingDependenciesTo sourceSets.client
     addModdingDependenciesTo sourceSets.gametest
     addModdingDependenciesTo sourceSets.test
+    addModdingDependenciesTo sourceSets.standins
     if (project.hasProperty("withoutMod")) {
         addModdingDependenciesTo sourceSets.bare
     }
@@ -118,9 +129,13 @@ neoForge {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
-        // The game tests are a mod of their own, loaded only by the game-test run and never shipped (ADR-004)
+        // The game tests are a mod of their own, loaded only by the game-test runs and never shipped (ADR-004)
         mcbraziers_gametest {
             sourceSet sourceSets.gametest
+        }
+        // Another mod's copper bars and copper nugget, stood in for (see the source set)
+        mcbraziers_standins {
+            sourceSet sourceSets.standins
         }
     }
 
@@ -152,12 +167,33 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', 'mcbraziers_gametest'
             // its own folder, so the test world never mixes with the one in run/ and "clean" removes it
             gameDirectory = layout.buildDirectory.dir('run/gameTestServer')
+            // a game in which no mod supplies copper bars or a copper nugget: the fallback recipes apply
+            loadedMods = [mods.mcbraziers, mods.mcbraziers_gametest]
+            systemProperty 'mcbraziers.gametest.copperContent', 'absent'
+        }
+        // The same tests in a game that has copper bars and a copper nugget, as a pack with a mod that adds them
+        // has: the copper recipes of the Fabric build apply and the fallbacks are absent (ADR-008).
+        gameTestServerWithCopper {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'mcbraziers_gametest'
+            gameDirectory = layout.buildDirectory.dir('run/gameTestServerWithCopper')
+            loadedMods = [mods.mcbraziers, mods.mcbraziers_gametest, mods.mcbraziers_standins]
+            systemProperty 'mcbraziers.gametest.copperContent', 'present'
+        }
+        // ./gradlew runData writes the recipes and their unlock files into src/generated/resources, which is
+        // committed (ADR-009). It needs the stand-in copper items to name them in the copper recipes.
+        data {
+            data()
+            programArguments.addAll '--mod', 'mcbraziers', '--all',
+                    '--output', file('src/generated/resources').absolutePath,
+                    '--existing', file('src/main/resources').absolutePath
+            loadedMods = [mods.mcbraziers, mods.mcbraziers_standins]
         }
     }
 }
 
 tasks.named('check') {
-    dependsOn 'runGameTestServer'
+    dependsOn 'runGameTestServer', 'runGameTestServerWithCopper'
 }
 
 // The plugin gives a run no console input. The server needs it: typing "stop" is how it shuts down cleanly.

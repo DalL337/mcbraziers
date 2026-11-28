@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "minecraft:waxed_copper_bars"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mcbraziers:waxed_copper_brazier"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_waxed_copper_bars": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:waxed_copper_bars"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_waxed_copper_bars"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mcbraziers:waxed_copper_brazier"
+    ]
+  }
+}

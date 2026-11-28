@@ -12,6 +12,23 @@
         "#cfa0f3",
         "#fdf1ff"
       ]
+    },
+    {
+      "type": "mcbraziers:recolor",
+      "source": "minecraft:particle/soul_fire_flame",
+      "sprite": "mcbraziers:copper_fire_flame",
+      "ramp": [
+        "#46824d",
+        "#69b26e",
+        "#69b26e",
+        "#79c57c",
+        "#89d88b",
+        "#99eb99",
+        "#99eb99",
+        "#bbf2bb",
+        "#ddf8dd",
+        "#ffffff"
+      ]
     }
   ]
 }

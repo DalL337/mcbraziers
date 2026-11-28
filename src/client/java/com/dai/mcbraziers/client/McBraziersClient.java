@@ -6,6 +6,7 @@ import com.dai.mcbraziers.block.BrazierFire;
 import com.dai.mcbraziers.block.BrazierVariant;
 import com.dai.mcbraziers.block.ModBlocks;
 import com.dai.mcbraziers.client.model.SharedMultipartLoader;
+import com.dai.mcbraziers.datagen.McBraziersDataGenerator;
 import com.dai.mcbraziers.item.ModItems;
 import com.dai.mcbraziers.mixin.client.BlockColorsAccessor;
 import com.dai.mcbraziers.particle.ModParticles;
@@ -41,6 +42,8 @@ public class McBraziersClient {
         modBus.addListener(McBraziersClient::registerBlockColors);
         modBus.addListener(McBraziersClient::registerItemColors);
         modBus.addListener(McBraziersClient::registerParticleProviders);
+        // only a data run fires this (./gradlew runData)
+        modBus.addListener(McBraziersDataGenerator::gatherData);
     }
 
     // Atlas sprites recoloured at load from the player's own vanilla textures (assets/minecraft/atlases)
@@ -82,9 +85,11 @@ public class McBraziersClient {
         event.register((stack, tintIndex) -> tintIndex == 0 ? FireTint.COPPER : FireTint.NONE, copperFire.toArray(ItemLike[]::new));
     }
 
-    // Amethyst fire's flame particle: vanilla's flame particle, drawn with the soul fire flame sprite recoloured
-    // purple at load (particles/amethyst_fire_flame.json, atlases/particles.json)
+    // The amethyst and copper flame particles: vanilla's flame particle, drawn with the soul fire flame sprite
+    // recoloured at load, purple for one and green for the other (particles/amethyst_fire_flame.json and
+    // copper_fire_flame.json, atlases/particles.json)
     private static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.AMETHYST_FIRE_FLAME.get(), FlameParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.COPPER_FIRE_FLAME.get(), FlameParticle.Provider::new);
     }
 }

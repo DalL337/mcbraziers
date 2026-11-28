@@ -1,6 +1,8 @@
 package com.dai.mcbraziers.gametest;
 
+import com.dai.mcbraziers.block.BrazierFire;
 import com.mojang.brigadier.tree.CommandNode;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -131,7 +133,9 @@ public class RegisteredIdsGameTests {
             weathered_soul_copper_brazier
             """);
 
-    private static final Set<String> PARTICLE_TYPES = Set.of("amethyst_fire_flame");
+    // copper_fire_flame is not an id of the Fabric build: there copper fire uses vanilla's copper flame, which
+    // Minecraft 1.21.1 does not have (ADR-008, decision 7; the PRD's table of differences forced by 1.21.1)
+    private static final Set<String> PARTICLE_TYPES = Set.of("amethyst_fire_flame", "copper_fire_flame");
     private static final Set<String> CREATIVE_TABS = Set.of("mcbraziers");
 
     @GameTest(template = ModGameTests.EMPTY)
@@ -150,6 +154,26 @@ public class RegisteredIdsGameTests {
         CommandNode<CommandSourceStack> brazier = helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild("brazier");
         helper.assertTrue(brazier != null, "no /brazier command");
         helper.assertTrue(brazier.getChild("extinguish") != null, "/brazier has no 'extinguish'");
+        helper.succeed();
+    }
+
+    @GameTest(template = ModGameTests.EMPTY)
+    public void eachFiresFlameIsTheParticleOfItsOwn(GameTestHelper helper) {
+        // The flame a wall or hanging brazier gives off: vanilla's for ordinary and soul fire, the mod's own for
+        // amethyst fire, and for copper fire the mod's own too, since this game has no copper flame (ADR-008,
+        // decision 7). What a client then draws for it is on the visual checklist: the game-test server has no
+        // client to ask.
+        Map<BrazierFire, String> expected = Map.of(
+                BrazierFire.NORMAL, "minecraft:flame",
+                BrazierFire.SOUL, "minecraft:soul_fire_flame",
+                BrazierFire.COPPER, "mcbraziers:copper_fire_flame",
+                BrazierFire.AMETHYST, "mcbraziers:amethyst_fire_flame");
+        helper.assertTrue(expected.size() == BrazierFire.values().length, "this test should name every fire");
+        for (BrazierFire fire : BrazierFire.values()) {
+            ResourceLocation id = BuiltInRegistries.PARTICLE_TYPE.getKey(fire.flameParticle());
+            helper.assertTrue(id != null && id.toString().equals(expected.get(fire)),
+                    fire.getSerializedName() + " fire's flame should be " + expected.get(fire) + ", got " + id);
+        }
         helper.succeed();
     }
 

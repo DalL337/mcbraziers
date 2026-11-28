@@ -14,8 +14,9 @@
 //   2. Bars. Their parents, minecraft:block/template_bars_*, are not in 1.21.1. The matching
 //      minecraft:block/iron_bars_* models have the same shapes and texture slots, plus "particle".
 //   3. Chain. 1.21.1 calls the chain texture block/chain, not block/iron_chain. It has no copper chains at
-//      all: until slice 8 of the port recolours vanilla's chain for them, a hanging copper brazier shows
-//      vanilla's chain.
+//      all. A hanging copper brazier names mcbraziers:block/<stage>copper_chain instead: vanilla's chain,
+//      recoloured while the game loads, one ramp for each aging stage (assets/minecraft/atlases/blocks.json;
+//      ADR-008, decision 6).
 //   4. Items. 26.3 describes an item in assets/<id>/items/<item>.json; a brazier's is a list of block part
 //      models, the fire part tinted for copper fire. 1.21.1 reads models/item/<item>.json instead. NeoForge's
 //      composite loader takes the same list of parts. The copper tint comes from the item colour handler
@@ -96,7 +97,13 @@ for (const assets of ASSETS) {
       counts.renderTypes++;
     }
 
-    const chained = text.replace(/"minecraft:block\/(iron_chain|(exposed_|weathered_|oxidized_)?copper_chain)"/g, '"minecraft:block/chain"');
+    // vanilla's chain under its 1.21.1 name; a copper chain as the mod's own recoloured sprite
+    let chained = text.replace(/"minecraft:block\/iron_chain"/g, '"minecraft:block/chain"')
+        .replace(/"minecraft:block\/((?:exposed_|weathered_|oxidized_)?copper_chain)"/g, '"mcbraziers:block/$1"');
+    // Between slices 7 and 8 the branch's hanging copper models named vanilla's chain as a stand-in, so the
+    // stage is read from the model's folder: <stage>copper_brazier/ceiling_cage.json
+    const copperCage = /\/((?:exposed_|weathered_|oxidized_)?copper)_brazier\/ceiling_cage\.json$/.exec(file);
+    if (copperCage) chained = chained.replace('"chain": "minecraft:block/chain"', `"chain": "mcbraziers:block/${copperCage[1]}_chain"`);
     if (chained !== text) {
       text = chained;
       counts.chains++;

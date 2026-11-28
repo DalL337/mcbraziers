@@ -2,6 +2,11 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision, asked when slice 8 reached the
+  copper recipes: port the generator now. The recipe generator is built in
+  slice 8 (pull request #20); the loot, tag and language generators remain
+  for slice 9. Decision 1's folder and decision 5 are amended by the
+  addendum.
 - 2026-11-27 — Proposed — drafted with the port plan; awaiting the owner's
   decision.
 
@@ -61,6 +66,35 @@ They list eight braziers and do not change.
 
 From slice 2 to slice 9 the generated recipes and their advancements are not
 packaged, so the game does not log 79 recipes it cannot read.
+
+> **Addendum (2026-11-28, accepted and partly built in slice 8):** The
+> build plan had the copper recipes in slice 8 and the generators in
+> slice 9. The copper recipes need recipe files 1.21.1 can read, so the
+> owner was asked how to write them and chose the generator, now. Three
+> things came out differently from the decisions above:
+>
+> - **Decision 1, the folder.** The data run writes to
+>   `src/generated/resources`, not to `src/main/generated`. A data run
+>   deletes every file in its output folder that none of its generators
+>   wrote, and `src/main/generated` holds the models, which decision 3
+>   keeps carried, with the loot tables and tags until their generators
+>   are ported. Both folders are resource folders of the mod.
+> - **Decision 1, what the run needs.** A recipe can only be written with
+>   an item that exists, and the copper recipes name copper bars that
+>   Minecraft 1.21.1 does not have (ADR-008). So the data run also loads a
+>   third mod that is never shipped, `mcbraziers_standins`, which
+>   registers those items bare under vanilla's ids. The second game-test
+>   run uses the same mod.
+> - **Decision 5.** Recipes and their unlock files are in the jar from
+>   slice 8 on, generated. The carried 26.3 files are removed.
+>
+> Decision 2 is built with it: `RecipeContractTest` is back, with its
+> expectations derived from the contract as amended for copper.
+>
+> Still to do in slice 9: the loot, tag and language generators. The loot
+> tables are currently the carried ones, rewritten for 1.21.1 by a script
+> (slice 5, owner decision); the tags and the language file are carried
+> unchanged.
 
 ## Consequences
 
