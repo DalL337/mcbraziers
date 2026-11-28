@@ -2,6 +2,11 @@
 
 ## Status
 
+- 2026-11-28 — Slice 6 built — the client code compiles and runs: the
+  copper tint, the purple recolour at load, the amethyst flame particle
+  and the food mixin (pull request #18). What the client still draws
+  wrong is model work for slice 7. In the one development run, loading
+  the models took about two minutes; slice 7 measures it.
 - 2026-11-28 — Slice 5 built — the 51 game tests for the braziers'
   behaviour pass on 1.21.1 with their expected values unchanged; food
   stays on a brazier whose block changes into another brazier; the loot
@@ -589,6 +594,81 @@ at load, the amethyst flame particle, and food drawn on the grate.
 
 **Acceptance:** all of the above. How it looks is judged in slice 7, once the
 models are right.
+
+> **Addendum (2026-11-28, slice 6 built):** The client code compiles and
+> runs on NeoForge 1.21.1. Pull request #18. The owner accepted ADR-006 the
+> same day.
+>
+> **What was built:**
+>
+> - `McBraziersClient` is a second mod class for the same mod id, built
+>   only on a client. It registers the block and item colour handlers, the
+>   amethyst flame's particle provider and the sprite source type. Common
+>   code names none of it.
+> - The item colour handler covers the 15 items that carry a tint on the
+>   Fabric build: each brazier's copper-fire item and the Copper Campfire.
+> - `RecoloredSprite` is on 1.21.1's sprite API. Its arithmetic moved into
+>   `RecolourRamp`, which uses none of the game's classes. 1.21.1 keeps a
+>   pixel as alpha, blue, green, red; the arithmetic follows that order.
+> - One mixin on `CampfireRenderer.render` wraps the same three calls as
+>   the Fabric build's. The render-state mixin and its interface are
+>   removed.
+> - The build admits `src/client/java` except the data generators, the
+>   client mixin file and the two atlas files.
+> - `./gradlew runClient -Pworld=<save folder>` starts the game straight
+>   in a saved world.
+>
+> **Tests, run on 2026-11-28:**
+>
+> - `./gradlew clean build`: passed with no warnings. 7 unit tests: the 3
+>   of slice 4 and 4 new ones for the recolour mapping, with expected
+>   colours written out by hand from the ramp. "All 58 required tests
+>   passed" on the game-test server, a dedicated server, so no client class
+>   leaked into the common code.
+> - Mutation checks on the mapping, the file restored from a copy with its
+>   hash compared: brightness read in 26.3's byte order fails the test
+>   written for that; ramp colours written without swapping red and blue
+>   fail all four.
+> - `./gradlew runClient`, in a world built for it with floor, wall and
+>   hanging braziers of each fire, food on two grates, both campfires and
+>   bars: the world loads and is drawn, and the game closes cleanly. The
+>   log has no error, and no warning from the mod's client code. In the
+>   window, copper fire is green and amethyst fire purple, and smoke and
+>   flame particles appear.
+> - CI on pull request #18: passed, with the 58 game tests and the unit
+>   tests, the build taking 1 minute 52 seconds (run 46170614627).
+>
+> **What the client still draws wrong.** The same run's warnings, and the
+> owner's own look at the window, name four things. All are in the models,
+> which slice 7 changes:
+>
+> - flames with black squares behind them, and dark gaps in the cages: no
+>   model says `cutout` yet;
+> - the five bars blocks as the missing model: their parents,
+>   `template_bars_*`, are not in 1.21.1;
+> - missing textures on the 14 hanging blocks: `block/iron_chain`, and
+>   the four copper chain textures;
+> - no item model for the 58 brazier items.
+>
+> **Not checked in this slice:**
+>
+> - Where food sits on a grate. The mixin applies, or the game would not
+>   start, and the renderer drew the braziers that hold food without an
+>   error. Neither picture of the run shows a grate from above. It is on
+>   the visual checklist for slice 7.
+>
+> **Load time, an early sign.** In that one run the game took about two
+> minutes to load its models (12:19:40 to 12:21:39), where the empty mod of
+> slice 2 took two seconds for the same stretch. It is one run in the
+> development setup, with nothing that speeds a pack up, so it is not a
+> measurement. Slice 7 takes the measurement ADR-010 asks for.
+>
+> **For later slices:**
+>
+> - Slice 7: the model work above, and the measurement. The test world is
+>   `run/saves/slice6-braziers` on the owner's machine; it is not in the
+>   repository.
+> - Slice 9: the data generators are the only client code still out.
 
 ## Slice 7 — Models and Item Models
 

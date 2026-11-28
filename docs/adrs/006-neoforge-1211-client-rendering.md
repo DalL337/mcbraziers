@@ -2,6 +2,8 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision: as proposed. Slice 6 built it the
+  same day (pull request #18).
 - 2026-11-27 — Proposed — drafted with the port plan; awaiting the owner's
   decision.
 
@@ -85,3 +87,11 @@ client-only mod class (ADR-003).
 - Render types and item models are ADR-007.
 - The copper flame particle and the chain's colours use decision 2's
   mechanism and are decided in ADR-008.
+
+> **Addendum (2026-11-28, slice 6 built):** Built as decided. Two details
+> the build settled. Decision 2: the pixel mapping is its own class,
+> `RecolourRamp`, so that its unit test needs no game. Decision 1: the
+> item colour handler is registered for the 15 items whose Fabric
+> definitions carry the copper tint. It has nothing to tint until slice 7
+> gives those items models. Where food is drawn (decision 3) was not looked
+> at in this slice; it is a hand check in slice 7.
