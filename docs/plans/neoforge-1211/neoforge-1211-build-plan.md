@@ -2,6 +2,13 @@
 
 ## Status
 
+- 2026-11-28 — Slice 9 built — the loot tables, tags and names are
+  generated too, by the same data run as the recipes, and are text for
+  text the files that were carried (pull request #21). Next is slice 10,
+  the pack: it needs ADR-010 accepted and the requesting player's pack on
+  the owner's machine.
+- 2026-11-28 — Slice 8 merged — pull request #20, on the owner's word, who
+  kept the fallback recipes' ids as proposed.
 - 2026-11-28 — Slice 8 built — the copper tier is whole: braziers hang
   from either chains tag, copper fire has its own flame, hanging copper
   braziers have copper-coloured chains, and the copper recipes load where
@@ -1032,6 +1039,62 @@ and the unit tests. The owner has reviewed the generated diff.
 >   compared with that script's output.
 > - Whether `tools/data/loot-tables-to-1.21.1.mjs` is kept once the loot
 >   provider writes the tables.
+
+> **Addendum (2026-11-28, slice 9 built):** All of the mod's data is
+> generated on the branch. Pull request #21.
+>
+> **What was built:**
+>
+> - The loot, tag and language generators are ported to NeoForge's
+>   provider classes and run in the same data run as the recipes.
+>   `./gradlew runData` now writes 209 files into
+>   `src/generated/resources`: 84 recipes, 84 unlock files, 35 loot
+>   tables, 5 tag files and the language file.
+> - **The generated diff, for the owner's review, is empty.** The 41 new
+>   files are, as text, the 41 carried ones; the commit shows them as
+>   moves with no change. For the loot tables that also says the
+>   generator writes exactly what slice 5's script made of the Fabric
+>   build's tables.
+> - The carried copies are removed. `src/main/generated` now holds only
+>   the blockstates and models, which stay carried (ADR-009, decision 3).
+> - `tools/data/loot-tables-to-1.21.1.mjs` is removed: what it rewrote no
+>   longer exists, and the generator writes the tables.
+> - The build leaves out one generator only, the model generator.
+>
+> **Tests, run on 2026-11-28:**
+>
+> - `./gradlew build`: passed with no warnings, the 16 unit tests, and
+>   "All 65 required tests passed" in each of the two games. That is the
+>   acceptance's full suite: the plan's count of 57 ported game tests is
+>   the Fabric build's; the branch has 65, of which 58 were ported in
+>   slices 4 and 5 and 7 added since.
+> - What guards the two data generators was tried by breaking each, the
+>   data generated again and compared afterwards: braziers that all drop
+>   their ordinary-fire item fail two game tests; braziers left out of the
+>   campfires tag fail two.
+> - Nothing guards the names: no test reads the language file. It is
+>   identical to the carried one.
+> - CI on pull request #21: passed, with the unit tests and the 65 game
+>   tests in each of the two games, the job taking 2 minutes 7 seconds
+>   (run 46197801020).
+>
+> **A mistake of the session, recorded:** the first of those two checks
+> stopped with "generated files not restored", and the second was run
+> after it regardless. Everything was then compared before going on: all
+> 209 generated files matched the last commit or the carried files, and
+> no generator held a leftover change. The alarm was line endings alone,
+> which a checkout on Windows changes and a regeneration writes back. The
+> check now ignores line endings.
+
+> **Addendum (2026-11-28, owner decisions on the merge and on what comes
+> next):** Pull request #21 was merged on the owner's word. Slice 10 needs
+> the requesting player's pack on the owner's machine and ADR-010
+> accepted, so the owner chose what to build meanwhile: the part of slice
+> 11 that publishes nothing, ahead of slice 10. That is the version and
+> file name, the branch's README and the release notes, on a pull request
+> for review. Tagging, the GitHub release and the uploads stay the last
+> step, after slice 10.
+
 
 ## Slice 10 — Pack Acceptance
 

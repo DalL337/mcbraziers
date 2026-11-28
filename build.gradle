@@ -62,11 +62,7 @@ sourceSets {
     }
     client {
         java {
-            // The recipe generator is ported (slice 8). The loot, tag and language generators come in slice 9;
-            // the model generator is not ported (ADR-009, decision 3).
-            exclude 'com/dai/mcbraziers/datagen/McBraziersLootProvider.java'
-            exclude 'com/dai/mcbraziers/datagen/McBraziersBlockTagProvider.java'
-            exclude 'com/dai/mcbraziers/datagen/McBraziersLanguageProvider.java'
+            // The model generator is not ported: the models are carried as files (ADR-009, decision 3)
             exclude 'com/dai/mcbraziers/datagen/McBraziersModelProvider.java'
         }
     }

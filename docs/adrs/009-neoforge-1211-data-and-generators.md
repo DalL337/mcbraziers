@@ -96,6 +96,14 @@ packaged, so the game does not log 79 recipes it cannot read.
 > (slice 5, owner decision); the tags and the language file are carried
 > unchanged.
 
+> **Addendum (2026-11-28, slice 9 built):** Decision 1 is built in full:
+> the loot, tag and language generators are ported and run in the same
+> data run (pull request #21). Their 41 files are, as text, the carried
+> ones, which are removed. Slice 5's loot conversion script is removed
+> with them. Decisions 3 and 4 stand as written: `src/main/generated`
+> holds the carried blockstates and models, and the two aging data maps
+> are hand-written files in `src/main/resources`.
+
 ## Consequences
 
 **Positive**
