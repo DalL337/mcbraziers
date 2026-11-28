@@ -70,8 +70,8 @@ addendum under that slice, as in the earlier build plans.
 - Bring the port's documents up to 1.2.0: its blocks, tests and counts.
 - Record, in the project's git rules, that port work branches from the port
   branch and merges back to it by pull request (ADR-001, decision 4).
-- Choose how to work on two branches with different Java versions: one
-  checkout that switches, or a second working tree for the port.
+- ~~Choose how to work on two branches with different Java versions.~~
+  Decided 2026-11-28, owner: a second working folder for the port.
 
 **Tests:** none; no code changes.
 
@@ -88,9 +88,9 @@ brief, plan and ADRs in it. ADR-001 is accepted.
 > in 11 classes, 35 blockstate files and 35 loot tables.
 >
 > The project's git rules now say that port work branches from the port
-> branch. Still for the owner: one checkout that switches between Java 25
-> and Java 21, or a second working tree for the port. It matters from
-> slice 2.
+> branch. The owner chose a second working folder for the port, on the same
+> repository, so the Fabric folder keeps Java 25 and the port's folder moves
+> to Java 21 in slice 2.
 >
 > Not done here, by ADR-001 and ADR-011: `main`'s pointer to the branch. Its
 > tooling register gets one when the branch has a stack (slice 2), and its
@@ -378,5 +378,4 @@ requesting player's pack.
 
 | Before | Decision |
 |---|---|
-| Slice 2 | One checkout that switches Java versions, or a second working tree for the port |
 | Slice 10 | What load cost is acceptable (ADR-010) |
