@@ -22,6 +22,7 @@ public class McBraziersLanguageProvider extends FabricLanguageProvider {
     @Override
     public void generateTranslations(HolderLookup.Provider registries, TranslationBuilder builder) {
         for (BrazierVariant variant : BrazierVariant.ALL) {
+            // Named once: the hanging block takes this name too (ModBlocks)
             builder.add(ModBlocks.BRAZIERS.get(variant), titleCase(variant.blockId()));
             for (BrazierFire fire : BrazierFire.values()) {
                 builder.add(ModItems.brazierItem(variant, fire), titleCase(variant.itemId(fire)));

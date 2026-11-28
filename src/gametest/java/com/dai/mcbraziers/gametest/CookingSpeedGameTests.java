@@ -2,6 +2,7 @@ package com.dai.mcbraziers.gametest;
 
 import com.dai.mcbraziers.McBraziers;
 import com.dai.mcbraziers.block.BrazierBlock;
+import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
 import com.dai.mcbraziers.block.ModBlocks;
@@ -47,7 +48,7 @@ public class CookingSpeedGameTests {
         for (BrazierTier tier : BrazierTier.values()) {
             BlockPos pos = new BlockPos(x++, 1, 1);
             BlockState state = ModBlocks.BRAZIERS.get(new BrazierVariant(tier, "")).defaultBlockState()
-                    .setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.CLOSED, true);
+                    .setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED);
             helper.setBlock(pos, state);
             expected.put(pos, PRD_TICKS.get(tier));
             names.put(pos, tier.id());
@@ -55,7 +56,7 @@ public class CookingSpeedGameTests {
         // PRD Content addendum: crying obsidian cooks at obsidian's speed, 1.5x
         BlockPos crying = new BlockPos(x++, 1, 1);
         helper.setBlock(crying, ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.OBSIDIAN, "crying_")).defaultBlockState()
-                .setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.CLOSED, true));
+                .setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED));
         expected.put(crying, 400L);
         names.put(crying, "crying obsidian");
         BlockPos campfire = new BlockPos(x, 1, 1);

@@ -2,6 +2,7 @@ package com.dai.mcbraziers.gametest;
 
 import com.dai.mcbraziers.block.BrazierBlock;
 import com.dai.mcbraziers.block.BrazierFire;
+import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierPlacement;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
@@ -55,7 +56,7 @@ public class BrazierCageGameTests {
         // A wall brazier beside a floor brazier stays apart
         BlockPos wallA = new BlockPos(2, 2, 4);
         helper.placeAt(player, brazierItem(), wallA.south(), Direction.NORTH);
-        helper.assertBlockProperty(wallA, BrazierBlock.PLACEMENT, BrazierPlacement.WALL);
+        helper.assertBlockProperty(wallA, BrazierBlock.MOUNT, BrazierMount.WALL);
         helper.assertBlockProperty(floorA, BrazierBlock.EAST_CONNECTED, false);
         helper.assertBlockProperty(wallA, BrazierBlock.WEST_CONNECTED, false);
 
@@ -130,7 +131,7 @@ public class BrazierCageGameTests {
 
         // Hanging: a 10 px basket with its rim
         BlockPos hanging = new BlockPos(11, 1, 1);
-        helper.setBlock(hanging, floorBrazier().setValue(BrazierBlock.PLACEMENT, BrazierPlacement.CEILING));
+        helper.setBlock(hanging, BrazierBlock.withPlacement(floorBrazier(), BrazierPlacement.CEILING));
         assertBounds(helper, hanging, new AABB(2.5, 1, 2.5, 13.5, 12, 13.5), "a hanging brazier");
         helper.succeed();
     }
@@ -147,7 +148,7 @@ public class BrazierCageGameTests {
         assertFood(helper, wallBrazier(Direction.NORTH).setValue(BrazierBlock.NORTH_CONNECTED, true).setValue(BrazierBlock.WEST_CONNECTED, true),
                 new FoodLayout(0.5f, 13.1875f / 16, 0.5f, 2f / 16, 0.25f), "inside corner");
         // Hanging: 4 px items on the 10 px grate, whose top is 12 px.
-        assertFood(helper, floorBrazier().setValue(BrazierBlock.PLACEMENT, BrazierPlacement.CEILING),
+        assertFood(helper, BrazierBlock.withPlacement(floorBrazier(), BrazierPlacement.CEILING),
                 new FoodLayout(0.5f, 12.1875f / 16, 0.5f, 2f / 16, 0.25f), "hanging");
         helper.succeed();
     }
@@ -158,8 +159,7 @@ public class BrazierCageGameTests {
     }
 
     private static BlockState wallBrazier(Direction facing) {
-        return floorBrazier().setValue(BrazierBlock.PLACEMENT, BrazierPlacement.WALL).setValue(CampfireBlock.FACING, facing)
-                .setValue(BrazierBlock.CLOSED, true);
+        return floorBrazier().setValue(BrazierBlock.MOUNT, BrazierMount.WALL).setValue(CampfireBlock.FACING, facing);
     }
 
     private static BlockState floorBrazier() {

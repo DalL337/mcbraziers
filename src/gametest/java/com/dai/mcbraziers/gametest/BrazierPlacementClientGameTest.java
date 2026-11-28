@@ -1,6 +1,7 @@
 package com.dai.mcbraziers.gametest;
 
 import com.dai.mcbraziers.block.BrazierBlock;
+import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierPlacement;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
@@ -82,7 +83,7 @@ public class BrazierPlacementClientGameTest implements FabricClientGameTest {
         level.setBlock(pillar, Blocks.OAK_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
         level.setBlock(pillar.above(), Blocks.OAK_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
         BlockState brazier = ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.COPPER, "")).defaultBlockState()
-                .setValue(BrazierBlock.PLACEMENT, BrazierPlacement.WALL).setValue(BrazierBlock.CLOSED, true)
+                .setValue(BrazierBlock.MOUNT, BrazierMount.WALL)
                 .setValue(CampfireBlock.FACING, Direction.WEST);
         level.setBlock(pillar.west(), brazier, Block.UPDATE_CLIENTS);
     }
@@ -183,7 +184,7 @@ public class BrazierPlacementClientGameTest implements FabricClientGameTest {
     private static void check(TestServerContext server, BlockPos pos, Direction facing, Direction side, boolean turned, String what) {
         String found = server.computeOnServer(minecraft -> {
             BlockState state = minecraft.overworld().getBlockState(pos);
-            boolean ok = state.getBlock() instanceof BrazierBlock && state.getValue(BrazierBlock.PLACEMENT) == BrazierPlacement.WALL
+            boolean ok = state.getBlock() instanceof BrazierBlock && BrazierBlock.placementOf(state) == BrazierPlacement.WALL
                     && state.getValue(CampfireBlock.FACING) == facing && state.getValue(connected(side))
                     && state.getValue(connected(facing.getOpposite())) == turned;
             return ok ? null : state.toString();

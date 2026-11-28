@@ -2,6 +2,7 @@ package com.dai.mcbraziers.gametest;
 
 import com.dai.mcbraziers.block.BrazierBlock;
 import com.dai.mcbraziers.block.BrazierFire;
+import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierPlacement;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
@@ -344,11 +345,11 @@ public class FireParticleClientGameTest implements FabricClientGameTest {
             BlockState brazier = IRON_BRAZIER.defaultBlockState()
                     .setValue(BrazierBlock.FIRE, fire)
                     .setValue(CampfireBlock.LIT, true)
-                    .setValue(BrazierBlock.CLOSED, true)
+                    .setValue(BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED)
                     .setValue(CampfireBlock.FACING, Direction.SOUTH);
 
             BlockPos wall = wallPos(x);
-            set(level, wall, brazier.setValue(BrazierBlock.PLACEMENT, BrazierPlacement.WALL));
+            set(level, wall, brazier.setValue(BrazierBlock.MOUNT, BrazierMount.WALL));
             addFood(level, wall);
             if (REFERENCE_TORCHES.containsKey(fire)) {
                 set(level, wall.east(), REFERENCE_TORCHES.get(fire).defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH));
@@ -356,7 +357,7 @@ public class FireParticleClientGameTest implements FabricClientGameTest {
 
             BlockPos hanging = hangingPos(x);
             set(level, hanging.above(), Blocks.STONE.defaultBlockState());
-            set(level, hanging, brazier.setValue(BrazierBlock.PLACEMENT, BrazierPlacement.CEILING));
+            set(level, hanging, BrazierBlock.withPlacement(brazier, BrazierPlacement.CEILING));
             addFood(level, hanging);
         });
     }
@@ -391,7 +392,7 @@ public class FireParticleClientGameTest implements FabricClientGameTest {
         for (int x = SMOKE_X + 6; x <= SMOKE_X + 8; x++) for (int z = 0; z <= 1; z++) pit.add(new BlockPos(x, GROUND + 1, z));
         pit.forEach(pos -> set(level, pos, open));
         pit.forEach(pos -> set(level, pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos)));
-        set(level, new BlockPos(SMOKE_X + 14, GROUND + 1, 0), open.setValue(BrazierBlock.CLOSED, true));
+        set(level, new BlockPos(SMOKE_X + 14, GROUND + 1, 0), open.setValue(BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED));
         set(level, new BlockPos(SMOKE_X + 20, GROUND, 0), Blocks.HAY_BLOCK.defaultBlockState());
         set(level, new BlockPos(SMOKE_X + 20, GROUND + 1, 0), open.setValue(CampfireBlock.SIGNAL_FIRE, true));
     }
@@ -414,10 +415,9 @@ public class FireParticleClientGameTest implements FabricClientGameTest {
         set(level, tearPos(6), ModBlocks.OBSIDIAN_BARS.defaultBlockState());
         set(level, tearPos(9), obsidianBrazier.defaultBlockState().setValue(CampfireBlock.LIT, false));
         set(level, hangingTearPos().above(), Blocks.STONE.defaultBlockState());
-        set(level, hangingTearPos(), cryingBrazier.defaultBlockState()
-                .setValue(BrazierBlock.PLACEMENT, BrazierPlacement.CEILING)
+        set(level, hangingTearPos(), BrazierBlock.withPlacement(cryingBrazier.defaultBlockState()
                 .setValue(BrazierBlock.FIRE, BrazierFire.AMETHYST)
-                .setValue(CampfireBlock.LIT, true));
+                .setValue(CampfireBlock.LIT, true), BrazierPlacement.CEILING));
     }
 
     private static void fill(ServerLevel level, int x1, int y1, int z1, int x2, int y2, int z2, Block block) {

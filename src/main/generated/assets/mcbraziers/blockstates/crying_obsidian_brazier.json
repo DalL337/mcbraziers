@@ -5,7 +5,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_base"
       },
       "when": {
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -22,7 +22,7 @@
       ],
       "when": {
         "north_connected": "false",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -31,7 +31,7 @@
       },
       "when": {
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -40,7 +40,7 @@
       },
       "when": {
         "north_connected": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "false"
       }
     },
@@ -51,7 +51,7 @@
       "when": {
         "east_connected": "false",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -61,7 +61,7 @@
       "when": {
         "east_connected": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -69,9 +69,8 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_grate_bridge_north"
       },
       "when": {
-        "closed": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor_closed"
       }
     },
     {
@@ -79,10 +78,9 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_grate_corner_north"
       },
       "when": {
-        "closed": "true",
         "east_connected": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor_closed"
       }
     },
     {
@@ -99,7 +97,7 @@
       ],
       "when": {
         "east_connected": "false",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -108,7 +106,7 @@
       },
       "when": {
         "east_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -118,7 +116,7 @@
       "when": {
         "east_connected": "true",
         "north_connected": "false",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -127,7 +125,7 @@
       },
       "when": {
         "east_connected": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "false"
       }
     },
@@ -137,7 +135,7 @@
       },
       "when": {
         "east_connected": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -146,9 +144,8 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_grate_bridge_east"
       },
       "when": {
-        "closed": "true",
         "east_connected": "true",
-        "placement": "floor"
+        "placement": "floor_closed"
       }
     },
     {
@@ -156,9 +153,8 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_grate_corner_east"
       },
       "when": {
-        "closed": "true",
         "east_connected": "true",
-        "placement": "floor",
+        "placement": "floor_closed",
         "south_connected": "true"
       }
     },
@@ -175,7 +171,7 @@
         }
       ],
       "when": {
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "false"
       }
     },
@@ -184,7 +180,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_bridge_south"
       },
       "when": {
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -194,7 +190,7 @@
       },
       "when": {
         "east_connected": "false",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -203,7 +199,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_bridge_cw_south"
       },
       "when": {
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true",
         "west_connected": "false"
       }
@@ -213,7 +209,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_corner_south"
       },
       "when": {
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true",
         "west_connected": "true"
       }
@@ -223,8 +219,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_grate_bridge_south"
       },
       "when": {
-        "closed": "true",
-        "placement": "floor",
+        "placement": "floor_closed",
         "south_connected": "true"
       }
     },
@@ -233,8 +228,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_grate_corner_south"
       },
       "when": {
-        "closed": "true",
-        "placement": "floor",
+        "placement": "floor_closed",
         "south_connected": "true",
         "west_connected": "true"
       }
@@ -252,7 +246,7 @@
         }
       ],
       "when": {
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "false"
       }
     },
@@ -261,7 +255,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_bridge_west"
       },
       "when": {
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -270,7 +264,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_bridge_ccw_west"
       },
       "when": {
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "false",
         "west_connected": "true"
       }
@@ -281,7 +275,7 @@
       },
       "when": {
         "north_connected": "false",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -291,7 +285,7 @@
       },
       "when": {
         "north_connected": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -300,8 +294,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_grate_bridge_west"
       },
       "when": {
-        "closed": "true",
-        "placement": "floor",
+        "placement": "floor_closed",
         "west_connected": "true"
       }
     },
@@ -310,9 +303,8 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_grate_corner_west"
       },
       "when": {
-        "closed": "true",
         "north_connected": "true",
-        "placement": "floor",
+        "placement": "floor_closed",
         "west_connected": "true"
       }
     },
@@ -321,8 +313,7 @@
         "model": "mcbraziers:block/crying_obsidian_brazier/floor_grate"
       },
       "when": {
-        "closed": "true",
-        "placement": "floor"
+        "placement": "floor_closed"
       }
     },
     {
@@ -331,7 +322,7 @@
       },
       "when": {
         "lit": "false",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -341,7 +332,7 @@
       "when": {
         "lit": "false",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -352,7 +343,7 @@
         "east_connected": "true",
         "lit": "false",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -362,7 +353,7 @@
       "when": {
         "east_connected": "true",
         "lit": "false",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -372,7 +363,7 @@
       "when": {
         "east_connected": "true",
         "lit": "false",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -382,7 +373,7 @@
       },
       "when": {
         "lit": "false",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -392,7 +383,7 @@
       },
       "when": {
         "lit": "false",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true",
         "west_connected": "true"
       }
@@ -403,7 +394,7 @@
       },
       "when": {
         "lit": "false",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -414,7 +405,7 @@
       "when": {
         "lit": "false",
         "north_connected": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -425,7 +416,7 @@
       "when": {
         "fire": "normal",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -436,7 +427,7 @@
         "fire": "normal",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -448,7 +439,7 @@
         "fire": "normal",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -459,7 +450,7 @@
         "east_connected": "true",
         "fire": "normal",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -470,7 +461,7 @@
         "east_connected": "true",
         "fire": "normal",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -481,7 +472,7 @@
       "when": {
         "fire": "normal",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -492,7 +483,7 @@
       "when": {
         "fire": "normal",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true",
         "west_connected": "true"
       }
@@ -504,7 +495,7 @@
       "when": {
         "fire": "normal",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -516,7 +507,7 @@
         "fire": "normal",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -527,7 +518,7 @@
       "when": {
         "fire": "normal",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -537,7 +528,7 @@
       "when": {
         "fire": "soul",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -548,7 +539,7 @@
         "fire": "soul",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -560,7 +551,7 @@
         "fire": "soul",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -571,7 +562,7 @@
         "east_connected": "true",
         "fire": "soul",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -582,7 +573,7 @@
         "east_connected": "true",
         "fire": "soul",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -593,7 +584,7 @@
       "when": {
         "fire": "soul",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -604,7 +595,7 @@
       "when": {
         "fire": "soul",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true",
         "west_connected": "true"
       }
@@ -616,7 +607,7 @@
       "when": {
         "fire": "soul",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -628,7 +619,7 @@
         "fire": "soul",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -639,7 +630,7 @@
       "when": {
         "fire": "soul",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -649,7 +640,7 @@
       "when": {
         "fire": "copper",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -660,7 +651,7 @@
         "fire": "copper",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -672,7 +663,7 @@
         "fire": "copper",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -683,7 +674,7 @@
         "east_connected": "true",
         "fire": "copper",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -694,7 +685,7 @@
         "east_connected": "true",
         "fire": "copper",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -705,7 +696,7 @@
       "when": {
         "fire": "copper",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -716,7 +707,7 @@
       "when": {
         "fire": "copper",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true",
         "west_connected": "true"
       }
@@ -728,7 +719,7 @@
       "when": {
         "fire": "copper",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -740,7 +731,7 @@
         "fire": "copper",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -751,7 +742,7 @@
       "when": {
         "fire": "copper",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -761,7 +752,7 @@
       "when": {
         "fire": "amethyst",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -772,7 +763,7 @@
         "fire": "amethyst",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -784,7 +775,7 @@
         "fire": "amethyst",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -795,7 +786,7 @@
         "east_connected": "true",
         "fire": "amethyst",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -806,7 +797,7 @@
         "east_connected": "true",
         "fire": "amethyst",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -817,7 +808,7 @@
       "when": {
         "fire": "amethyst",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true"
       }
     },
@@ -828,7 +819,7 @@
       "when": {
         "fire": "amethyst",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "south_connected": "true",
         "west_connected": "true"
       }
@@ -840,7 +831,7 @@
       "when": {
         "fire": "amethyst",
         "lit": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -852,7 +843,7 @@
         "fire": "amethyst",
         "lit": "true",
         "north_connected": "true",
-        "placement": "floor",
+        "placement": "floor|floor_closed",
         "west_connected": "true"
       }
     },
@@ -863,7 +854,7 @@
       "when": {
         "fire": "amethyst",
         "lit": "true",
-        "placement": "floor"
+        "placement": "floor|floor_closed"
       }
     },
     {
@@ -5395,111 +5386,6 @@
         "fire": "amethyst",
         "lit": "true",
         "placement": "wall"
-      }
-    },
-    {
-      "apply": [
-        {
-          "model": "mcbraziers:block/crying_obsidian_brazier/crying_a/ceiling_cage"
-        },
-        {
-          "model": "mcbraziers:block/crying_obsidian_brazier/crying_b/ceiling_cage"
-        },
-        {
-          "model": "mcbraziers:block/crying_obsidian_brazier/crying_c/ceiling_cage"
-        }
-      ],
-      "when": {
-        "placement": "ceiling"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcbraziers:block/brazier_embers/ceiling_bed"
-      },
-      "when": {
-        "lit": "false",
-        "placement": "ceiling"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcbraziers:block/brazier_embers_lit/ceiling_bed"
-      },
-      "when": {
-        "fire": "normal",
-        "lit": "true",
-        "placement": "ceiling"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcbraziers:block/brazier_fire/normal/ceiling_fire"
-      },
-      "when": {
-        "fire": "normal",
-        "lit": "true",
-        "placement": "ceiling"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcbraziers:block/brazier_soul_embers_lit/ceiling_bed"
-      },
-      "when": {
-        "fire": "soul",
-        "lit": "true",
-        "placement": "ceiling"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcbraziers:block/brazier_fire/soul/ceiling_fire"
-      },
-      "when": {
-        "fire": "soul",
-        "lit": "true",
-        "placement": "ceiling"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcbraziers:block/brazier_copper_embers_lit/ceiling_bed"
-      },
-      "when": {
-        "fire": "copper",
-        "lit": "true",
-        "placement": "ceiling"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcbraziers:block/brazier_fire/copper/ceiling_fire"
-      },
-      "when": {
-        "fire": "copper",
-        "lit": "true",
-        "placement": "ceiling"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcbraziers:block/brazier_amethyst_embers_lit/ceiling_bed"
-      },
-      "when": {
-        "fire": "amethyst",
-        "lit": "true",
-        "placement": "ceiling"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcbraziers:block/brazier_fire/amethyst/ceiling_fire"
-      },
-      "when": {
-        "fire": "amethyst",
-        "lit": "true",
-        "placement": "ceiling"
       }
     }
   ]

@@ -3,7 +3,7 @@ package com.dai.mcbraziers.datagen;
 import com.dai.mcbraziers.McBraziers;
 import com.dai.mcbraziers.block.BrazierBlock;
 import com.dai.mcbraziers.block.BrazierFire;
-import com.dai.mcbraziers.block.BrazierPlacement;
+import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
 import com.dai.mcbraziers.block.ModBlocks;
@@ -41,6 +41,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
  * Blockstates and item models for every brazier, in every placement (docs/plans/art/copper-brazier-art.md).
+ * A brazier is two blocks (ADR-012): floor and wall placements are states of one, and the hanging brazier is
+ * the other, with a blockstate file of its own.
  *
  * <p>The part models in {@code models/block/brazier/} come from {@code tools/art/brazier-art.mjs}. This
  * provider gives each part its textures and switches the parts on by block state: a side shows unless it
@@ -136,12 +138,12 @@ public class McBraziersModelProvider extends FabricModelProvider {
                     part(generators, texture, "floor_bridge_cw_" + side.getName(), BODY));
             multipart.with(floor().term(CONNECTED.get(side), true).term(CONNECTED.get(cw), true),
                     part(generators, texture, "floor_corner_" + side.getName(), BODY));
-            multipart.with(floor().term(BrazierBlock.CLOSED, true).term(CONNECTED.get(side), true),
+            multipart.with(floorClosed().term(CONNECTED.get(side), true),
                     part(generators, texture, "floor_grate_bridge_" + side.getName(), BODY));
-            multipart.with(floor().term(BrazierBlock.CLOSED, true).term(CONNECTED.get(side), true).term(CONNECTED.get(cw), true),
+            multipart.with(floorClosed().term(CONNECTED.get(side), true).term(CONNECTED.get(cw), true),
                     part(generators, texture, "floor_grate_corner_" + side.getName(), BODY));
         }
-        multipart.with(floor().term(BrazierBlock.CLOSED, true), part(generators, texture, "floor_grate", BODY));
+        multipart.with(floorClosed(), part(generators, texture, "floor_grate", BODY));
 
         addEmberBed(generators, multipart, () -> floor().term(CampfireBlock.LIT, false), DEAD_EMBERS);
         for (BrazierFire fire : BrazierFire.values()) {
@@ -151,8 +153,11 @@ public class McBraziersModelProvider extends FabricModelProvider {
         }
 
         addWall(generators, multipart, texture);
-        addCeiling(generators, multipart, texture, chainTexture(variant));
         generators.blockStateOutput.accept(multipart);
+
+        MultiPartGenerator hanging = MultiPartGenerator.multiPart(ModBlocks.HANGING_BRAZIERS.get(variant));
+        addHanging(generators, hanging, texture, chainTexture(variant));
+        generators.blockStateOutput.accept(hanging);
 
         for (BrazierFire fire : BrazierFire.values()) {
             generators.itemModelOutput.accept(ModItems.brazierItem(variant, fire), itemModel(generators, texture, fire));
@@ -253,7 +258,7 @@ public class McBraziersModelProvider extends FabricModelProvider {
             VariantMutator turn = TURNS.get(facing);
             BooleanProperty front = CONNECTED.get(facing);
             BooleanProperty back = CONNECTED.get(facing.getOpposite());
-            Supplier<ConditionBuilder> wall = () -> placed(BrazierPlacement.WALL).term(CampfireBlock.FACING, facing);
+            Supplier<ConditionBuilder> wall = () -> new ConditionBuilder().term(BrazierBlock.MOUNT, BrazierMount.WALL).term(CampfireBlock.FACING, facing);
             Supplier<ConditionBuilder> straight = () -> wall.get().term(front, false).term(back, false);
             Supplier<ConditionBuilder> inside = () -> wall.get().term(front, true);
             multipart.with(straight.get(), part(generators, texture, "wall_core", BODY).with(turn));
@@ -350,21 +355,24 @@ public class McBraziersModelProvider extends FabricModelProvider {
         return texture.startsWith(BrazierVariant.CRYING_PREFIX) && SLATTED_PARTS.contains(part);
     }
 
-    /** Hanging braziers never join: one cage, hung by a loop of the chain that matches its metal. */
-    private void addCeiling(BlockModelGenerators generators, MultiPartGenerator multipart, String texture, Identifier chain) {
+    /**
+     * The hanging block's parts. Hanging braziers never join: one cage, hung by a loop of the chain that matches
+     * its metal, drawn in every state, with the ember bed and flame of its fire.
+     */
+    private void addHanging(BlockModelGenerators generators, MultiPartGenerator multipart, String texture, Identifier chain) {
         TextureMapping cageTextures = new TextureMapping().put(BODY, new Material(id("block/" + texture))).put(CHAIN, new Material(chain));
         if (crying(texture, "ceiling_cage")) {
-            multipart.with(placed(BrazierPlacement.CEILING), cryingArrangements(generators, texture, "ceiling_cage", cageTextures, BODY, CHAIN));
+            multipart.with(cryingArrangements(generators, texture, "ceiling_cage", cageTextures, BODY, CHAIN));
         } else {
             Identifier cage = partId(texture, "ceiling_cage");
             if (this.written.add(cage)) {
                 template("ceiling_cage", BODY, CHAIN).create(cage, cageTextures, generators.modelOutput);
             }
-            multipart.with(placed(BrazierPlacement.CEILING), BlockModelGenerators.plainVariant(cage));
+            multipart.with(BlockModelGenerators.plainVariant(cage));
         }
-        multipart.with(placed(BrazierPlacement.CEILING).term(CampfireBlock.LIT, false), part(generators, DEAD_EMBERS, "ceiling_bed", EMBERS));
+        multipart.with(new ConditionBuilder().term(CampfireBlock.LIT, false), part(generators, DEAD_EMBERS, "ceiling_bed", EMBERS));
         for (BrazierFire fire : BrazierFire.values()) {
-            Supplier<ConditionBuilder> lit = () -> placed(BrazierPlacement.CEILING).term(CampfireBlock.LIT, true).term(BrazierBlock.FIRE, fire);
+            Supplier<ConditionBuilder> lit = () -> new ConditionBuilder().term(CampfireBlock.LIT, true).term(BrazierBlock.FIRE, fire);
             multipart.with(lit.get(), part(generators, LIT_EMBERS.get(fire), "ceiling_bed", EMBERS));
             multipart.with(lit.get(), flames(generators, fire, "ceiling_fire"));
         }
@@ -379,12 +387,14 @@ public class McBraziersModelProvider extends FabricModelProvider {
         return result;
     }
 
+    /** A floor brazier, its grate open or closed. */
     private static ConditionBuilder floor() {
-        return placed(BrazierPlacement.FLOOR);
+        return new ConditionBuilder().term(BrazierBlock.MOUNT, BrazierMount.FLOOR, BrazierMount.FLOOR_CLOSED);
     }
 
-    private static ConditionBuilder placed(BrazierPlacement placement) {
-        return new ConditionBuilder().term(BrazierBlock.PLACEMENT, placement);
+    /** A floor brazier with its grate closed. */
+    private static ConditionBuilder floorClosed() {
+        return new ConditionBuilder().term(BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED);
     }
 
     private static ModelTemplate template(String part, TextureSlot... slots) {

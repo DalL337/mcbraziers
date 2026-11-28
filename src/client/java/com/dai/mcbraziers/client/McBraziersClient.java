@@ -39,7 +39,7 @@ public class McBraziersClient implements ClientModInitializer {
             public Set<Property<?>> relevantProperties() {
                 return Set.of(BrazierBlock.FIRE);
             }
-        }), ModBlocks.BRAZIERS.values().toArray(Block[]::new));
+        }), ModBlocks.allBraziers().toArray(Block[]::new));
         BlockColorRegistry.register(List.of(BlockTintSources.constant(FireTint.COPPER)), ModBlocks.COPPER_CAMPFIRE);
 
         // Amethyst fire's flame particle: vanilla's flame particle, drawn with the soul fire flame sprite

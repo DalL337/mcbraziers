@@ -65,6 +65,14 @@ public record BrazierVariant(BrazierTier tier, String agingPrefix) {
         return this.agingPrefix + this.tier.id() + "_brazier";
     }
 
+    /**
+     * ID of the brazier's hanging block, e.g. {@code weathered_copper_hanging_brazier}: named the way vanilla
+     * names a hanging sign after its standing one (ADR-012).
+     */
+    public String hangingBlockId() {
+        return this.agingPrefix + this.tier.id() + "_hanging_brazier";
+    }
+
     /** Item ID: {@code <aging><fire><tier>_brazier}, e.g. {@code weathered_soul_copper_brazier}. */
     public String itemId(BrazierFire fire) {
         return this.agingPrefix + fire.idPrefix() + this.tier.id() + "_brazier";

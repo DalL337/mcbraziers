@@ -14,7 +14,9 @@
             "com.dai.mcbraziers.gametest.CopperAgingGameTests",
             "com.dai.mcbraziers.gametest.BrazierCageGameTests",
             "com.dai.mcbraziers.gametest.BrazierPlacementGameTests",
-            "com.dai.mcbraziers.gametest.ShaderPackContractGameTests"
+            "com.dai.mcbraziers.gametest.ShaderPackContractGameTests",
+            "com.dai.mcbraziers.gametest.BlockStateBudgetGameTests",
+            "com.dai.mcbraziers.gametest.HangingBrazierGameTests"
         ],
         "fabric-client-gametest": [
             "com.dai.mcbraziers.gametest.BrazierPlacementClientGameTest",
