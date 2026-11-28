@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-28 — Slice 2 built — the branch builds an empty NeoForge 1.21.1
+  mod that loads on a client and on a dedicated server (pull request #14).
+  The repository's Gradle version and the two-folder mod both work.
 - 2026-11-28 — Slice 1 built — `mc/1.21.1-neoforge` was cut from release
   1.2.0. The owner accepted the stack (ADR-002) and the version naming
   (ADR-011). The slices' counts now describe 1.2.0.
@@ -129,6 +132,74 @@ a client and a dedicated server, and passes CI on the branch.
 
 **Acceptance:** all of the above, CI green on the branch, the register
 updated, and Not Verified items 1 and 2 answered in an addendum here.
+
+> **Addendum (2026-11-28, slice 2 built):** The branch builds an empty
+> NeoForge 1.21.1 mod with the id `mcbraziers`, and it loads on a client
+> and on a dedicated server. Pull request #14. The pins are NeoForge
+> 21.1.266 and ModDevGradle 2.0.148, the same builds as the day before; the
+> newer ones were under two weeks old. The stack, its licenses and the
+> review of the toolchain, written before its first run, are in
+> `docs/TOOLING.md`.
+>
+> **Not Verified 1: answered, yes.** The repository's Gradle 9.7.1 wrapper
+> works with ModDevGradle 2.0.148, so the starter project's 9.2.1 was not
+> needed. The folder's path has spaces, and that caused no problem.
+>
+> **Not Verified 2: half answered, yes for `main` plus `client`.** A
+> throwaway class in `src/client`, marked as a client-only entry point of
+> the same mod, compiled against the game's client code, went into the jar,
+> loaded in the development client and stayed out of the dedicated server.
+> It was then removed. So the layout stays, and `client` does not fold into
+> `main` (ADR-002, decision 6). The game tests as a second mod are slice 4's
+> half.
+>
+> **Tests, run on 2026-11-28:**
+>
+> - `./gradlew clean build`: passed with no warnings. The jar holds one
+>   class, the metadata, the license and 854 asset files.
+> - `./gradlew runServer`: "MC Braziers 1.2.0 (mcbraziers)" in the mod
+>   list, "Done", and a clean stop after `stop`.
+> - `./gradlew runClient`: the title screen, showing "NeoForge 21.1.266
+>   (3 mods)"; the log's mod list names MC Braziers; no warning or error
+>   from the mod.
+> - CI on pull request #14: passed, with the build taking 49 seconds (run
+>   46154470492). When the plugin sees it is in CI it applies NeoForge's
+>   ready-made patches to the game instead of decompiling it, so CI is
+>   quicker than a first local build.
+>
+> **Where the build differs from the tasks as written:**
+>
+> - Loot tables and tags also stay out of the jar, until slice 3 admits
+>   them. Tags that name blocks nobody has registered fail to load.
+> - The mixin files are not declared in the metadata yet. Their classes
+>   are not compiled until slices 3 and 6, and each file is declared when
+>   its slice ports it.
+> - JUnit is out of the build until slice 4 brings the unit tests back.
+>   Until then `./gradlew build` compiles and packages only.
+> - `gametest` is declared and nothing more. Its classpath, its mod and its
+>   run belong to slice 4.
+> - The Fabric build file's unused `maven-publish` plugin was not carried
+>   over.
+>
+> **For later slices:**
+>
+> - Slice 3: the metadata file is filled in by the build, so a dollar sign
+>   followed by a brace anywhere in it, even in a comment, breaks the build.
+> - Slice 4: a development server needs no `eula.txt`. The server only
+>   reads the terminal because `build.gradle` connects it; the game-test
+>   run does not need that.
+> - Slice 6: a second mod class limited to the client is accepted for the
+>   same mod id, which is ADR-006's design.
+> - Slice 11: the jar is still named `mcbraziers-1.2.0.jar`, like the
+>   Fabric file, and the README still describes the Fabric build.
+> - Any fresh machine or CI cache: the first build prepares the game in
+>   about four minutes, and the first run downloads 790 MiB of assets once.
+> - Until every folder is ported: VS Code's default Gradle importer ignores
+>   the build's leave-out rules and compiles the Fabric files anyway, which
+>   showed as 571 errors in the editor. With `java.gradle.buildServer.enabled`
+>   set to `off` for the folder, the editor follows the build and shows
+>   none (checked on 2026-11-28 after a clean of the Java workspace). The
+>   setting is local: `.vscode/` is not in the repository.
 
 ## Slice 3 — Common Code Loads
 
