@@ -316,7 +316,8 @@ command registered under their existing ids.
 >   `/neoforge tags` are useful from the server console.
 > - Slice 5: the food rule comes back; the loot tables come first.
 > - Slice 6: the client has not been started with this code. Until slices
->   6 and 7 it will report missing item models and draw the blocks solid.
+>   6 and 7 it is expected to report missing item models and to draw the
+>   blocks solid; that is not checked here.
 
 ## Slice 4 — Test Harness
 
