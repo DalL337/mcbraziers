@@ -20,7 +20,7 @@ bin/
 # vscode
 .vscode/
 
-# fabric dev runs
+# dev runs (./gradlew runClient, runServer)
 run/
 
 # java crash and profiler dumps

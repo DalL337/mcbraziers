@@ -1,27 +1,19 @@
 package com.dai.mcbraziers;
 
-import com.dai.mcbraziers.block.ModBlocks;
-import com.dai.mcbraziers.block.entity.ModBlockEntities;
-import com.dai.mcbraziers.command.BrazierCommand;
-import com.dai.mcbraziers.item.ModItems;
-import com.dai.mcbraziers.particle.ModParticles;
-import com.dai.mcbraziers.registry.ModItemGroups;
-import net.fabricmc.api.ModInitializer;
+import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class McBraziers implements ModInitializer {
+/**
+ * The mod's entry point on NeoForge, built once when the game loads the mod, on a client and on a dedicated server.
+ * The blocks, items, particle, creative tab and command come back with the rest of src/main in slice 3 of the port.
+ */
+@Mod(McBraziers.MOD_ID)
+public class McBraziers {
     public static final String MOD_ID = "mcbraziers";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    @Override
-    public void onInitialize() {
-        ModParticles.register();
-        ModBlocks.register();
-        ModItems.register();
-        ModBlockEntities.register();
-        ModItemGroups.register();
-        BrazierCommand.register();
+    public McBraziers() {
         LOGGER.info("MC Braziers loaded!");
     }
 }
