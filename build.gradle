@@ -28,7 +28,10 @@ sourceSets {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
-    gametest
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
 }
 
 // Code and resources come back slice by slice (docs/plans/neoforge-1211/neoforge-1211-build-plan.md). Until its
@@ -54,38 +57,89 @@ sourceSets {
         resources { exclude '**' }                          // slice 6
     }
     gametest {
-        java { exclude '**' }                               // slice 4
-        resources { exclude '**' }                          // slice 4
+        java {
+            // Each test class comes back with the behaviour it checks: the rest in slice 5, the recipe tests in
+            // slice 9. The Fabric build's client game tests and their helpers are not ported (ADR-004).
+            include 'com/dai/mcbraziers/gametest/ModGameTests.java'
+            include 'com/dai/mcbraziers/gametest/RegisteredIdsGameTests.java'
+            include 'com/dai/mcbraziers/gametest/ShaderPackContractGameTests.java'
+            include 'com/dai/mcbraziers/gametest/BlockStateBudgetGameTests.java'
+        }
+        resources {
+            exclude 'mcbraziers-gametest.mixins.json'       // the client game tests' mixins: not ported
+        }
     }
     test {
-        java { exclude '**' }                               // slice 4 and slice 9
+        java { exclude '**/RecipeContractTest.java' }       // slice 9
     }
+}
+
+repositories {
+    // JUnit only. Everything else comes from the repositories the NeoForge plugin adds.
+    mavenCentral {
+        content {
+            includeGroupAndSubgroups 'org.junit'
+            includeGroup 'org.opentest4j'
+            includeGroup 'org.apiguardian'
+            includeGroup 'org.jspecify'
+        }
+    }
+}
+
+dependencies {
+    testImplementation platform("org.junit:junit-bom:${project.junit_version}")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+    useJUnitPlatform()
 }
 
 neoForge {
     version = project.neo_version
 
-    // main gets the game and NeoForge by default; client needs them too
+    // main gets the game and NeoForge by default; the other source sets need them too
     addModdingDependenciesTo sourceSets.client
+    addModdingDependenciesTo sourceSets.gametest
+    addModdingDependenciesTo sourceSets.test
 
     mods {
         mcbraziers {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
+        // The game tests are a mod of their own, loaded only by the game-test run and never shipped (ADR-004)
+        mcbraziers_gametest {
+            sourceSet sourceSets.gametest
+        }
     }
 
     // ./gradlew runClient starts the game with the mod; ./gradlew runServer starts a dedicated server. Both use the
-    // run/ folder.
+    // run/ folder. ./gradlew runGameTestServer starts a headless server that runs the game tests in src/gametest
+    // and stops; it fails when a test fails, and ./gradlew build runs it.
     runs {
         client {
             client()
+            loadedMods = [mods.mcbraziers]
         }
         server {
             server()
             programArgument '--nogui'
+            loadedMods = [mods.mcbraziers]
+        }
+        gameTestServer {
+            type = "gameTestServer"
+            // only this mod's tests, which are the ones whose structures live under its id
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'mcbraziers_gametest'
+            // its own folder, so the test world never mixes with the one in run/ and "clean" removes it
+            gameDirectory = layout.buildDirectory.dir('run/gameTestServer')
         }
     }
+}
+
+tasks.named('check') {
+    dependsOn 'runGameTestServer'
 }
 
 // The plugin gives a run no console input. The server needs it: typing "stop" is how it shuts down cleanly.
