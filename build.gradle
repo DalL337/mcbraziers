@@ -43,9 +43,6 @@ sourceSets {
             // generated assets and data live beside the hand-written ones, as on main
             srcDir 'src/main/generated'
             exclude '.cache/**'
-            // The loot tables are in Minecraft 26.3's form, which 1.21.1 cannot read. They stay out until they
-            // are written again for 1.21.1 (the plan's slice 3 addendum).
-            exclude 'data/*/loot_table/**'
             exclude 'assets/minecraft/atlases/**'           // slice 6
             exclude 'assets/mcbraziers/items/**'            // slice 7, which removes the folder
             exclude 'data/*/recipe/**'                      // slice 9
@@ -58,12 +55,14 @@ sourceSets {
     }
     gametest {
         java {
-            // Each test class comes back with the behaviour it checks: the rest in slice 5, the recipe tests in
-            // slice 9. The Fabric build's client game tests and their helpers are not ported (ADR-004).
-            include 'com/dai/mcbraziers/gametest/ModGameTests.java'
-            include 'com/dai/mcbraziers/gametest/RegisteredIdsGameTests.java'
-            include 'com/dai/mcbraziers/gametest/ShaderPackContractGameTests.java'
-            include 'com/dai/mcbraziers/gametest/BlockStateBudgetGameTests.java'
+            // The recipe tests come back with the recipes in slice 9. The Fabric build's client game tests and
+            // their helpers are not ported (ADR-004).
+            exclude 'com/dai/mcbraziers/gametest/RecipeGameTests.java'
+            exclude 'com/dai/mcbraziers/gametest/*ClientGameTest.java'
+            exclude 'com/dai/mcbraziers/gametest/ClientScenarios.java'
+            exclude 'com/dai/mcbraziers/gametest/ParticleLog.java'
+            exclude 'com/dai/mcbraziers/gametest/SpritePixels.java'
+            exclude 'com/dai/mcbraziers/gametest/mixin/**'
         }
         resources {
             exclude 'mcbraziers-gametest.mixins.json'       // the client game tests' mixins: not ported

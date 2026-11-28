@@ -177,10 +177,21 @@ public class BrazierBlock extends CampfireBlock {
         return this.tier;
     }
 
-    // Not ported yet: on 26.3, shouldChangedStateKeepBlockEntity kept the campfire block entity, and the food
-    // cooking on it, when one brazier block turned into another (copper aging, waxing, axe scraping; behaviors
-    // plan, decision 5). Minecraft 1.21.1 has no such method. Slice 5 of the port brings the rule back as an
-    // onRemove override and traces it end to end; until then food drops when a brazier's block changes.
+    /**
+     * Keeps the campfire block entity, and the food cooking on it, when one brazier block turns into another:
+     * copper aging, waxing and axe scraping (behaviors plan, decision 5; ADR-005, decision 2). Vanilla's
+     * campfire drops its food and removes its block entity here whenever the block changes. When the new block
+     * is a brazier too, neither happens: the game then keeps the block entity, gives it the new state, and
+     * sends it to players again with the block change. In every other case vanilla's rule runs, so a broken or
+     * replaced brazier still drops its food.
+     */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (newState.getBlock() instanceof BrazierBlock) {
+            return;
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
 
     /** A hanging brazier takes its floor-and-wall block's name, as vanilla's wall torch takes the torch's. */
     @Override

@@ -11,23 +11,27 @@ import com.dai.mcbraziers.item.BrazierItem;
 import com.dai.mcbraziers.item.ModItems;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The hanging brazier as a block of its own ({@code docs/adrs/012-block-state-diet.md}, decision 2). It is the
@@ -35,16 +39,23 @@ import net.minecraft.world.level.block.state.BlockState;
  * drops and the name are the brazier's own. Tests of what a hanging brazier does that predate the split
  * (cooking, shape, food layout) stay in their classes and build this block.
  */
+@GameTestHolder(ModGameTests.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public class HangingBrazierGameTests {
 
     private static final BrazierVariant IRON = new BrazierVariant(BrazierTier.IRON, "");
 
     private static Block hanging(BrazierTier tier, String prefix) {
-        return ModBlocks.HANGING_BRAZIERS.get(new BrazierVariant(tier, prefix));
+        return ModBlocks.HANGING_BRAZIERS.get(new BrazierVariant(tier, prefix)).get();
     }
 
     private static Block hangingCopper(String agingPrefix) {
         return hanging(BrazierTier.COPPER, agingPrefix);
+    }
+
+    /** A block's blast resistance, asked the way the game asks on NeoForge: of the state, at a position. */
+    private static float blastResistance(GameTestHelper helper, Block block, BlockPos at) {
+        return block.defaultBlockState().getExplosionResistance(helper.getLevel(), at, null);
     }
 
     private static Player holding(GameTestHelper helper, Item item) {
@@ -60,24 +71,24 @@ public class HangingBrazierGameTests {
     }
 
     private static boolean hasBeef(GameTestHelper helper, BlockPos pos) {
-        return helper.getBlockEntity(pos, CampfireBlockEntity.class).getItems().stream().anyMatch(stack -> stack.is(Items.BEEF));
+        return ModGameTests.campfire(helper, pos).getItems().stream().anyMatch(stack -> stack.is(Items.BEEF));
     }
 
     private static void addBeef(GameTestHelper helper, BlockPos pos) {
-        helper.getBlockEntity(pos, CampfireBlockEntity.class).placeFood(helper.getLevel(), null, new ItemStack(Items.BEEF));
+        ModGameTests.placeFood(helper, pos, new ItemStack(Items.BEEF));
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void theItemHangsItsBrazierUnderACeilingOrAChain(GameTestHelper helper) {
         // PRD Placement: braziers hang from chains and ceilings; a hanging brazier's grate is always closed
         BlockPos ceiling = new BlockPos(1, 3, 1);
         BlockPos chain = new BlockPos(4, 3, 1);
         helper.setBlock(ceiling, Blocks.STONE);
         helper.setBlock(chain.above(), Blocks.STONE);
-        helper.setBlock(chain, Blocks.IRON_CHAIN);
+        helper.setBlock(chain, Blocks.CHAIN);
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
         for (BlockPos support : List.of(ceiling, chain)) {
-            helper.placeAt(player, new ItemStack(ModItems.brazierItem(IRON, BrazierFire.SOUL)), support, Direction.DOWN);
+            ModGameTests.placeAt(helper, player, new ItemStack(ModItems.brazierItem(IRON, BrazierFire.SOUL)), support, Direction.DOWN);
             BlockPos pos = support.below();
             BlockState placed = helper.getBlockState(pos);
             helper.assertTrue(placed.getBlock() == hanging(BrazierTier.IRON, ""), "under " + helper.getBlockState(support).getBlock()
@@ -89,7 +100,7 @@ public class HangingBrazierGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void aHangingBrazierFallsWhenItsSupportGoes(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 2, 1);
         hang(helper, pos, hanging(BrazierTier.IRON, "").defaultBlockState());
@@ -98,7 +109,7 @@ public class HangingBrazierGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void aHangingBrazierIsItsBraziersItem(GameTestHelper helper) {
         // Build plan, slice 2: pick-block and drops give the same item the brazier always gave
         BlockPos pos = new BlockPos(1, 2, 1);
@@ -109,35 +120,40 @@ public class HangingBrazierGameTests {
 
         List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(pos), null, null, new ItemStack(Items.STONE_PICKAXE));
         helper.assertTrue(drops.size() == 1 && drops.getFirst().is(soulIron), "expected one soul iron brazier, got " + drops);
-        ItemStack picked = state.getCloneItemStack(helper.getLevel(), helper.absolutePos(pos), false);
+        // pick-block the way the game asks for it on NeoForge: with the hit and the player
+        BlockPos absolute = helper.absolutePos(pos);
+        ItemStack picked = state.getCloneItemStack(new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false),
+                helper.getLevel(), absolute, helper.makeMockPlayer(GameType.CREATIVE));
         helper.assertTrue(picked.is(soulIron), "pick-block should give the soul iron brazier, got " + picked);
-        helper.assertTrue(block.asItem() instanceof BrazierItem item && item.getBlock() == ModBlocks.BRAZIERS.get(IRON),
+        helper.assertTrue(block.asItem() instanceof BrazierItem item && item.getBlock() == ModBlocks.BRAZIERS.get(IRON).get(),
                 "the hanging block's item should be the iron brazier's, got " + block.asItem());
-        helper.assertTrue(block.getName().equals(ModBlocks.BRAZIERS.get(IRON).getName()),
+        helper.assertTrue(block.getName().equals(ModBlocks.BRAZIERS.get(IRON).get().getName()),
                 "the hanging block should carry the iron brazier's name, got " + block.getName());
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void hangingBraziersMineAndResistLikeTheirTier(GameTestHelper helper) {
         // PRD Tiers: copper with any pickaxe, wood included; every other tier needs stone or better; bare hands
         // drop nothing. Obsidian, crying obsidian and netherite survive explosions like obsidian.
         List<String> wrong = new ArrayList<>();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
         Item[] tools = {Items.AIR, Items.WOODEN_PICKAXE, Items.STONE_PICKAXE};
         boolean[] anyPickaxe = {false, true, true};
         boolean[] stoneOrBetter = {false, false, true};
-        ModBlocks.HANGING_BRAZIERS.forEach((variant, block) -> {
+        ModBlocks.HANGING_BRAZIERS.forEach((variant, holder) -> {
+            Block block = holder.get();
             boolean[] expected = variant.tier() == BrazierTier.COPPER ? anyPickaxe : stoneOrBetter;
             for (int i = 0; i < tools.length; i++) {
-                boolean drops = holding(helper, tools[i]).hasCorrectToolForDrops(block.defaultBlockState());
+                boolean drops = holding(helper, tools[i]).hasCorrectToolForDrops(block.defaultBlockState(), helper.getLevel(), origin);
                 if (drops != expected[i]) {
                     wrong.add(variant.hangingBlockId() + " with " + tools[i] + ": drops=" + drops);
                 }
             }
-            boolean likeObsidian = block.getExplosionResistance() == Blocks.OBSIDIAN.getExplosionResistance();
+            boolean likeObsidian = blastResistance(helper, block, origin) == blastResistance(helper, Blocks.OBSIDIAN, origin);
             boolean explosionProof = variant.tier() == BrazierTier.OBSIDIAN || variant.tier() == BrazierTier.NETHERITE;
             if (likeObsidian != explosionProof) {
-                wrong.add(variant.hangingBlockId() + " blast resistance " + block.getExplosionResistance());
+                wrong.add(variant.hangingBlockId() + " blast resistance " + blastResistance(helper, block, origin));
             }
             if (!block.defaultBlockState().is(BlockTags.CAMPFIRES)) {
                 wrong.add(variant.hangingBlockId() + " is not in the campfires tag");
@@ -148,7 +164,7 @@ public class HangingBrazierGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void aHangingBrazierLightsAndIsPutOutLikeAnyOther(GameTestHelper helper) {
         // PRD Lighting and Putting Out: flint and steel lights it; sneak + empty hand turns it off
         BlockPos pos = new BlockPos(1, 2, 1);
@@ -162,7 +178,7 @@ public class HangingBrazierGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void aHangingCopperBrazierAgesKeepingItsFireAndFood(GameTestHelper helper) {
         // Behaviors plan, decision 5: the food keeps cooking through aging. PRD Variants: aging is cosmetic.
         BlockPos pos = new BlockPos(1, 2, 1);
@@ -186,7 +202,7 @@ public class HangingBrazierGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void honeycombAndAxesWorkOnAHangingCopperBrazierAndKeepItsFood(GameTestHelper helper) {
         // PRD Variants: honeycomb waxes, an axe takes wax off and scrapes a stage back; the brazier stays hanging
         BlockPos unwaxed = new BlockPos(1, 2, 1);

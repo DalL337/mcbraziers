@@ -9,23 +9,27 @@ import com.dai.mcbraziers.block.BrazierVariant;
 import com.dai.mcbraziers.block.FoodLayout;
 import com.dai.mcbraziers.block.ModBlocks;
 import com.dai.mcbraziers.item.ModItems;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Art step, copper braziers (docs/plans/art/copper-brazier-art.md): which braziers join into fire pits,
  * the hitbox that follows each cage, and where food sits on each grate. Expected values are the plan's,
  * in pixels.
  */
+@GameTestHolder(ModGameTests.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public class BrazierCageGameTests {
 
     private static final BrazierVariant COPPER = new BrazierVariant(BrazierTier.COPPER, "");
@@ -34,7 +38,7 @@ public class BrazierCageGameTests {
         return new ItemStack(ModItems.brazierItem(COPPER, BrazierFire.NORMAL));
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void onlyBraziersPlacedTheSameWayJoin(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
         helper.setBlock(new BlockPos(1, 1, 4), Blocks.STONE);
@@ -46,38 +50,38 @@ public class BrazierCageGameTests {
 
         // Two floor braziers side by side join
         BlockPos floorA = new BlockPos(1, 2, 4);
-        helper.placeAt(player, brazierItem(), floorA.below(), Direction.UP);
+        ModGameTests.placeAt(helper, player, brazierItem(), floorA.below(), Direction.UP);
         helper.setBlock(new BlockPos(1, 1, 3), Blocks.STONE);
         BlockPos floorB = new BlockPos(1, 2, 3);
-        helper.placeAt(player, brazierItem(), floorB.below(), Direction.UP);
+        ModGameTests.placeAt(helper, player, brazierItem(), floorB.below(), Direction.UP);
         helper.assertBlockProperty(floorA, BrazierBlock.NORTH_CONNECTED, true);
         helper.assertBlockProperty(floorB, BrazierBlock.SOUTH_CONNECTED, true);
 
         // A wall brazier beside a floor brazier stays apart
         BlockPos wallA = new BlockPos(2, 2, 4);
-        helper.placeAt(player, brazierItem(), wallA.south(), Direction.NORTH);
+        ModGameTests.placeAt(helper, player, brazierItem(), wallA.south(), Direction.NORTH);
         helper.assertBlockProperty(wallA, BrazierBlock.MOUNT, BrazierMount.WALL);
         helper.assertBlockProperty(floorA, BrazierBlock.EAST_CONNECTED, false);
         helper.assertBlockProperty(wallA, BrazierBlock.WEST_CONNECTED, false);
 
         // Two wall braziers on the same wall join
         BlockPos wallB = new BlockPos(3, 2, 4);
-        helper.placeAt(player, brazierItem(), wallB.south(), Direction.NORTH);
+        ModGameTests.placeAt(helper, player, brazierItem(), wallB.south(), Direction.NORTH);
         helper.assertBlockProperty(wallA, BrazierBlock.EAST_CONNECTED, true);
         helper.assertBlockProperty(wallB, BrazierBlock.WEST_CONNECTED, true);
 
         // Wall braziers side by side on opposite walls stay apart
         BlockPos facingNorth = new BlockPos(5, 2, 4);
         BlockPos facingSouth = new BlockPos(6, 2, 4);
-        helper.placeAt(player, brazierItem(), facingNorth.south(), Direction.NORTH);
-        helper.placeAt(player, brazierItem(), facingSouth.north(), Direction.SOUTH);
+        ModGameTests.placeAt(helper, player, brazierItem(), facingNorth.south(), Direction.NORTH);
+        ModGameTests.placeAt(helper, player, brazierItem(), facingSouth.north(), Direction.SOUTH);
         helper.assertBlockProperty(facingSouth, CampfireBlock.FACING, Direction.SOUTH);
         helper.assertBlockProperty(facingNorth, BrazierBlock.EAST_CONNECTED, false);
         helper.assertBlockProperty(facingSouth, BrazierBlock.WEST_CONNECTED, false);
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void hitboxFollowsEachCageAndReachesJoinedSides(GameTestHelper helper) {
         BlockPos floor = new BlockPos(1, 1, 1);
         helper.setBlock(floor, floorBrazier());
@@ -136,7 +140,7 @@ public class BrazierCageGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void foodSitsOnEachGrate(GameTestHelper helper) {
         // Food floats 3/16 px above a grate, as vanilla's does above a campfire's 7 px top.
         // Floor: four 6 px items fill the quarters of the 12 px grate, whose top is 13 px.
@@ -163,7 +167,7 @@ public class BrazierCageGameTests {
     }
 
     private static BlockState floorBrazier() {
-        return ModBlocks.BRAZIERS.get(COPPER).defaultBlockState();
+        return ModBlocks.BRAZIERS.get(COPPER).get().defaultBlockState();
     }
 
     private static void assertBounds(GameTestHelper helper, BlockPos pos, AABB pixels, String what) {

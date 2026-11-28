@@ -2,56 +2,68 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:exposed_copper_hanging_brazier",
-            "state": {
-              "fire": "normal"
+          "conditions": [
+            {
+              "block": "mcbraziers:exposed_copper_hanging_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "normal"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:exposed_copper_brazier"
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:exposed_copper_hanging_brazier",
-            "state": {
-              "fire": "soul"
+          "conditions": [
+            {
+              "block": "mcbraziers:exposed_copper_hanging_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "soul"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:exposed_soul_copper_brazier"
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:exposed_copper_hanging_brazier",
-            "state": {
-              "fire": "copper"
+          "conditions": [
+            {
+              "block": "mcbraziers:exposed_copper_hanging_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "copper"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:exposed_copper_fire_copper_brazier"
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:exposed_copper_hanging_brazier",
-            "state": {
-              "fire": "amethyst"
+          "conditions": [
+            {
+              "block": "mcbraziers:exposed_copper_hanging_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "amethyst"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:exposed_amethyst_fire_copper_brazier"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
-  ]
+  ],
+  "random_sequence": "mcbraziers:blocks/exposed_copper_hanging_brazier"
 }

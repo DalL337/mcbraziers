@@ -2,56 +2,68 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:iron_hanging_brazier",
-            "state": {
-              "fire": "normal"
+          "conditions": [
+            {
+              "block": "mcbraziers:iron_hanging_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "normal"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:iron_brazier"
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:iron_hanging_brazier",
-            "state": {
-              "fire": "soul"
+          "conditions": [
+            {
+              "block": "mcbraziers:iron_hanging_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "soul"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:soul_iron_brazier"
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:iron_hanging_brazier",
-            "state": {
-              "fire": "copper"
+          "conditions": [
+            {
+              "block": "mcbraziers:iron_hanging_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "copper"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:copper_fire_iron_brazier"
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:iron_hanging_brazier",
-            "state": {
-              "fire": "amethyst"
+          "conditions": [
+            {
+              "block": "mcbraziers:iron_hanging_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "amethyst"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:amethyst_fire_iron_brazier"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
-  ]
+  ],
+  "random_sequence": "mcbraziers:blocks/iron_hanging_brazier"
 }
