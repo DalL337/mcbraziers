@@ -10,6 +10,12 @@ base {
     archivesName = project.archives_base_name
 }
 
+// The version says which features, the file name says which game (ADR-011): mcbraziers-1.2.0-neoforge-1.21.1.jar.
+// Only the jars' names take the suffix. The mod's own version, in its descriptor, stays the bare version.
+tasks.withType(Jar).configureEach {
+    archiveVersion = "${project.mod_version}-neoforge-${project.minecraft_version}"
+}
+
 // Minecraft 1.21.1 runs on Java 21
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
