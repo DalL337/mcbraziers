@@ -1,0 +1,356 @@
+# Brief: NeoForge 1.21.1 Port
+
+## Status
+
+- 2026-11-27 — Draft — written from the port research of 2026-11-27 (local
+  research journals `.research/2026-11-27-neoforge-1.21.1-port.md` and
+  `.research/2026-11-27-neoforge-1.21.1-prd-plan-adrs.md`). Nothing here has
+  been built or run yet.
+
+## Purpose
+
+The detailed design behind
+[the port PRD](../../prds/mcbraziers-neoforge-1.21.1.md): what the evidence
+is, what each part of the mod becomes on NeoForge 1.21.1, and what is still
+unproven. ADR-001 to ADR-011 record the decisions and cite this brief for the
+detail. [The build plan](neoforge-1211-build-plan.md) owns the order of work.
+
+## Starting Point
+
+- The repository builds one thing: MC Braziers 1.1.0 for Fabric on Minecraft
+  26.3, Java 25 (`docs/TOOLING.md`).
+- Size, 2026-11-27: 6,541 lines of Java. Main code 1,726 (`BrazierBlock` is
+  865 of them), client code 1,042 (data generators about 750 of that), game
+  tests 3,273, unit tests the rest.
+- Content: 14 brazier blocks, 5 bars blocks, 2 campfires, 63 items, 79
+  recipes, 21 loot tables.
+- `main` has had no change to the mod's code since the `v1.1.0` tag.
+
+## Evidence
+
+Everything below was checked on 2026-11-27 against a source outside this
+repository, unless it is listed under [Not Verified](#not-verified).
+
+| Source | Used for |
+|---|---|
+| NeoForge's Maven metadata and each build's `Last-Modified` date (`maven.neoforged.net`) | Which builds exist and how old they are |
+| NeoForge's source, branch `1.21.1` (`github.com/neoforged/NeoForge`) | Whether each hook exists, and its exact name |
+| Mojang's public name map for 1.21.1 (`client_mappings`, from `piston-meta.mojang.com`) | Which game classes and methods exist in 1.21.1, with their signatures |
+| NeoForge's starter project for 1.21.1 (`github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle`) | The build file, run types and metadata file |
+| ModDevGradle's README and license (`github.com/neoforged/ModDevGradle`) | Plugin features and license |
+| A public mirror of 1.21.1's assets (`github.com/InventivetalentDev/minecraft-assets`, branch `1.21.1`), by HTTP status | Which vanilla models and textures exist in 1.21.1 |
+| Modrinth's API | Sinytra Connector and renderer mods on NeoForge 1.21.1 |
+| Vanilla's recipe files for 1.21.1 and 26.3 (`github.com/misode/mcmeta`, `data` tags) | What copper bars, cut copper slabs and copper grates cost |
+
+## Two Ports at Once
+
+The request is NeoForge on 1.21.1; the repository is Fabric on 26.3. Between
+those two game versions lie the changes the code currently relies on:
+
+| Arrived in | What the 26.3 code relies on |
+|---|---|
+| 1.21.2 | Render states for block entity renderers; new shapes for block methods (`updateShape`, `entityInside`); one `InteractionResult` for item clicks; recipe ingredients written as plain strings; `Properties.setId` |
+| 1.21.4 | Item definitions in `assets/<id>/items/`, with composite models and tints |
+| 1.21.5 | `AbstractThrownPotion`; the newer game-test setup |
+| 1.21.9 | Copper bars, copper chains, the copper nugget, the copper torch and its flame, the `chains` block tag, `template_bars_*` models, the `iron_chain` texture name |
+| 26.1 | `Identifier` in place of `ResourceLocation`; the game ships with readable names |
+
+The loader swap is the smaller half. The down-port is the larger.
+
+## Loader Mapping
+
+Every Fabric hook the mod uses, and its NeoForge 21.1 counterpart. All of the
+counterparts exist on NeoForge's `1.21.1` branch.
+
+| Fabric (26.3) | NeoForge 21.1 |
+|---|---|
+| `ModInitializer`, `ClientModInitializer` in `fabric.mod.json` | A `@Mod` class, and a second one limited to the client; `META-INF/neoforge.mods.toml` |
+| `Registry.register` while classes load | `DeferredRegister` (`.Blocks`, `.Items`, and plain ones for the particle type and creative tab) |
+| `BlockEntityType.addValidBlock` (added to the game's class by Fabric API) | `BlockEntityTypeAddBlocksEvent` |
+| `OxidizableBlocksRegistry` | Data maps: `data/neoforge/data_maps/block/oxidizables.json` and `waxables.json` |
+| `CommandRegistrationCallback` | `RegisterCommandsEvent` |
+| `FabricParticleTypes.simple()` | `new SimpleParticleType(false)` (NeoForge makes the constructor public) |
+| `FabricCreativeModeTab.builder()` | `CreativeModeTab.builder()` |
+| `BlockColorRegistry` | `RegisterColorHandlersEvent.Block`, plus `.Item` for item tints |
+| `ParticleProviderRegistry` | `RegisterParticleProvidersEvent.registerSpriteSet` |
+| `SpriteSourceRegistry` | `RegisterSpriteSourceTypesEvent` |
+| Fabric data generation | `GatherDataEvent` with the game's and NeoForge's providers |
+| Fabric game tests | The game's `@GameTest` under NeoForge's `@GameTestHolder`; run type `gameTestServer` |
+| Fabric client game tests | No counterpart found |
+
+The first search for Fabric use counted import lines and missed
+`addValidBlock`, which needs no import. A NeoForge compile is the complete
+check; it may show one or two more calls of that kind.
+
+Mixins need no change of library. NeoForge ships Mixin and MixinExtras, and
+the mod's mixin files are declared in `neoforge.mods.toml`.
+
+## Game Mapping
+
+What the code uses on 26.3, and what 1.21.1 has, from Mojang's name map.
+
+| 26.3 | 1.21.1 |
+|---|---|
+| `Identifier` (45 lines in 9 files) | `ResourceLocation`, with the same `fromNamespaceAndPath` |
+| `useItemOn` returns `InteractionResult`; `TRY_WITH_EMPTY_HAND` | `useItemOn` returns `ItemInteractionResult`; `PASS_TO_DEFAULT_BLOCK_INTERACTION` |
+| `updateShape(state, level, ticks, pos, direction, …)` | `updateShape(state, direction, neighborState, level, pos, neighborPos)` |
+| `entityInside(…, InsideBlockEffectApplier, …)` | `entityInside(state, level, pos, entity)` |
+| `getCloneItemStack(level, pos, state, includeData)` | `getCloneItemStack(level, pos, state)` |
+| `shouldChangedStateKeepBlockEntity` | Not there. `onRemove` decides (see Block Entity Across a Block Change) |
+| `level.recipeAccess().propertySet(CAMPFIRE_INPUT)` | `RecipeManager.createCheck`, `CampfireBlockEntity.getCookableRecipe` |
+| `cookTick(ServerLevel, pos, state, campfire, recipes)` | `cookTick(Level, pos, state, campfire)` |
+| `AbstractThrownPotion.douseFire` | `ThrownPotion.dowseFire` |
+| `CampfireRenderState`; the renderer's `extractRenderState` and `submit` | No render states; `CampfireRenderer.render(campfire, partialTick, poseStack, buffers, light, overlay)` |
+| `BlockTintSource` | `BlockColor`, and `ItemColor` for items |
+| `SpriteSource.codec()`; a six-argument `SpriteContents`; `NativeImage.getPixel` | `SpriteSource.type()`; `SpriteContents(name, frameSize, image, metadata)`; `NativeImage.getPixelRGBA`, whose bytes run alpha, blue, green, red |
+| `Properties.setId`, `useBlockDescriptionPrefix` | Not there, and not needed |
+| `player.sendOverlayMessage`, `hand.asEquipmentSlot()`, `Shapes.rotateHorizontal` | Not there. `displayClientMessage(message, true)` and `LivingEntity.getSlotForHand` exist; the shapes are rotated by the mod's own code |
+| `projectile.mayInteract(ServerLevel, pos)` | `mayInteract(Level, pos)` |
+| `org.jspecify` nullness annotations | Not shipped with the game; use the JetBrains ones NeoForge's setup provides |
+| Render layer from each texture's transparency | A block draws solid unless told otherwise |
+
+Unchanged between the two: `CampfireBlock` and its constructor, block codecs,
+`useWithoutItem`, `placeLiquid`, `onProjectileHit`, `getTicker`, `canSurvive`,
+`getShape`, `animateTick`, `tick`, `randomTick`, `WeatheringCopper`,
+`BlockItem.updatePlacementContext` and `getPlacementState`, data components,
+and the game-test helper calls the tests lean on (`placeAt`, `makeMockPlayer`,
+`useBlock`).
+
+## Missing Content
+
+Checked against the 1.21.1 asset mirror and Mojang's name map.
+
+| Missing in 1.21.1 | Where the mod uses it |
+|---|---|
+| Copper bars, 8 aging and wax states | 32 of the 79 recipes: every copper brazier, in each fire type (recipe contract, R5) |
+| Copper nugget | The Copper Campfire recipe (R7) |
+| `ParticleTypes.COPPER_FIRE_FLAME` | Copper fire on wall and hanging braziers |
+| Copper chains; the `minecraft:chains` block tag | What a hanging brazier may hang from |
+| Copper chain textures (4) | The chain on hanging copper braziers |
+| `block/iron_chain` texture | Renamed: 1.21.1 calls it `block/chain` |
+| `template_bars_*` models | Parent of all 48 of the mod's bars models |
+
+Present in 1.21.1 and useful as stand-ins: copper ingots; cut copper slabs
+and copper grates, each in all 8 aging and wax states; `iron_bars_post`,
+`_post_ends`, `_side`, `_side_alt`, `_cap`, `_cap_alt` models with the same
+texture slots as the templates (`bars`, `edge`), plus `particle`; the
+`c:chains` tag, which NeoForge fills with `minecraft:chain`; the soul flame
+particle texture.
+
+Cost of the copper options, for ADR-008, from vanilla's own recipe files:
+
+| For one brazier | Copper ingots |
+|---|---|
+| 8 copper bars on 26.3 (6 ingots make 16 bars) | 3 |
+| 8 copper ingots | 8 |
+| 8 cut copper slabs, with a stonecutter (1 copper block makes 8) | 9 |
+| 8 cut copper slabs, by crafting only (4 copper blocks) | 36 |
+| 8 copper grates, with a stonecutter (1 copper block makes 4) | 18 |
+
+## Mechanisms
+
+### Build and layout
+
+NeoForge's starter project for 1.21.1 uses the ModDevGradle plugin, Java 21,
+official Mojang names, and these run types: `client`, `server`,
+`gameTestServer`, `data`. It has one source set.
+
+The Fabric build splits the code into `src/main` and `src/client`, with
+`src/gametest` as a separate mod and `src/test` for unit tests. Keeping those
+folders keeps the diff against `main` small and lets fixes be cherry-picked
+between the branches. ModDevGradle lists a mod's source sets in its `mods`
+block and lets each run choose which mods load. Whether one mod may be made
+of two source sets is for the build to show (Not Verified, 2).
+
+The split is weaker than Fabric's: on NeoForge the main code can still see
+the game's client classes at compile time. The `gameTestServer` run is a
+dedicated server, where a client class reference fails, so the game tests
+double as that check.
+
+### Registration
+
+NeoForge only accepts registrations during its registry events, so the eager
+`Registry.register` calls in `ModBlocks`, `ModItems`, `ModParticles` and
+`ModItemGroups` become `DeferredRegister` entries. The static maps keep their
+keys (`BrazierVariant`, `BrazierFire`) and hold deferred holders. Code that
+reads a block or item calls `.get()` at the time it needs it.
+
+Anything that needs a registered object earlier than that must become lazy:
+the creative tab's icon, the tab's item list, and the campfire block entity's
+extra blocks, which move into `BlockEntityTypeAddBlocksEvent`. That event
+refuses a block that isn't of the type's common class. All 16 blocks are
+`CampfireBlock`s, so they pass.
+
+### Copper aging
+
+NeoForge patches `WeatheringCopper.getNext`, `getPrevious` and `getFirst` to
+read its `oxidizables` data map. Honeycomb reads `waxables`; an axe scrapes
+through `getPrevious` and removes wax through the same map read backwards.
+`WeatheringCopperBrazierBlock` already implements `WeatheringCopper`, so
+listing the brazier blocks in two JSON files gives aging, waxing and scraping
+through vanilla's own code: four stages, eight entries.
+
+### Block entity across a block change
+
+On 26.3 the brazier overrides `shouldChangedStateKeepBlockEntity`, so food
+cooking on a copper brazier survives when the block ages into the next one.
+1.21.1 has no such method. There, `CampfireBlock.onRemove` and
+`BlockBehaviour.onRemove` act when the block at a position changes to a
+different block: the campfire's version drops the food, and the base version
+removes the block entity.
+
+The design: `BrazierBlock` overrides `onRemove`. When the new block is also a
+brazier, it does neither. The block entity stays, and the game hands it the
+new state. In every other case it defers to vanilla.
+
+The client is expected to replace its copy of the block entity when the
+block changes, so the food must reach the client again. The server is
+expected to send a block entity's data along with a block change whenever the
+new state has a block entity, which would cover it. Both expectations come
+from memory of the game's code, not from a source read for this brief (Not
+Verified, 3).
+
+This is a guarantee about what survives a change, so the slice traces it end
+to end before it is called done: aging, waxing, scraping, and a brazier
+replaced by something that is not a brazier, where the food must still drop.
+
+### Interaction flow
+
+The two results map by meaning:
+
+| 26.3 `InteractionResult` | 1.21.1, in `useItemOn` |
+|---|---|
+| `SUCCESS` | `ItemInteractionResult.sidedSuccess(level.isClientSide)` |
+| `CONSUME` | `ItemInteractionResult.CONSUME` |
+| `TRY_WITH_EMPTY_HAND` | `ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION` |
+
+`useWithoutItem` keeps `InteractionResult`. The order the game tries things
+in is the same: the block's item click, then the block's empty-hand click,
+then the item's own use. The existing rules ride on that order: a refused
+flint and steel, netherite ignoring shovels, food eaten instead of placed on
+an open brazier.
+
+The "can this be cooked" check uses the campfire recipe lookup. In 1.21.1
+recipes are sent to the client in full, so the lookup works on both sides.
+
+### Water and cooking
+
+`updateShape` receives a `LevelAccessor` in 1.21.1 and schedules the
+one-tick water check through it. Cooking speed still wraps vanilla's
+`cookTick`, which is simpler in 1.21.1: the block entity brings its own
+recipe lookup. The splash-water mixin moves to `ThrownPotion.dowseFire`.
+
+### Client
+
+- **Fire tint.** One block colour handler returns `FireTint.of(fire)` for
+  tint index 0. One item colour handler does the same for the 15 items whose
+  26.3 definitions carry a constant tint. `FireTint.COPPER` keeps its full
+  alpha, which item tints on this version are expected to need.
+- **Recolour at load.** `RecoloredSprite` is rewritten on 1.21.1's sprite
+  API: it returns its type from `type()`, builds `SpriteContents` from the
+  source texture's metadata, which keeps the animation, and maps pixels with
+  `mappedCopy`. The pixel bytes are in a different order, so the brightness
+  and ramp arithmetic swaps red and blue. The mapping is a pure function and
+  gets a unit test.
+- **Food on the grate.** The two mixins on the 26.3 renderer become one on
+  `CampfireRenderer.render`. It wraps the same three calls (the two
+  translates and the scale) and reads the layout from the block entity's
+  block state, which `render` receives directly. No added field is needed.
+- **Render types.** A model JSON on NeoForge may carry `"render_type"`. The
+  mod's shared parent models get `cutout`, and child models inherit it. Bars
+  models, whose parents are vanilla's, state it themselves.
+
+### Models
+
+- **Blockstates and block models** are plain JSON in a form 1.21.1 reads: no
+  newer model features are used, and element rotations are only ±22.5 and 45
+  degrees. They are carried over as files.
+- **Bars.** The 48 models change parent from `template_bars_*` to the
+  matching `iron_bars_*` and add a `particle` texture.
+- **Chain.** `block/iron_chain` becomes `block/chain`.
+- **Brazier items.** On 26.3 each of the 58 generated item definitions is a
+  composite of block part models. 1.21.1 has neither the `items` folder nor
+  composite item definitions. NeoForge has a `neoforge:composite` model
+  loader with named children. Each item becomes
+  `models/item/<id>.json` using that loader, with the same parts as children.
+  The 5 hand-written bars item definitions are dropped: the `models/item`
+  files they point at are already what 1.21.1 reads.
+
+### Data
+
+- **Recipes.** The generated recipes write ingredients as plain strings,
+  which 1.21.1 does not read. They are generated again on the branch, where
+  the provider writes 1.21.1's form. Until then they stay out of the jar.
+- **Loot tables, tags, language.** Same folders and form in 1.21.1.
+- **Generators.** Four providers are short and close to one-to-one: recipes
+  (147 lines), loot (57), tags (62), language (47). The model provider (412
+  lines) is written against generator classes 1.21.1 does not have, and on a
+  frozen branch its output will not change, so it is not ported.
+- **Recipe contract.** `RecipeContractTest` compares the generated recipes
+  with the contract. It keeps doing so, reading 1.21.1's ingredient form,
+  against a contract amended for the copper changes.
+
+### Tests
+
+- 48 headless game tests in 9 classes. They move to the game's own
+  `@GameTest` with a shared empty structure, under `@GameTestHolder`. Fabric's
+  `maxTicks` becomes `timeoutTicks`. The tests use some 26.3-only calls of
+  their own (for example `Blocks.COPPER_BLOCK.weathering()`), so they need
+  the same down-port as the code.
+- 3 client game-test classes, 1,566 lines, covering four scenarios:
+  `placement`, `fire-particles`, `art`, `wall-corners`. They are not ported.
+  Their checks become a written list, with the Fabric build's screenshots as
+  the reference.
+- 2 unit-test classes carry over.
+
+### Acceptance in a pack
+
+Each brazier block has 12,288 block states: 32 from vanilla's campfire
+(facing 4 × lit 2 × signal fire 2 × waterlogged 2) times 384 of its own
+(placement 3 × fire 4 × closed 2 × four connection flags, 16). Across the 14
+brazier blocks that is 172,032. The whole of vanilla 1.21.1 has 26,684 block
+states in 1,060 blocks, and its largest block, redstone wire, has 1,296
+(counted from `github.com/misode/mcmeta`, tag `1.21.1-summary`, 2026-11-27).
+So the mod adds about six and a half times the game's own count.
+
+These are 1.1.0's figures. ADR-012 cuts each brazier to 6,272 states, 87,808
+in all, before the port starts
+([block-state brief](../blockstates/brief-block-state-diet.md)).
+
+In 1.1.0, about half of a brazier's states cannot occur in a world. The game creates
+every combination of a block's properties, but wall and hanging braziers are
+always closed, and hanging ones never connect. By a reading of the placement
+code, not a measurement, about 6,300 of the 12,288 are reachable.
+
+The cost in a large pack has two parts: memory for the states, on server and
+client, and time to bake their models, on the client, where each brazier's
+blockstate file has about 400 parts to match against every state. Both are
+measured, not estimated: first when the models load on the branch, then in
+the requesting player's pack.
+
+## Not Verified
+
+No build has been run. These rest on reading sources or on memory of the
+game's code, and each has a slice that proves or replaces it:
+
+1. ModDevGradle sets up on the owner's machine, with the repository's Gradle
+   9.7.1 wrapper. The starter project uses 9.2.1 (slice 2).
+2. A mod made of two source sets (`main` and `client`), with game tests as a
+   second mod, works under ModDevGradle (slice 2, slice 4).
+3. How 1.21.1's chunk code treats a block entity when the block changes, and
+   that the server re-sends its data. NeoForge's patch file does not show
+   that code. The `onRemove` signatures are verified; the flow is not
+   (slice 5, with a game test and an in-game check).
+4. `neoforge:composite` item models look right in the inventory, in hand and
+   on the ground, also under the pack's renderer mod (slice 7).
+5. The 26.3 loot tables and tags load unchanged on 1.21.1 (slice 5, where the
+   mining tests need them).
+6. No other Fabric method is used without an import (slice 3: the compiler).
+7. NeoForge 1.21.1 has no client game-test support. None was found in the
+   files read; the search was not exhaustive (slice 4).
+8. The cost of 172,000 block states in the target pack (slices 7 and 10).
+
+## Open Questions
+
+They are the owner's, and are listed in
+[the PRD](../../prds/mcbraziers-neoforge-1.21.1.md#open-questions).
