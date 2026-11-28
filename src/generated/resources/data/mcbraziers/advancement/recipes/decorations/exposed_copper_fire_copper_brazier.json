@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "minecraft:exposed_copper_bars"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_exposed_copper_bars": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:exposed_copper_bars"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mcbraziers:exposed_copper_fire_copper_brazier"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_exposed_copper_bars"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mcbraziers:exposed_copper_fire_copper_brazier"
+    ]
+  }
+}

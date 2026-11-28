@@ -20,6 +20,25 @@ public final class ModGameTests {
      */
     public static final String EMPTY = "empty";
 
+    /**
+     * The system property by which a game-test run says which game it is: {@code present} for the run in which
+     * a stand-in mod registers copper bars and a copper nugget, {@code absent} for the run without them
+     * (build.gradle). The tests run in both (ADR-008).
+     */
+    public static final String COPPER_CONTENT_PROPERTY = "mcbraziers.gametest.copperContent";
+
+    /** Whether this run is the one with copper bars and a copper nugget. A run that does not say fails. */
+    public static boolean copperContentIsPresent() {
+        String value = System.getProperty(COPPER_CONTENT_PROPERTY);
+        if ("present".equals(value)) {
+            return true;
+        }
+        if ("absent".equals(value)) {
+            return false;
+        }
+        throw new IllegalStateException("the game-test run should set -D" + COPPER_CONTENT_PROPERTY + " to present or absent, but it is " + value);
+    }
+
     /** The campfire block entity of the brazier or campfire at {@code pos}. */
     public static CampfireBlockEntity campfire(GameTestHelper helper, BlockPos pos) {
         return helper.getBlockEntity(pos);

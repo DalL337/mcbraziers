@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "waxed_amethyst_fire_copper_brazier",
+  "ingredients": [
+    {
+      "item": "mcbraziers:exposed_amethyst_fire_copper_brazier"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mcbraziers:waxed_exposed_amethyst_fire_copper_brazier"
+  }
+}

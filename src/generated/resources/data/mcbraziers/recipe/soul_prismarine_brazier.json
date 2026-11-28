@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "prismarine_brazier",
+  "key": {
+    "B": {
+      "item": "mcbraziers:prismarine_bars"
+    },
+    "C": {
+      "item": "minecraft:soul_campfire"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "BCB",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mcbraziers:soul_prismarine_brazier"
+  }
+}

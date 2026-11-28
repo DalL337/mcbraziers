@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "netherite_brazier",
+  "key": {
+    "B": {
+      "item": "mcbraziers:netherite_bars"
+    },
+    "C": {
+      "item": "mcbraziers:copper_campfire"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "BCB",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mcbraziers:copper_fire_netherite_brazier"
+  }
+}

@@ -6,6 +6,7 @@ import com.dai.mcbraziers.block.BrazierFire;
 import com.dai.mcbraziers.block.BrazierVariant;
 import com.dai.mcbraziers.block.ModBlocks;
 import com.dai.mcbraziers.client.model.SharedMultipartLoader;
+import com.dai.mcbraziers.datagen.McBraziersDataGenerator;
 import com.dai.mcbraziers.item.ModItems;
 import com.dai.mcbraziers.mixin.client.BlockColorsAccessor;
 import com.dai.mcbraziers.particle.ModParticles;
@@ -41,6 +42,8 @@ public class McBraziersClient {
         modBus.addListener(McBraziersClient::registerBlockColors);
         modBus.addListener(McBraziersClient::registerItemColors);
         modBus.addListener(McBraziersClient::registerParticleProviders);
+        // only a data run fires this (./gradlew runData)
+        modBus.addListener(McBraziersDataGenerator::gatherData);
     }
 
     // Atlas sprites recoloured at load from the player's own vanilla textures (assets/minecraft/atlases)

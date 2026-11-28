@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "minecraft:waxed_exposed_copper_bars"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "waxed_exposed_copper_brazier",
+  "key": {
+    "B": {
+      "item": "minecraft:waxed_exposed_copper_bars"
+    },
+    "C": {
+      "item": "mcbraziers:copper_campfire"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "BCB",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mcbraziers:waxed_exposed_copper_fire_copper_brazier"
+  }
+}
