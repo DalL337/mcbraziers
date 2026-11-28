@@ -2,6 +2,11 @@
 
 ## Status
 
+- 2026-11-28 — Amended — owner decisions recorded: 1.21.1 is required and
+  the owner maintains the port (ADR-001 accepted); the copper recipes use
+  the copper bars and nugget other mods add, with ingot fallbacks (ADR-008
+  accepted). Slice 8 is rewritten for that. The requesting player's mod
+  list and NeoForge build arrived (ADR-010, addendum).
 - 2026-11-27 — Draft — derived from the draft PRD
   (`docs/prds/mcbraziers-neoforge-1.21.1.md`) and the port brief. Awaiting the
   owner's review, and the PRD's open questions.
@@ -56,8 +61,8 @@ addendum under that slice, as in the earlier build plans.
 **Goal:** the port has a home, and the planning documents are in it.
 
 **Tasks**
-- The owner answers PRD Open Questions 1 and 2 (is 1.21.1 required; who
-  maintains). A different answer to either changes or ends this plan.
+- ~~The owner answers PRD Open Questions 1 and 2.~~ Answered 2026-11-28:
+  1.21.1 is required, and the owner maintains the port.
 - Merge these planning documents to `main`.
 - Cut `mc/1.21.1-neoforge` from `main` and push it.
 - Record, in the project's git rules, that port work branches from the port
@@ -243,25 +248,38 @@ models draw wrong, ADR-007's fallback is taken and recorded.
 
 ## Slice 8 — Copper Content
 
-**Goal:** the copper tier is whole on a game with no copper bars, chains,
-nugget or copper flame.
+**Goal:** the copper tier is whole on 1.21.1, with the Fabric build's recipes
+wherever another mod supplies copper bars and a copper nugget, and working
+fallbacks where none does (ADR-008).
 
 **Tasks**
-- The owner decides ADR-008. The tasks below follow its proposal.
-- Amend the recipe contract on the branch: copper braziers and the Copper
-  Campfire. Change the code that names the copper tier's ingredient.
+- The 32 copper brazier recipes as the Fabric build has them, each loading
+  only when its `minecraft:…copper_bars` item exists.
+- The fallback: one recipe per fire type crafting the plain copper brazier
+  from 8 copper ingots, loading only when `minecraft:copper_bars` does not
+  exist.
+- The Copper Campfire recipe reading the `c:nuggets/copper` tag, and its
+  fallback with a copper ingot when the tag is empty.
+- Hanging support: a block in `c:chains` or in `minecraft:chains`.
+- Amend the recipe contract on the branch for the conditions and the
+  fallback recipes.
 - Copper fire's flame particle: the mod's own, the soul flame recoloured
   green at load.
 - The chain on hanging copper braziers: the vanilla chain texture recoloured
   at load, one colour ramp per aging stage.
 - Confirm the PRD's differences table against what was built.
-- Only if the owner chooses the mod's own copper bars: eight bars blocks that
-  age and wax, with models, loot, recipes, tags, names and tests. This is a
-  sub-slice of its own, sized like slice 7.
+
+The mod adds no copper bars and no nugget of its own.
 
 **Tests**
-- Game tests: a hanging brazier holds under a block in `c:chains` and falls
-  without one.
+- Two headless runs. In one, the test mod registers stand-in items under the
+  ids another mod would supply: every copper brazier crafts from 8 bars of
+  its own state, the Copper Campfire crafts with a copper nugget, and the
+  fallback recipes are absent. In the other there are no stand-ins: the
+  fallbacks craft, and the bar recipes are absent.
+- Game tests: a hanging brazier holds under a block in either chains tag and
+  falls without one.
+- The contract test covers both recipe sets.
 - Checklist: copper flame on wall and hanging copper-fire braziers; the
   chain's colour at each aging stage.
 
@@ -297,13 +315,18 @@ and the unit tests. The owner has reviewed the generated diff.
 requesting player's pack.
 
 **Tasks**
-- Get the pack's mod list and NeoForge build (PRD Open Question 5).
+- ~~Get the pack's mod list and NeoForge build.~~ Both arrived 2026-11-28:
+  the list, and NeoForge 21.1.268.
 - Build the jar from a fresh clone of the branch.
 - Clean game: the PRD's parity list and the visual checklist.
 - In the pack (ADR-010): start time and memory with and without the mod,
   three runs each; the parity list; recipes in the pack's recipe viewer; the
   log; drawing under the pack's renderer mod; a dedicated server if the pack
   is played on one.
+- The pack's own mods, as ADR-010's addendum lists them: a cooking pot and
+  a skillet over a brazier; an elytra over a signal-fire brazier; a brazier
+  on a moving Create structure; the brazier in the recipe viewer and the
+  block tooltip; the copper recipes with the pack's copper bars and nuggets.
 - Set the lowest NeoForge build the mod declares, from what was tested.
 - Anything found goes back through the slice that owns it.
 
@@ -333,8 +356,6 @@ requesting player's pack.
 
 | Before | Decision |
 |---|---|
-| Slice 1 | Is 1.21.1 required? Who maintains the port? (PRD Open Questions 1–2; ADR-001) |
 | Slice 2 | The stack (ADR-002) |
-| Slice 8 | Copper brazier recipe; Copper Campfire ingredient (ADR-008) |
-| Slice 10 | The pack's mod list; what load cost is acceptable (ADR-010) |
+| Slice 10 | What load cost is acceptable (ADR-010) |
 | Slice 11 | Version numbers and file names (ADR-011) |

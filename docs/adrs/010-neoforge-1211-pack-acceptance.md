@@ -75,6 +75,37 @@ succeeds on it; otherwise the build the mod was compiled against.
 Breakage found in the pack is fixed in the slice that owns the code. New
 integrations with other mods are out of scope (PRD).
 
+> **Addendum (2026-11-28, the requesting player's mod list):** The list
+> arrived, about 150 mods managed in the CurseForge app. What it adds to
+> this pass, each read from the mod's own source or listing unless marked:
+>
+> - **Performance mods are there:** FerriteCore and ModernFix, which compact
+>   exactly the block-state tables the mod's cost sits in, and spark, a
+>   profiler the measurement can use.
+> - **Renderer:** Sodium with Iris, and five shader packs. Composite item
+>   models and the fire tint are checked under Sodium; ModernFix's resource
+>   loading options are checked against the item models (not verified).
+> - **Mods that read the `minecraft:campfires` tag, which the braziers are
+>   in:** Farmer's Delight and its add-ons heat a cooking pot or skillet over
+>   one; Let's Do Farm & Charm cooks over one; Quark's elytra boost answers
+>   to a lit signal-fire campfire block. Each is tried over a brazier.
+> - **Create** names `minecraft:campfire` and `minecraft:soul_campfire`
+>   outright for fan processing, so braziers are not fan catalysts. That is
+>   left alone (PRD, Out of Scope).
+> - **Moving structures:** Create Aeronautics on the Sable physics engine. A
+>   brazier is tried on a moving structure: cooking, particles, and whether
+>   its food survives (not verified).
+> - **Viewers:** EMI for recipes and loot, Jade for the block tooltip.
+> - **Not verified from source:** Paragliders, Supplementaries, Amendments.
+>
+> The pack runs NeoForge 21.1.268, which was two days old on the day of this
+> addendum. The project's two-week rule keeps the port from compiling
+> against a build that new, so the lowest build the mod declares is the one
+> it is compiled against, and the pack's newer build satisfies it. Decision
+> 5 is read that way.
+>
+> The copper content the pack already has is in ADR-008.
+
 ## Consequences
 
 **Positive**

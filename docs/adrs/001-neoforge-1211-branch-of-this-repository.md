@@ -2,6 +2,10 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision: Minecraft 1.21.1 is required,
+  and the owner maintains the port. It therefore lives here, on its own
+  branch, as decided below; the fork and NeoForge-for-26.3 alternatives do
+  not apply.
 - 2026-11-27 — Proposed — drafted with the port plan; awaiting the owner's
   decision and the answers to PRD Open Questions 1 and 2.
 
