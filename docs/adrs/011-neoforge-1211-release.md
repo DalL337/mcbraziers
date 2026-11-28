@@ -100,3 +100,19 @@ uploads.
 ## Scope Notes
 
 - What must be true before release is ADR-010.
+
+> **Addendum (2026-11-28, release prepared ahead of slice 10, on the
+> owner's decision):** Built on pull request #22, with nothing published:
+>
+> - **Decision 1.** The jar is named `mcbraziers-1.2.0-neoforge-1.21.1.jar`
+>   by the build. The version stays `1.2.0`, so there is no number to bump
+>   for this release.
+> - **Decision 6.** The port branch's README describes the NeoForge build,
+>   and the release notes are `docs/releases/v1.2.0-neoforge-1.21.1.md`.
+>   `main`'s table of builds is still to do, on that branch.
+> - **Decision 7.** The version's locations are listed in
+>   [the build plan](../plans/neoforge-1211/neoforge-1211-build-plan.md),
+>   slice 11 addendum: one place sets the number, and two documents name
+>   the file.
+>
+> Decisions 3, 4 and 8 wait for slice 10 and for the owner.

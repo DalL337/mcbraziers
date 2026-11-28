@@ -2,6 +2,12 @@
 
 ## Status
 
+- 2026-11-28 — Release prepared — ahead of slice 10, on the owner's
+  decision: the jar's file name, the branch's README for the NeoForge
+  build and the release notes (pull request #22). Nothing is tagged or
+  uploaded. Slice 10, the pack, is still to do and comes before the
+  release.
+- 2026-11-28 — Slice 9 merged — pull request #21, on the owner's word.
 - 2026-11-28 — Slice 9 built — the loot tables, tags and names are
   generated too, by the same data run as the recipes, and are text for
   text the files that were carried (pull request #21). Next is slice 10,
@@ -1138,6 +1144,64 @@ requesting player's pack.
 **Tests:** the release jar starts and places a brazier in a clean game.
 
 **Acceptance:** the files are live, and this plan's status is Done.
+
+> **Addendum (2026-11-28, prepared ahead of slice 10, on the owner's
+> decision):** The part of this slice that publishes nothing is built.
+> Pull request #22. Slice 10 is not done; nothing is tagged, released or
+> uploaded.
+>
+> **What was prepared:**
+>
+> - **The version's locations on the branch** (ADR-011, decision 7):
+>   1. `gradle.properties`, `mod_version`: the one place the number is
+>      set. The build's version, the version in the mod's descriptor and
+>      the jar's name are made from it.
+>   2. `README.md`: the jar's file name, in Install and in Build from
+>      source.
+>   3. `docs/releases/v<version>-neoforge-1.21.1.md`: the release notes of
+>      that version, in their title and file names.
+>
+>   Tests and tools that say "1.2.0 for Fabric" name the release the ids
+>   were taken from, and dated documents name the version of their day.
+>   Neither changes with a later version.
+> - **The version** stays `1.2.0`: it is the 1.2.0 feature set (ADR-011,
+>   decision 1). There is no number to bump for this release.
+> - **The file name** is now `mcbraziers-1.2.0-neoforge-1.21.1.jar`, made
+>   in `build.gradle` from `mod_version` and `minecraft_version`. The
+>   sources jar takes the same name with `-sources`.
+> - **The branch's README** describes the NeoForge build: what it needs,
+>   how to install it, what copper does on 1.21.1, and how to build it.
+> - **Release notes**, `docs/releases/v1.2.0-neoforge-1.21.1.md`, written
+>   for players and pack makers, with the differences from the Fabric
+>   build.
+>
+> **Checked:** `./gradlew build` passes and writes the jar under its new
+> name; the mod's descriptor inside it still says version 1.2.0.
+>
+> **To check against slice 10 before anything is published.** The README
+> and the release notes were written before the pack pass. Three things
+> in them rest on it:
+>
+> - "NeoForge 21.1.266 or newer": the lowest build the mod declares is
+>   set in slice 10, from what was tested.
+> - "as Vanilla Backport does": that mod's ids were read from its source;
+>   the copper recipes have run with stand-ins, not with it.
+> - The start time and memory in the release notes are the clean-game
+>   measurement of slice 7. The pack's own numbers come from slice 10.
+>
+> **Left for this slice, after slice 10:**
+>
+> - `main`'s README gains its table of which file is for which game. That
+>   is a change on the other branch, in the Fabric build's folder.
+> - Build the jar from a fresh clone and run it in a game outside the
+>   development setup.
+> - The owner pushes the tag `v1.2.0-neoforge-1.21.1`, publishes the
+>   GitHub release with the notes, and uploads to the mod's listings.
+
+> **Addendum (2026-11-28, owner decision on the merge):** Pull request #22
+> was merged on the owner's word. The README on the branch now reads as
+> at release, ahead of the release itself; the three statements above are
+> still to be checked against slice 10 before anything is published.
 
 ## Decisions Needed From the Owner
 
