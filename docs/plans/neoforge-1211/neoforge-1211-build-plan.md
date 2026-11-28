@@ -1086,6 +1086,15 @@ and the unit tests. The owner has reviewed the generated diff.
 > which a checkout on Windows changes and a regeneration writes back. The
 > check now ignores line endings.
 
+> **Addendum (2026-11-28, owner decisions on the merge and on what comes
+> next):** Pull request #21 was merged on the owner's word. Slice 10 needs
+> the requesting player's pack on the owner's machine and ADR-010
+> accepted, so the owner chose what to build meanwhile: the part of slice
+> 11 that publishes nothing, ahead of slice 10. That is the version and
+> file name, the branch's README and the release notes, on a pull request
+> for review. Tagging, the GitHub release and the uploads stay the last
+> step, after slice 10.
+
 
 ## Slice 10 — Pack Acceptance
 
