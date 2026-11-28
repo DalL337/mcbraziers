@@ -1198,6 +1198,11 @@ requesting player's pack.
 > - The owner pushes the tag `v1.2.0-neoforge-1.21.1`, publishes the
 >   GitHub release with the notes, and uploads to the mod's listings.
 
+> **Addendum (2026-11-28, owner decision on the merge):** Pull request #22
+> was merged on the owner's word. The README on the branch now reads as
+> at release, ahead of the release itself; the three statements above are
+> still to be checked against slice 10 before anything is published.
+
 ## Decisions Needed From the Owner
 
 | Before | Decision |
