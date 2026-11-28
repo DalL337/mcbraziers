@@ -2,16 +2,17 @@
   <img src="docs/images/emblem.png" alt="MC Braziers emblem: braziers with blue, green, orange, purple and white fire on a sunset beach" width="320">
 </p>
 
-# MC Braziers
+# MC Braziers for NeoForge 1.21.1
 
-A Fabric mod for Minecraft that adds metal braziers in a vanilla+ style. A brazier is a campfire held
-in a cage of bars: the bars set its **tier**, and the campfire sets its **fire type**. Braziers stand on
-the floor, mount on walls, or hang from chains and ceilings. They cook food, light your builds, and join
-up into fire pits.
+A mod for Minecraft that adds metal braziers in a vanilla+ style. A brazier is a campfire held in a cage
+of bars: the bars set its **tier**, and the campfire sets its **fire type**. Braziers stand on the floor,
+mount on walls, or hang from chains and ceilings. They cook food, light your builds, and join up into
+fire pits.
 
-**Supports Solas Shaders.** With [Solas](https://modrinth.com/shader/solas-shader), each brazier lights
-its surroundings in the colour of its fire. The support is merged into Solas and arrives in its next
-release; Solas 3.8 and earlier don't have it yet.
+**This branch is the NeoForge build for Minecraft 1.21.1.** It has the features of MC Braziers 1.2.0.
+The Fabric build for Minecraft 26.3 is on the
+[`main` branch](https://github.com/DalL337/mcbraziers/tree/main). The two are the same mod: blocks and
+items have the same ids in both.
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
@@ -19,26 +20,36 @@ release; Solas 3.8 and earlier don't have it yet.
 
 | You need | Version |
 |---|---|
-| Minecraft: Java Edition | 26.3 |
-| [Fabric Loader](https://fabricmc.net/use/installer/) | 0.19.5 or newer |
-| [Fabric API](https://modrinth.com/mod/fabric-api) | the 26.3 version (built against 0.163.0+26.3) |
-| Java | 25 (the official Minecraft launcher supplies it) |
+| Minecraft: Java Edition | 1.21.1 |
+| [NeoForge](https://neoforged.net/) | 21.1.266 or newer, for Minecraft 1.21.1 |
+| Java | 21 (the official Minecraft launcher supplies it) |
 
-On a server, install the mod and Fabric API on the server and on every player's game.
+No other mod is needed. On a server, install the mod on the server and on every player's game.
 
 ## Install
 
-1. Install Fabric Loader for Minecraft 26.3 with the [Fabric installer](https://fabricmc.net/use/installer/).
-2. Download Fabric API for 26.3 from [Modrinth](https://modrinth.com/mod/fabric-api) or CurseForge.
-3. Download `mcbraziers-1.2.0.jar` from this repository's
-   [Releases](https://github.com/DalL337/mcbraziers/releases) page.
-4. Put both jars in your `mods` folder (on Windows, `%appdata%\.minecraft\mods`).
-5. Start Minecraft with the Fabric profile. The braziers are in their own creative tab.
+1. Install NeoForge for Minecraft 1.21.1 with the installer from [neoforged.net](https://neoforged.net/),
+   or pick NeoForge 1.21.1 in your launcher.
+2. Download `mcbraziers-1.2.0-neoforge-1.21.1.jar` from this repository's
+   [Releases](https://github.com/DalL337/mcbraziers/releases) page. The file without `neoforge` in its
+   name is the Fabric build and will not load here.
+3. Put the jar in your `mods` folder (on Windows, `%appdata%\.minecraft\mods`).
+4. Start Minecraft with the NeoForge profile. The braziers are in their own creative tab.
 
-**Updating from 1.1.0 or 1.0.0?** Back up your world first. The first time it loads, hanging braziers
-turn into floor braziers where they hung, and closed floor braziers open. Hang the first again and
-click the second closed. The
-[release notes](https://github.com/DalL337/mcbraziers/releases) have the details.
+## Copper on Minecraft 1.21.1
+
+Minecraft 1.21.1 has no copper bars, copper chains or copper nugget; they came in a later version. The
+copper tier works either way:
+
+- **If another mod adds them** under the game's own ids, as Vanilla Backport does, the copper recipes
+  are the Fabric build's: 8 copper bars around a campfire make a copper brazier of the bars' aging and
+  wax state, and the Copper Campfire takes a copper nugget. Any mod's copper nugget works.
+- **If no mod does**, 8 copper ingots around a campfire make the plain copper brazier, and the Copper
+  Campfire takes a copper ingot. Exposed, weathered and oxidized braziers come from letting one age,
+  and waxed ones from honeycomb.
+
+A brazier hangs from the game's chain, and from copper chains where a mod adds them and tags them as
+chains.
 
 ## What's in it
 
@@ -46,7 +57,7 @@ click the second closed. The
 
 | Tier | Bars | Perk |
 |---|---|---|
-| Copper | vanilla copper bars | the cheap starting tier; ages like vanilla copper |
+| Copper | copper bars, or copper ingots (see above) | the cheap starting tier; ages like vanilla copper |
 | Iron | vanilla iron bars | cooks 1.25× faster |
 | Diamond | diamond bars | cooks 1.5× faster |
 | Obsidian | obsidian or crying obsidian bars | cooks 1.5× faster; explosion-proof |
@@ -81,10 +92,12 @@ click the second closed. The
 
 **Crafting:** surround any campfire with 8 bars of the tier you want. New bars are 8 iron bars around
 1 diamond, obsidian, crying obsidian or prismarine crystals; netherite bars are 8 diamond bars around
-1 netherite ingot. The new campfires are crafted like a campfire, with a copper nugget or an amethyst
-shard in place of the coal.
+1 netherite ingot. The Amethyst Campfire is crafted like a campfire, with an amethyst shard in place of
+the coal. The copper recipes are described under [Copper on Minecraft 1.21.1](#copper-on-minecraft-1211).
 
 ## Screenshots
+
+These were taken in the Fabric build.
 
 <table>
   <tr>
@@ -105,33 +118,45 @@ shard in place of the coal.
   </tr>
 </table>
 
-The screenshots use the Solas and Photon shader packs. \*Coloured light from braziers needs MC Braziers
-support in the shader pack itself. It is [merged in Solas](https://github.com/Septonious/Solas-Shader/pull/206)
-for its next release after 3.8, and [waiting to be merged in Photon](https://github.com/sixthsurge/photon/pull/692).
+\*Coloured light from braziers needs MC Braziers support in the shader pack itself. A pack finds the
+braziers by their block ids, which are the same in this build.
+
+## Differences from the Fabric build
+
+Everything a player can see or do is meant to be the same, but for what Minecraft 1.21.1 lacks:
+
+- The copper recipes depend on which mods are installed, as described above.
+- Copper fire's flame on wall and hanging braziers, and the chain on hanging copper braziers, are drawn
+  by recolouring the game's soul flame and chain while it loads. They have the colours the later game
+  gives them.
+
+The full list is in [the port's requirements](docs/prds/mcbraziers-neoforge-1.21.1.md).
 
 ## Build from source
 
-You need a JDK 25 installed (CI uses Eclipse Temurin 25). The Gradle wrapper downloads Gradle and
-the Minecraft and Fabric dependencies. It won't download a JDK: if Gradle can't find Java 25, set
-`JAVA_HOME` to your JDK 25 folder.
+You need a JDK 21 installed (CI uses Eclipse Temurin 21). The Gradle wrapper downloads Gradle, Minecraft
+and NeoForge. It won't download a JDK: if Gradle can't find Java 21, set `JAVA_HOME` to your JDK 21
+folder.
 
 ```sh
-git clone https://github.com/DalL337/mcbraziers.git
+git clone -b mc/1.21.1-neoforge https://github.com/DalL337/mcbraziers.git
 cd mcbraziers
 ./gradlew build        # on Windows: gradlew build
 ```
 
-The mod is `build/libs/mcbraziers-1.2.0.jar` (the `-sources` jar is the source code). The build also
-runs the unit tests and the headless game tests. `./gradlew runClient` starts a development game with
-the mod loaded.
+The mod is `build/libs/mcbraziers-1.2.0-neoforge-1.21.1.jar` (the `-sources` jar is the source code).
+The build also runs the unit tests and the headless game tests, the game tests twice: in a game without
+copper bars and in one with stand-ins for them. `./gradlew runClient` starts a development game with the
+mod loaded, and `./gradlew runData` writes the recipes, loot tables, tags and names again.
 
-The full design is in [docs/prds/mcbraziers-1.0.md](docs/prds/mcbraziers-1.0.md), and the stack and
-its versions are in [docs/TOOLING.md](docs/TOOLING.md).
+The design is in [docs/prds/mcbraziers-1.0.md](docs/prds/mcbraziers-1.0.md), what this build had to do
+differently is in [docs/prds/mcbraziers-neoforge-1.21.1.md](docs/prds/mcbraziers-neoforge-1.21.1.md),
+and the stack and its versions are in [docs/TOOLING.md](docs/TOOLING.md).
 
 ## License
 
 MC Braziers is released under the [MIT License](LICENSE).
 
-Minecraft and its assets belong to Mojang. The mod ships no Mojang files: its textures are original,
-and the green and purple flames are the game's own soul campfire flame, tinted or recoloured by the
-game from your copy of Minecraft.
+Minecraft and its assets belong to Mojang. The mod ships no Mojang files: its textures are original, and
+the green and purple flames and the copper-coloured chains are the game's own soul flame and chain,
+tinted or recoloured by the game from your copy of Minecraft.
