@@ -1,0 +1,340 @@
+# Build Plan: NeoForge 1.21.1 Port
+
+## Status
+
+- 2026-11-27 — Draft — derived from the draft PRD
+  (`docs/prds/mcbraziers-neoforge-1.21.1.md`) and the port brief. Awaiting the
+  owner's review, and the PRD's open questions.
+
+## Scope
+
+Everything between today's repository (Fabric, Minecraft 26.3) and a released
+NeoForge 1.21.1 jar, in eleven slices, foundations first. The design is in
+[the port brief](brief-neoforge-1211-port.md). Each slice rests on one ADR,
+with the same number, and does not start until that ADR is accepted.
+
+How the slices fit together:
+
+- **Slices 1–2** give the port a home and a working build with nothing in it.
+- **Slices 3–5** bring the mod up on a dedicated server: it loads, the tests
+  can run, and the braziers behave.
+- **Slices 6–7** bring up the client: the code that draws, then the models it
+  draws.
+- **Slices 8–9** settle what 1.21.1 lacks and regenerate the data.
+- **Slices 10–11** are the final touches: acceptance in a real pack, and the
+  release.
+
+Code and resources come back in stages. From slice 2 the build compiles only
+what has been ported, and each slice re-admits the folder it ports, so the
+build and CI are green at the end of every slice.
+
+**Before slice 1:** the brazier blocks' state count is cut on `main` first
+and released there ([ADR-012](../../adrs/012-block-state-diet.md), accepted
+2026-11-27). The port branch is then cut from that release, and "1.1.0" in
+the port's documents becomes that release.
+
+Each slice ends with the branch's check suite (set up in slice 4) and stops
+for owner review. A slice's findings are added to this plan as a dated
+addendum under that slice, as in the earlier build plans.
+
+| Slice | Rests on |
+|---|---|
+| 1 — The branch | [ADR-001](../../adrs/001-neoforge-1211-branch-of-this-repository.md) |
+| 2 — Build foundation | [ADR-002](../../adrs/002-neoforge-1211-build-stack.md) |
+| 3 — Common code loads | [ADR-003](../../adrs/003-neoforge-1211-registration-and-events.md) |
+| 4 — Test harness | [ADR-004](../../adrs/004-neoforge-1211-tests.md) |
+| 5 — Brazier behaviour | [ADR-005](../../adrs/005-neoforge-1211-brazier-behaviour.md) |
+| 6 — Client rendering | [ADR-006](../../adrs/006-neoforge-1211-client-rendering.md) |
+| 7 — Models and item models | [ADR-007](../../adrs/007-neoforge-1211-models.md) |
+| 8 — Copper content | [ADR-008](../../adrs/008-neoforge-1211-copper-content.md) |
+| 9 — Data and generators | [ADR-009](../../adrs/009-neoforge-1211-data-and-generators.md) |
+| 10 — Pack acceptance | [ADR-010](../../adrs/010-neoforge-1211-pack-acceptance.md) |
+| 11 — Release | [ADR-011](../../adrs/011-neoforge-1211-release.md) |
+
+## Slice 1 — The Branch
+
+**Goal:** the port has a home, and the planning documents are in it.
+
+**Tasks**
+- The owner answers PRD Open Questions 1 and 2 (is 1.21.1 required; who
+  maintains). A different answer to either changes or ends this plan.
+- Merge these planning documents to `main`.
+- Cut `mc/1.21.1-neoforge` from `main` and push it.
+- Record, in the project's git rules, that port work branches from the port
+  branch and merges back to it by pull request (ADR-001, decision 4).
+- Choose how to work on two branches with different Java versions: one
+  checkout that switches, or a second working tree for the port.
+
+**Tests:** none; no code changes.
+
+**Acceptance:** the branch is on the remote at `main`'s commit, with the PRD,
+brief, plan and ADRs in it. ADR-001 is accepted.
+
+## Slice 2 — Build Foundation
+
+**Goal:** an empty NeoForge 1.21.1 mod with the id `mcbraziers` builds, starts
+a client and a dedicated server, and passes CI on the branch.
+
+**Tasks**
+- The owner accepts or changes the stack in ADR-002. The branch's
+  `docs/TOOLING.md` records it, with licenses.
+- Security review of the new toolchain before its first run: what it
+  downloads, what it runs during a build, what is pinned. Recorded in
+  `docs/TOOLING.md` beside the CI review.
+- Replace the build files. Pin NeoForge and the Gradle plugin to exact
+  versions that pass the two-week age rule on the day.
+- Java 21: toolchain, bytecode level, and the Gradle daemon's Java version.
+- Try the repository's Gradle wrapper version first; fall back to the starter
+  project's (brief, Not Verified 1).
+- `META-INF/neoforge.mods.toml` replaces both `fabric.mod.json` files.
+- Declare the source sets (`main`, `client`, `gametest`, `test`) and try a mod
+  made of `main` and `client` (brief, Not Verified 2). The build compiles one
+  new mod class and nothing else yet.
+- Leave these resources out of the jar until their slice: the atlas files
+  (slice 6), `assets/mcbraziers/items` (slice 7), generated recipes and their
+  advancements (slice 9).
+- CI on the branch: Java 21, runs on pushes to the port branch and on pull
+  requests into it, with the same pinned actions and wrapper check as `main`.
+
+**Tests**
+- `./gradlew build` succeeds with no warnings.
+- `./gradlew runClient` reaches the title screen with MC Braziers in the mod
+  list. `./gradlew runServer` starts and stops cleanly.
+
+**Acceptance:** all of the above, CI green on the branch, the register
+updated, and Not Verified items 1 and 2 answered in an addendum here.
+
+## Slice 3 — Common Code Loads
+
+**Goal:** `src/main` compiles against 1.21.1, and the mod loads on a dedicated
+server with every block, item, the particle type, the creative tab and the
+command registered under their existing ids.
+
+**Tasks**
+- Re-admit `src/main/java`.
+- Renames: `Identifier` to `ResourceLocation`, the nullness annotations, and
+  the other names in the brief's Game Mapping table.
+- Change method shapes as far as the compiler requires. Behaviour is proven
+  in slice 5, not here.
+- Registration through `DeferredRegister`; the campfire block entity's extra
+  blocks and the command through NeoForge's events (ADR-003).
+- Point the splash-water mixin at `ThrownPotion.dowseFire`.
+- Two stand-ins until slice 8: hanging support reads the `c:chains` tag, and
+  copper fire's flame particle is the soul flame.
+- Add the two aging data map files. Admit the generated loot tables and tags.
+- Note every Fabric call the compiler finds that the brief's Loader Mapping
+  table missed (brief, Not Verified 6).
+
+**Tests**
+- `./gradlew build` with no warnings.
+- `./gradlew runServer` starts with no error from the mod, and the log's list
+  of `mcbraziers` ids matches the recipe contract's id list: 21 blocks and 63
+  items. Slice 4 turns this into a game test.
+
+**Acceptance:** the server check passes; the ids are unchanged.
+
+## Slice 4 — Test Harness
+
+**Goal:** `./gradlew build` on the branch runs the unit tests and the headless
+game tests, and the checks that used to be photographs exist as a written
+list.
+
+**Tasks**
+- Re-admit `src/gametest` as its own mod, loaded in the game-test run and
+  left out of the release jar. Add the shared empty structure.
+- Make `check` run the game-test server, so one command and CI cover it.
+- Port `BrazierCookingStepsTest`.
+- First game tests: the registered ids against the recipe contract's list,
+  and the two shader pack contract tests.
+- Write `docs/plans/neoforge-1211/visual-checklist.md`: one entry per scene of
+  the four client scenarios (`placement`, `fire-particles`, `art`,
+  `wall-corners`), each saying what to build, what to look at, and which
+  screenshot of the Fabric build is the reference.
+- Look once more for client game-test support on NeoForge 1.21.1 (brief, Not
+  Verified 7). If it exists, ADR-004 is amended before slice 5.
+- Record the branch's check suite in the project's verification rules.
+
+**Tests**
+- The suite runs in CI.
+- Mutation check: rename one registered id and watch the id test fail.
+- A deliberately failing game test fails `./gradlew build`.
+
+**Acceptance:** all of the above; the owner has read the checklist.
+
+## Slice 5 — Brazier Behaviour
+
+**Goal:** every behaviour in the 1.0 PRD and the 1.1.0 placement rules works
+on 1.21.1, shown by the ported game tests.
+
+**Tasks**
+- Interaction results, the "can this be cooked" check, cooking speed, the
+  water rules, and the splash-water hook, as the brief maps them (ADR-005).
+- Food survives a brazier turning into another brazier: the `onRemove`
+  override. Trace it end to end before calling the slice done: aging, waxing,
+  scraping, breaking, and replacement by a block that is not a brazier.
+- Port the game tests for all of it: controls (8), placement (17), water (8),
+  specials and mining (4), cage (3), copper aging (3), cooking speed (1).
+  Expected values stay as written, from the PRD.
+- Confirm the carried loot tables and tags load (brief, Not Verified 5).
+
+**Tests**
+- The 44 ported tests pass.
+- One mutation check per ported class: break the behaviour, watch its test
+  fail.
+- Food on an aging copper brazier is still there after the block changes, and
+  drops when the brazier is broken.
+
+**Acceptance:** all pass. Any behaviour that cannot match is written into the
+PRD's differences table before acceptance; none is expected.
+
+**Caveat:** placement that depends on where the player aims is only
+half-covered by headless tests. The real-click checks are on the visual
+checklist and run in slice 7.
+
+## Slice 6 — Client Rendering
+
+**Goal:** the client code compiles and runs: fire tints, the flame recoloured
+at load, the amethyst flame particle, and food drawn on the grate.
+
+**Tasks**
+- Re-admit `src/client/java`, except the data generators (slice 9).
+- A client-only mod class does all client registration (ADR-006).
+- Block and item colour handlers. The amethyst flame's particle provider.
+- Rewrite `RecoloredSprite` on 1.21.1's sprite API and register its type.
+  Admit the atlas files.
+- One mixin on `CampfireRenderer.render` for the food layout.
+- Unit test for the recolour mapping, with expected colours written from the
+  ramp, not computed by the code under test.
+
+**Tests**
+- Unit tests pass. The game-test server still starts, which shows no client
+  class leaked into common code.
+- `./gradlew runClient`: a world loads with braziers placed, and the log has
+  no error or warning from the mod's client code.
+
+**Acceptance:** all of the above. How it looks is judged in slice 7, once the
+models are right.
+
+## Slice 7 — Models and Item Models
+
+**Goal:** the mod looks like the Fabric build.
+
+**Tasks**
+- Render types in the shared parent models, and in the bars models (ADR-007).
+- Bars models take 1.21.1's `iron_bars_*` models as parents.
+- `block/iron_chain` becomes `block/chain`.
+- The 58 brazier item models, through NeoForge's composite loader. Remove
+  `assets/mcbraziers/items`.
+- Keep the edits repeatable: a script in `tools/` makes them from the carried
+  files.
+- Run the visual checklist, with the Fabric build's screenshots beside it.
+- First measurement (ADR-010): game start time and memory in a clean NeoForge
+  1.21.1 game, with and without the mod, three runs each.
+
+**Tests**
+- The `runClient` log has no missing-model or missing-texture line from the
+  mod.
+- The owner runs the checklist: blocks, items in the inventory, in hand and on
+  the ground, food on each grate, tints, particles, real-click placement.
+- The measurement is recorded here with its spread.
+
+**Acceptance:** the owner accepts the look and the numbers. If composite item
+models draw wrong, ADR-007's fallback is taken and recorded.
+
+## Slice 8 — Copper Content
+
+**Goal:** the copper tier is whole on a game with no copper bars, chains,
+nugget or copper flame.
+
+**Tasks**
+- The owner decides ADR-008. The tasks below follow its proposal.
+- Amend the recipe contract on the branch: copper braziers and the Copper
+  Campfire. Change the code that names the copper tier's ingredient.
+- Copper fire's flame particle: the mod's own, the soul flame recoloured
+  green at load.
+- The chain on hanging copper braziers: the vanilla chain texture recoloured
+  at load, one colour ramp per aging stage.
+- Confirm the PRD's differences table against what was built.
+- Only if the owner chooses the mod's own copper bars: eight bars blocks that
+  age and wax, with models, loot, recipes, tags, names and tests. This is a
+  sub-slice of its own, sized like slice 7.
+
+**Tests**
+- Game tests: a hanging brazier holds under a block in `c:chains` and falls
+  without one.
+- Checklist: copper flame on wall and hanging copper-fire braziers; the
+  chain's colour at each aging stage.
+
+**Acceptance:** all of the above; ADR-008 and the PRD agree with the build.
+
+## Slice 9 — Data and Generators
+
+**Goal:** all data in the jar is generated for 1.21.1 and guarded by the
+recipe contract.
+
+**Tasks**
+- Port the recipe, loot, tag and language providers (ADR-009). The data run
+  writes to the folder the generated files already live in.
+- Generate, and admit recipes and their advancements to the jar.
+- Re-admit `RecipeContractTest`, reading 1.21.1's ingredient form, with
+  expectations from the amended contract.
+- Port the two recipe game tests.
+- Review the diff of generated loot tables and tags against the carried
+  files: only intended changes.
+
+**Tests**
+- The contract test and the recipe game tests pass.
+- Mutation check: change one ingredient in the provider and watch the
+  contract test fail. Don't delete a recipe file for this; its leftover
+  advancement stops the registry from loading.
+
+**Acceptance:** the full suite passes: all 48 ported game tests, the id test
+and the unit tests. The owner has reviewed the generated diff.
+
+## Slice 10 — Pack Acceptance
+
+**Goal:** the build works in a clean NeoForge 1.21.1 game and in the
+requesting player's pack.
+
+**Tasks**
+- Get the pack's mod list and NeoForge build (PRD Open Question 5).
+- Build the jar from a fresh clone of the branch.
+- Clean game: the PRD's parity list and the visual checklist.
+- In the pack (ADR-010): start time and memory with and without the mod,
+  three runs each; the parity list; recipes in the pack's recipe viewer; the
+  log; drawing under the pack's renderer mod; a dedicated server if the pack
+  is played on one.
+- Set the lowest NeoForge build the mod declares, from what was tested.
+- Anything found goes back through the slice that owns it.
+
+**Tests:** the passes above, recorded here with the numbers.
+
+**Acceptance:** the owner accepts the numbers and both passes.
+
+## Slice 11 — Release
+
+**Goal:** the NeoForge 1.21.1 jar is on the mod's listings.
+
+**Tasks**
+- List every place the version appears on the branch, and set the version and
+  file name (ADR-011).
+- The branch's README describes the NeoForge build. `main`'s README gains a
+  table of which file is for which game.
+- Release notes, including the differences from the Fabric build.
+- Run the release jar in a game outside the development setup.
+- The owner tags, publishes the GitHub release, and uploads to the mod's
+  listings.
+
+**Tests:** the release jar starts and places a brazier in a clean game.
+
+**Acceptance:** the files are live, and this plan's status is Done.
+
+## Decisions Needed From the Owner
+
+| Before | Decision |
+|---|---|
+| Slice 1 | Is 1.21.1 required? Who maintains the port? (PRD Open Questions 1–2; ADR-001) |
+| Slice 2 | The stack (ADR-002) |
+| Slice 8 | Copper brazier recipe; Copper Campfire ingredient (ADR-008) |
+| Slice 10 | The pack's mod list; what load cost is acceptable (ADR-010) |
+| Slice 11 | Version numbers and file names (ADR-011) |

@@ -1,0 +1,156 @@
+# PRD: MC Braziers for NeoForge 1.21.1
+
+## Status
+
+- 2026-11-27 — Draft — written from the port research of 2026-11-27, when the
+  owner asked for the whole arc to be planned. Awaiting the owner's answers to
+  the Open Questions.
+
+## Summary
+
+A second build of MC Braziers 1.1.0, for NeoForge on Minecraft 1.21.1. It is
+the same mod: the same id, content and behaviour as the Fabric build for
+Minecraft 26.3, except where 1.21.1 has no counterpart for something the
+design uses. It is built on a long-lived branch of this repository and
+published as extra files on the mod's existing listings.
+
+The work is two ports at once: from Fabric to NeoForge, and from Minecraft
+26.3 back to 1.21.1. The second is the larger. The design is in
+[the port brief](../plans/neoforge-1211/brief-neoforge-1211-port.md), the
+order of work in
+[the build plan](../plans/neoforge-1211/neoforge-1211-build-plan.md), and each
+slice's decision in ADR-001 to ADR-011 (`docs/adrs/`).
+
+## Audience
+
+- **Players and pack makers on NeoForge 1.21.1.** A request from one such
+  player started this.
+- The audiences of [the 1.0 PRD](mcbraziers-1.0.md) are unchanged: survival
+  players and builders.
+
+## Platform and Distribution
+
+- Minecraft 1.21.1 on NeoForge 21.1, Java 21. The stack is decided in
+  [ADR-002](../adrs/002-neoforge-1211-build-stack.md) and recorded in the
+  branch's `docs/TOOLING.md`.
+- The mod needs nothing but NeoForge: there is no counterpart of Fabric API to
+  install.
+- Published on the mod's existing listings, beside the Fabric build, as files
+  marked NeoForge and 1.21.1
+  ([ADR-011](../adrs/011-neoforge-1211-release.md)).
+- License: MIT, unchanged. Nothing new is bundled into the jar. The 1.0 PRD's
+  license addenda on tinting vanilla textures and recolouring them at load
+  apply here as written.
+
+## Requirements
+
+### Parity with 1.1.0
+
+[The 1.0 PRD](mcbraziers-1.0.md), with its amendments and the 1.1.0 additions
+(growing fire pits, wall runs and corners), stays the specification. This
+build must do everything it says: tiers, fire types, the Copper and Amethyst
+Campfires, variants (copper aging, waxing, crying obsidian), the three
+placements, cooking, fire damage, lighting and putting out, the water rules,
+bars, and mining.
+
+This PRD lists only what differs. Where it is silent, the 1.0 PRD rules.
+
+### Same names
+
+Block ids, item ids, block-state property names, and the `mcbraziers:braziers`
+tag stay exactly as they are. Recipes written by packs, and the
+[shader pack contract](../plans/shaders/brief-shader-pack-contract.md), keep
+working by name.
+
+### Differences forced by 1.21.1
+
+Minecraft 1.21.1 predates the copper bars, copper chains, copper nugget and
+copper torch flame that the 26.3 build borrows from vanilla. Each row is a
+proposal until [ADR-008](../adrs/008-neoforge-1211-copper-content.md) is
+accepted.
+
+| The 26.3 build uses | On 1.21.1, this build (proposed) |
+|---|---|
+| Vanilla copper bars, in all 8 aging and wax states, to craft copper braziers | Copper ingots craft the plain copper brazier. Aged ones come from aging, waxed ones from honeycomb. |
+| A copper nugget in the Copper Campfire recipe | A copper ingot |
+| Any vanilla chain, copper chains included, holds a hanging brazier | Any block in the `c:chains` tag, which holds vanilla's chain |
+| Vanilla's copper chain textures on hanging copper braziers | The vanilla chain texture, recoloured at load |
+| Vanilla's green copper flame particle | The mod's own particle, vanilla's soul flame recoloured at load |
+
+Nothing else a player can see or do should differ. If a slice finds another
+difference it cannot avoid, the difference is added here before that slice is
+accepted.
+
+## Quality
+
+- `./gradlew build` on the branch compiles with no warnings and runs the unit
+  tests and the headless game tests, locally and in CI
+  ([ADR-004](../adrs/004-neoforge-1211-tests.md)).
+- The Fabric build's client game tests, which photograph scenes in a real game
+  window, have no counterpart on NeoForge 1.21.1. Their checks become a
+  written list that the owner runs in game.
+- The build is accepted in a clean NeoForge 1.21.1 game and in the requesting
+  player's pack, with load time and memory measured
+  ([ADR-010](../adrs/010-neoforge-1211-pack-acceptance.md)).
+
+## Out of Scope
+
+- New features: anything not in 1.1.0.
+- Keeping the branch in step with later Fabric releases. The branch is frozen
+  at 1.1.0 and takes fixes only
+  ([ADR-001](../adrs/001-neoforge-1211-branch-of-this-repository.md)).
+- Other loaders and versions: Fabric 1.21.1, Forge, NeoForge for 26.x. A
+  Fabric 1.20.1 build is a separate, still open question.
+- Running the Fabric jar through Sinytra Connector.
+- The mod's own copper bars, unless the owner picks that option in ADR-008.
+- Integrations with other mods (cooking or automation mods that use
+  campfires). Breakage found in the pack is fixed; new integrations are not
+  added.
+- Coloured light under shader packs. The packs match braziers by name, and
+  the names don't change; nothing more is promised for 1.21.1.
+
+## Done
+
+- Every slice of the build plan is accepted.
+- The parity list above has been checked in game on NeoForge 1.21.1, in a
+  clean game and in the requesting player's pack.
+- The jar is on the mod's listings, and the README says which file is for
+  which game.
+
+## Assumptions
+
+To be confirmed by the owner with Open Questions 1 and 2:
+
+- Minecraft 1.21.1 is required. NeoForge also publishes for 26.3; a NeoForge
+  build for 26.3 would need only the loader half of this work.
+- The owner builds and maintains the port in this repository.
+
+## Open Questions
+
+1. Is 1.21.1 required, or could the requesting player use NeoForge for 26.3?
+2. Who maintains the port: the owner here, or someone else in a fork?
+3. How are copper braziers crafted without vanilla copper bars? ADR-008
+   proposes copper ingots and lists two alternatives: cut copper slabs, which
+   keep all 8 states craftable, and the mod's own copper bars.
+4. What replaces the copper nugget in the Copper Campfire? ADR-008 proposes a
+   copper ingot.
+5. Which mods and which NeoForge build does the requesting player's pack use?
+   The acceptance pass needs the list (ADR-010).
+6. Version numbers and file names for port releases (ADR-011).
+7. ~~Does the block-state cut land on `main` before the port starts?~~
+   Answered 2026-11-27, owner decision: yes
+   ([ADR-012](../adrs/012-block-state-diet.md)). The port is at parity with
+   the release that carries the cut, not with 1.1.0.
+
+## Risks
+
+- **Size.** The mod is about three times the size it was when it moved to
+  26.3, and several parts are rebuilt rather than renamed (brief, Mechanisms).
+- **Block states.** In 1.1.0 the 14 brazier blocks have about 172,000 block
+  states between them, nearly five times vanilla 26.3's whole count, and
+  measured about 69 MB on a bare Fabric 26.3 test server. ADR-012 halves
+  that, to 87,808, before the port starts. In a large 1.21.1 pack the cost
+  in load time and memory is still unknown until measured.
+- **Lost automation.** Visual regressions on this branch are caught by eye.
+- **Unverified points.** Nothing has been built yet. The brief lists what is
+  taken from reading sources and still has to be shown by a build.
