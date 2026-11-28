@@ -2,6 +2,15 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision, after the requesting player's mod
+  list showed that their pack already has copper bars, chains, a copper
+  nugget and the copper flame under vanilla's own ids: use that content
+  where a mod adds it, and fall back to copper ingots where none does. This
+  replaces the direction of earlier the same day.
+- 2026-11-28 — Direction — owner: build the copper recipe as close to the
+  Fabric recipe as it can be, and recreate for 1.21.1 whatever that needs.
+  Drafted as the mod's own copper bars and copper nugget; superseded before
+  it was merged.
 - 2026-11-27 — Proposed — drafted with the port plan. Decisions 1 and 2 are
   design calls for the owner; the proposals are the smallest options.
 
@@ -27,93 +36,126 @@ Content). The mod uses them in five places:
   chain textures.
 - **Copper fire's flame particle** on wall and hanging braziers is vanilla's.
 
-The mod once had copper bars of its own. The 1.0 PRD removed them in favour
-of vanilla's.
+1.21.1 itself has none of this, but a 1.21.1 game often does. The pack this
+port was asked for carries two mods that add it (brief, The Requesting
+Player's Pack; each checked against the mod's source on 2026-11-28):
+
+- **Vanilla Backport** registers its content in the `minecraft` namespace.
+  It brings `minecraft:copper_bars` in all 8 aging and wax states, the 8
+  copper chains, `minecraft:copper_nugget`, the `minecraft:copper_fire_flame`
+  particle, and the tags `minecraft:bars`, `minecraft:chains` and
+  `c:nuggets/copper`.
+- **Create** has `create:copper_nugget`, also in `c:nuggets/copper`, and one
+  `create:copper_bars` block that does not age.
+
+So in that pack the Fabric build's copper recipes could load as they are,
+and copper bars or a nugget of the mod's own would be a third kind of each.
+
+NeoForge 1.21.1 lets a recipe carry a condition: load only if an item
+exists, or only if a tag is not empty.
 
 Governs slice 8 of
 [the build plan](../plans/neoforge-1211/neoforge-1211-build-plan.md).
 
 ## Decision
 
-### 1. Copper braziers are crafted from copper ingots (proposed)
+### 1. Copper braziers are crafted from copper bars wherever a mod adds them
 
-The plain copper brazier keeps its recipe shape with copper ingots in place
-of copper bars, one recipe per fire type. Exposed, weathered and oxidized
-copper braziers come from aging in the world. Waxed ones come from the
-existing honeycomb recipes. The 28 recipes that started from aged or waxed
-bars are dropped on this branch, and the recipe contract is amended there.
+The 32 copper brazier recipes are the Fabric build's, unchanged: 8
+`minecraft:…copper_bars` of the matching aging and wax state around the
+campfire. Each loads only when its bars exist in the game.
 
-### 2. The Copper Campfire takes a copper ingot (proposed)
+### 2. Without copper bars, the plain copper brazier is crafted from ingots
 
-In place of the copper nugget.
+One fallback recipe per fire type crafts the plain copper brazier from 8
+copper ingots in the same ring. It loads only when `minecraft:copper_bars`
+does not exist. Exposed, weathered and oxidized copper braziers then come
+from aging in the world, and waxed ones from the existing honeycomb recipes.
 
-### 3. Hanging braziers hang from the `c:chains` tag
+### 3. The Copper Campfire takes any copper nugget, or an ingot without one
 
-NeoForge's common tag, which holds vanilla's chain. A pack that adds other
-chains to the tag gets them as supports.
+The recipe reads the `c:nuggets/copper` tag, so Vanilla Backport's, Create's
+or any other mod's copper nugget works. When no mod fills that tag, a
+fallback recipe takes a copper ingot in its place.
 
-### 4. The copper chain look is recoloured at load
+### 4. The mod adds no copper bars and no nugget, and depends on no mod
+
+It names items and tags, not mods. Whichever mod supplies them, the recipes
+follow; if none does, or one stops, the fallbacks apply.
+
+### 5. Hanging braziers hang from `c:chains` or `minecraft:chains`
+
+NeoForge's common tag holds vanilla's chain. `minecraft:chains` exists where
+a mod defines it, and then holds copper chains too.
+
+### 6. The copper chain look is recoloured at load
 
 The chain on hanging copper braziers is vanilla's chain texture, recoloured
 while textures load, with one colour ramp per aging stage. This is the
-mechanism and the license position the flames already use. **Fallback:** the
-iron chain texture as it is.
+mechanism and the license position the flames already use, and it does not
+depend on another mod's textures. **Fallback:** the iron chain texture as it
+is.
 
-### 5. Copper fire gets a flame particle of the mod's own
+### 7. Copper fire gets a flame particle of the mod's own
 
 Vanilla's soul flame recoloured green at load, made the same way as the
-amethyst flame.
+amethyst flame. It works with or without another mod's copper flame.
 
-### 6. The PRD's differences table follows this ADR
-
-When this is accepted, or changed, the port PRD's table is brought in line.
+### 8. The PRD's differences table follows this ADR
 
 ## Consequences
 
 **Positive**
 
-- No new blocks and no new art files.
-- Every copper brazier and every fire type still exists, ages and waxes.
+- In a pack that has copper bars and a copper nugget, the copper recipes are
+  the Fabric build's exactly, and nothing is duplicated.
+- No new blocks, items or art on this branch.
+- If another mod changes its ids, the recipes fall back instead of breaking.
 
 **Costs**
 
-- A plain copper brazier costs 8 ingots here, against 3 on 26.3, where 8
-  copper bars come from 3 ingots. The copper tier is the cheap starting tier,
-  so this is a balance change.
-- Aged copper braziers can no longer be crafted directly; they have to age.
-- Recipes differ between the two builds, so the recipe contract differs
-  between the branches.
+- Two sets of copper recipes to generate and to test: with the bars and
+  nugget, and without.
+- In a game with no such mod, a plain copper brazier costs 8 ingots, against
+  3 where bars exist, and aged copper braziers cannot be crafted directly.
+- What a player can craft depends on which other mods they run. The recipe
+  viewer shows whichever set is loaded.
+- The recipe contract on this branch gains the conditions and the fallback
+  recipes.
 
 ## Alternatives Considered
 
-For decision 1:
-
-- **Cut copper slabs.** Each copper brazier is crafted from 8 cut copper
-  slabs of the same aging and wax state. Cut copper slabs exist in 1.21.1 in
-  all 8 states, so all 32 recipes survive, and it costs no new blocks. A
-  stonecutter turns one copper block into 8 slabs, so a brazier costs 9
-  ingots; without a stonecutter the same slabs take 4 copper blocks. The
-  other drawback is thematic: the tier is "set by the bars", and slabs are
-  not bars.
-- **The mod's own copper bars.** Eight bars blocks that age and wax, crafted
-  like vanilla's later ones, restoring the recipes and the cost exactly. The
-  textures can be recoloured from vanilla's iron bars at load. It is the
-  truest to the design and the largest: blocks, models, loot, recipes, tags,
-  names and tests, a sub-slice the size of slice 7. A pack that also carries
-  a copper bars mod would then have two kinds.
-- **Copper grates**, which 1.21.1 has in all 8 states. Rejected: 8 grates
-  cost 2 copper blocks with a stonecutter and 8 without.
-- **A cheaper ingot recipe** with a different shape, to hold the 3-ingot
-  cost. Possible with decision 1; it would be the first brazier recipe that
-  is not a ring of 8.
-
-For decision 2:
-
-- **A copper nugget from another mod**, by tag. Rejected: the recipe would
-  not work without that mod.
+- **The mod's own copper bars and nugget, always.** The owner's first
+  direction on 2026-11-28, before the mod list. Eight bars blocks and one
+  item, with art, models, loot, recipes, tags and tests. It gives the same
+  recipes everywhere, and a third kind of copper bars and of copper nugget
+  in the pack this port is for. The bars could not have used vanilla's later
+  recipe either: in 1.21.1, six copper ingots in two rows of three already
+  make copper trapdoors.
+- **The mod's own bars only when no other mod has them.** Full recipes
+  everywhere and no duplicates, but the most work: blocks that register or
+  not depending on the other mods present.
+- **Require Vanilla Backport.** No fallback to build, but every player on
+  this build would have to install a large mod, under its own all-rights-
+  reserved license, whose ids the port would depend on.
+- **Cut copper slabs** in place of bars, which 1.21.1 has in all 8 states.
+  All 32 recipes without another mod, at about 9 ingots each with a
+  stonecutter. Not chosen: slabs are not bars, and the pack has real bars.
+- **Copper grates.** Rejected: 8 cost 2 copper blocks with a stonecutter and
+  8 without.
 
 ## Scope Notes
 
 - The recolouring code is ADR-006. Regenerating the recipes is ADR-009.
-- If the owner chooses the mod's own copper bars, the build plan's slice 8
-  grows by the sub-slice it describes, and this ADR is amended.
+- Create's `create:copper_bars` is not accepted in the brazier recipes. It
+  is one block that does not age; the recipes match bars by aging state.
+
+## Implementation Follow-ups
+
+- Both recipe sets are tested headlessly: one run with stand-in items
+  registered by the test mod under the ids another mod would supply, one
+  run without. The real thing is tried in the pack in slice 10.
+- Vanilla Backport's copper bars recipe uses the grid that makes copper
+  trapdoors in 1.21.1, and no change to the trapdoor recipe was found in its
+  files. Whether both are craftable in the pack is looked at in slice 10. It
+  is not this mod's recipe.

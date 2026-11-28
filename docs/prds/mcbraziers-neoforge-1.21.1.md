@@ -2,6 +2,11 @@
 
 ## Status
 
+- 2026-11-28 — Amended — owner answers to Open Questions 1 to 5: 1.21.1 is
+  required; the owner maintains the port; the copper recipes are the Fabric
+  build's wherever another mod supplies copper bars and a copper nugget, as
+  the requesting player's pack does, with ingot fallbacks elsewhere
+  (ADR-008); the pack runs NeoForge 21.1.268. Question 6 remains open.
 - 2026-11-27 — Draft — written from the port research of 2026-11-27, when the
   owner asked for the whole arc to be planned. Awaiting the owner's answers to
   the Open Questions.
@@ -65,15 +70,14 @@ working by name.
 ### Differences forced by 1.21.1
 
 Minecraft 1.21.1 predates the copper bars, copper chains, copper nugget and
-copper torch flame that the 26.3 build borrows from vanilla. Each row is a
-proposal until [ADR-008](../adrs/008-neoforge-1211-copper-content.md) is
-accepted.
+copper torch flame that the 26.3 build borrows from vanilla.
+[ADR-008](../adrs/008-neoforge-1211-copper-content.md) decides each row.
 
-| The 26.3 build uses | On 1.21.1, this build (proposed) |
+| The 26.3 build uses | On 1.21.1, this build |
 |---|---|
-| Vanilla copper bars, in all 8 aging and wax states, to craft copper braziers | Copper ingots craft the plain copper brazier. Aged ones come from aging, waxed ones from honeycomb. |
-| A copper nugget in the Copper Campfire recipe | A copper ingot |
-| Any vanilla chain, copper chains included, holds a hanging brazier | Any block in the `c:chains` tag, which holds vanilla's chain |
+| Vanilla copper bars, in all 8 aging and wax states, to craft copper braziers | The same recipes, wherever another mod adds copper bars under vanilla's ids, as Vanilla Backport does. Without one, copper ingots craft the plain copper brazier; aged ones come from aging, waxed ones from honeycomb. |
+| A copper nugget in the Copper Campfire recipe | Any mod's copper nugget, by the `c:nuggets/copper` tag. Without one, a copper ingot. |
+| Any vanilla chain, copper chains included, holds a hanging brazier | Any block in the `c:chains` or `minecraft:chains` tag, so copper chains hold it wherever a mod adds them |
 | Vanilla's copper chain textures on hanging copper braziers | The vanilla chain texture, recoloured at load |
 | Vanilla's green copper flame particle | The mod's own particle, vanilla's soul flame recoloured at load |
 
@@ -102,7 +106,8 @@ accepted.
 - Other loaders and versions: Fabric 1.21.1, Forge, NeoForge for 26.x. A
   Fabric 1.20.1 build is a separate, still open question.
 - Running the Fabric jar through Sinytra Connector.
-- The mod's own copper bars, unless the owner picks that option in ADR-008.
+- Copper bars or a copper nugget of the mod's own. Where another mod adds
+  them, the recipes use them (ADR-008).
 - Integrations with other mods (cooking or automation mods that use
   campfires). Breakage found in the pack is fixed; new integrations are not
   added.
@@ -119,7 +124,7 @@ accepted.
 
 ## Assumptions
 
-To be confirmed by the owner with Open Questions 1 and 2:
+Both confirmed by the owner on 2026-11-28:
 
 - Minecraft 1.21.1 is required. NeoForge also publishes for 26.3; a NeoForge
   build for 26.3 would need only the loader half of this work.
@@ -127,15 +132,20 @@ To be confirmed by the owner with Open Questions 1 and 2:
 
 ## Open Questions
 
-1. Is 1.21.1 required, or could the requesting player use NeoForge for 26.3?
-2. Who maintains the port: the owner here, or someone else in a fork?
-3. How are copper braziers crafted without vanilla copper bars? ADR-008
-   proposes copper ingots and lists two alternatives: cut copper slabs, which
-   keep all 8 states craftable, and the mod's own copper bars.
-4. What replaces the copper nugget in the Copper Campfire? ADR-008 proposes a
-   copper ingot.
-5. Which mods and which NeoForge build does the requesting player's pack use?
-   The acceptance pass needs the list (ADR-010).
+1. ~~Is 1.21.1 required, or could the requesting player use NeoForge for
+   26.3?~~ Answered 2026-11-28, owner decision: 1.21.1 is required.
+2. ~~Who maintains the port: the owner here, or someone else in a fork?~~
+   Answered 2026-11-28: the owner, here (ADR-001).
+3. ~~How are copper braziers crafted without vanilla copper bars?~~
+   Answered 2026-11-28, owner decision: from the copper bars another mod
+   adds, where one does, with the Fabric build's recipes unchanged; from
+   copper ingots where none does (ADR-008).
+4. ~~What replaces the copper nugget in the Copper Campfire?~~ Answered
+   2026-11-28, owner decision: any mod's copper nugget, by tag; a copper
+   ingot where there is none (ADR-008).
+5. ~~Which mods and which NeoForge build does the requesting player's pack
+   use?~~ Answered 2026-11-28: the mod list arrived (ADR-010, addendum), and
+   the pack runs NeoForge 21.1.268.
 6. Version numbers and file names for port releases (ADR-011).
 7. ~~Does the block-state cut land on `main` before the port starts?~~
    Answered 2026-11-27, owner decision: yes

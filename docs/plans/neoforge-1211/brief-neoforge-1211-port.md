@@ -147,6 +147,18 @@ Cost of the copper options, for ADR-008, from vanilla's own recipe files:
 | 8 cut copper slabs, by crafting only (4 copper blocks) | 36 |
 | 8 copper grates, with a stonecutter (1 copper block makes 4) | 18 |
 
+> **Addendum (2026-11-28, owner decision on copper):** 1.21.1 lacks this
+> content, but the pack this port is for does not: another mod adds copper
+> bars, chains, a nugget and the copper flame under vanilla's own ids (The
+> Requesting Player's Pack, below). The copper recipes therefore use that
+> content wherever it exists and fall back to copper ingots where it does
+> not, and the mod recreates none of it (ADR-008).
+>
+> One fact found on the way, for whoever adds copper bars to 1.21.1: vanilla
+> 26.3 crafts them from six copper ingots in two rows of three, and in
+> 1.21.1 that grid already makes copper trapdoors (vanilla's recipe files
+> for both versions, `github.com/misode/mcmeta`, read 2026-11-28).
+
 ## Mechanisms
 
 ### Build and layout
@@ -327,6 +339,28 @@ client, and time to bake their models, on the client, where each brazier's
 blockstate file has about 400 parts to match against every state. Both are
 measured, not estimated: first when the models load on the branch, then in
 the requesting player's pack.
+
+## The Requesting Player's Pack
+
+Added 2026-11-28, from the pack's mod list. Checked on that day against each
+mod's source repository or listing. The pack runs NeoForge 21.1.268.
+
+| In the pack | What it means for the port |
+|---|---|
+| Vanilla Backport 1.2.2 | Registers in the `minecraft` namespace (`NAMESPACE = "minecraft"` in its source, branch `1.21.1`). Has `minecraft:copper_bars` in 8 states, 8 copper chains, `minecraft:copper_nugget`, the `minecraft:copper_fire_flame` particle, and the tags `minecraft:bars`, `minecraft:chains`, `c:nuggets/copper`. Its copper bars recipe is vanilla's later one, six ingots in two rows; no change to the copper trapdoor recipe was found in its files. |
+| Create 6.0.10 | `create:copper_nugget` in `c:nuggets/copper`; `create:copper_bars`, one block, from a stonecutter. Fan processing names `minecraft:campfire` and `minecraft:soul_campfire`, not the campfires tag. |
+| Farmer's Delight 1.3.4 | Its `tray_heat_sources` tag includes `#minecraft:campfires`, so a lit brazier heats a cooking pot. |
+| Let's Do Farm & Charm 1.1.30 | Its `allows_cooking` tag includes `#minecraft:campfires`. |
+| Quark 4.1 | Its elytra boost tests for a lit, signal-fire `CampfireBlock` in the campfires tag (read on its main branch, not the pack's exact version). |
+| FerriteCore 7.0.3, ModernFix 5.28.0, spark | The state-compacting mods and a profiler are present. |
+| Sodium 0.8.13, Iris 1.8.14-beta.1 | The renderer the item models and tints have to work under. |
+| EMI, Jade | Recipe viewer and block tooltip. |
+| Create Aeronautics on Sable | Blocks on moving structures. Not read from source. |
+
+NeoForge 1.21.1 has recipe conditions for "this item exists", "this tag is
+empty" and "this mod is loaded" (`item_exists`, `tag_empty`, `mod_loaded`),
+which is what lets a recipe use another mod's copper bars where they exist
+and fall back where they do not (ADR-008, addendum).
 
 ## Not Verified
 
