@@ -11,7 +11,7 @@
 
 ## Context
 
-The mod's look is 783 block model files, 21 blockstate files, and 63 item
+The mod's look is 783 block model files, 35 blockstate files, and 63 item
 definitions. The blockstates and block models are plain JSON that 1.21.1 can
 read. Three things around them are not
 ([port brief](../plans/neoforge-1211/brief-neoforge-1211-port.md), Missing

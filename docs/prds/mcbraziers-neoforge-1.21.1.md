@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-28 — Amended — the port branch was cut from release 1.2.0, so this
+  PRD now names 1.2.0 as the build to match. The owner accepted the version
+  naming (ADR-011) and the stack (ADR-002); no question remains open.
 - 2026-11-28 — Amended — owner answers to Open Questions 1 to 5: 1.21.1 is
   required; the owner maintains the port; the copper recipes are the Fabric
   build's wherever another mod supplies copper bars and a copper nugget, as
@@ -13,7 +16,7 @@
 
 ## Summary
 
-A second build of MC Braziers 1.1.0, for NeoForge on Minecraft 1.21.1. It is
+A second build of MC Braziers 1.2.0, for NeoForge on Minecraft 1.21.1. It is
 the same mod: the same id, content and behaviour as the Fabric build for
 Minecraft 26.3, except where 1.21.1 has no counterpart for something the
 design uses. It is built on a long-lived branch of this repository and
@@ -49,10 +52,11 @@ slice's decision in ADR-001 to ADR-011 (`docs/adrs/`).
 
 ## Requirements
 
-### Parity with 1.1.0
+### Parity with 1.2.0
 
-[The 1.0 PRD](mcbraziers-1.0.md), with its amendments and the 1.1.0 additions
-(growing fire pits, wall runs and corners), stays the specification. This
+[The 1.0 PRD](mcbraziers-1.0.md), with its amendments, the 1.1.0 additions
+(growing fire pits, wall runs and corners) and 1.2.0's block-state cut
+([ADR-012](../adrs/012-block-state-diet.md)), stays the specification. This
 build must do everything it says: tiers, fire types, the Copper and Amethyst
 Campfires, variants (copper aging, waxing, crying obsidian), the three
 placements, cooking, fire damage, lighting and putting out, the water rules,
@@ -99,9 +103,9 @@ accepted.
 
 ## Out of Scope
 
-- New features: anything not in 1.1.0.
+- New features: anything not in 1.2.0.
 - Keeping the branch in step with later Fabric releases. The branch is frozen
-  at 1.1.0 and takes fixes only
+  at 1.2.0 and takes fixes only
   ([ADR-001](../adrs/001-neoforge-1211-branch-of-this-repository.md)).
 - Other loaders and versions: Fabric 1.21.1, Forge, NeoForge for 26.x. A
   Fabric 1.20.1 build is a separate, still open question.
@@ -146,7 +150,9 @@ Both confirmed by the owner on 2026-11-28:
 5. ~~Which mods and which NeoForge build does the requesting player's pack
    use?~~ Answered 2026-11-28: the mod list arrived (ADR-010, addendum), and
    the pack runs NeoForge 21.1.268.
-6. Version numbers and file names for port releases (ADR-011).
+6. ~~Version numbers and file names for port releases.~~ Answered
+   2026-11-28, owner decision: as ADR-011 proposes, on 1.2.0. The first
+   file is `mcbraziers-1.2.0-neoforge-1.21.1.jar`.
 7. ~~Does the block-state cut land on `main` before the port starts?~~
    Answered 2026-11-27, owner decision: yes
    ([ADR-012](../adrs/012-block-state-diet.md)). The port is at parity with
@@ -156,11 +162,10 @@ Both confirmed by the owner on 2026-11-28:
 
 - **Size.** The mod is about three times the size it was when it moved to
   26.3, and several parts are rebuilt rather than renamed (brief, Mechanisms).
-- **Block states.** In 1.1.0 the 14 brazier blocks have about 172,000 block
-  states between them, nearly five times vanilla 26.3's whole count, and
-  measured about 69 MB on a bare Fabric 26.3 test server. ADR-012 halves
-  that, to 87,808, before the port starts. In a large 1.21.1 pack the cost
-  in load time and memory is still unknown until measured.
+- **Block states.** The braziers have 87,808 block states between them,
+  half of what they had before release 1.2.0 (ADR-012), and still more than
+  three times vanilla 1.21.1's whole count. In a large 1.21.1 pack the cost
+  in load time and memory is unknown until measured.
 - **Lost automation.** Visual regressions on this branch are caught by eye.
 - **Unverified points.** Nothing has been built yet. The brief lists what is
   taken from reading sources and still has to be shown by a build.

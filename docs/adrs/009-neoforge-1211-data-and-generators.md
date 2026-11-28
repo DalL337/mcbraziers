@@ -28,7 +28,7 @@ Mechanisms, Data):
 - The four data generators are short. The model generator is 412 lines
   against classes 1.21.1 does not have.
 
-The branch is frozen at 1.1.0 (ADR-001), so generated output changes only
+The branch is frozen at 1.2.0 (ADR-001), so generated output changes only
 where this port changes it.
 
 Governs slice 9 of

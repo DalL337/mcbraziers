@@ -11,7 +11,7 @@
 
 ## Context
 
-The Fabric build is checked three ways: unit tests, 48 headless game tests,
+The Fabric build is checked three ways: unit tests, 57 headless game tests,
 and client game tests that open a real game window, build scenes and
 photograph them. The client tests cover what the headless ones cannot: where
 things are drawn, which particles appear, and placement by a real click
@@ -69,7 +69,7 @@ project's verification rules, beside `main`'s.
 
 **Positive**
 
-- Behaviour stays guarded by the same 48 tests, against the same expected
+- Behaviour stays guarded by the same 57 tests, against the same expected
   values.
 - One command and one CI job, as on `main`.
 
