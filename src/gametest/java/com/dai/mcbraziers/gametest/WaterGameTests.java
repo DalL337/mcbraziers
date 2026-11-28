@@ -7,30 +7,34 @@ import com.dai.mcbraziers.block.ModBlocks;
 import com.dai.mcbraziers.command.BrazierCommand;
 import com.dai.mcbraziers.item.ModItems;
 import java.util.Map;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.level.GameType;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Behaviors slice 3, water and water-proof tiers ({@code docs/plans/behaviors/behaviors-build-plan.md}).
  * Expected outcomes are the PRD's water and lighting tables written out per tier, for iron (a plain
  * tier), prismarine and netherite.
  */
+@GameTestHolder(ModGameTests.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public class WaterGameTests {
 
     /** PRD water table: does this tier stay lit when water arrives? */
@@ -50,7 +54,7 @@ public class WaterGameTests {
     private static final BlockState THINNEST_FLOW = Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 7);
 
     private static Block brazier(BrazierTier tier) {
-        return ModBlocks.BRAZIERS.get(new BrazierVariant(tier, ""));
+        return ModBlocks.BRAZIERS.get(new BrazierVariant(tier, "")).get();
     }
 
     private static BlockPos at(BrazierTier tier) {
@@ -85,7 +89,7 @@ public class WaterGameTests {
         return player;
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = ModGameTests.EMPTY, timeoutTicks = 40)
     public void waterAbovePutsOutPlainTiersOnly(GameTestHelper helper) {
         for (BrazierTier tier : STAYS_LIT_IN_WATER.keySet()) {
             placeLit(helper, tier);
@@ -97,7 +101,7 @@ public class WaterGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = ModGameTests.EMPTY, timeoutTicks = 40)
     public void waterOnTwoSidesPutsOutPlainTiersOnly(GameTestHelper helper) {
         for (BrazierTier tier : STAYS_LIT_IN_WATER.keySet()) {
             placeLit(helper, tier);
@@ -110,7 +114,7 @@ public class WaterGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = ModGameTests.EMPTY, timeoutTicks = 40)
     public void deepWaterOnOneSidePutsOutPlainTiersOnly(GameTestHelper helper) {
         for (BrazierTier tier : STAYS_LIT_IN_WATER.keySet()) {
             placeLit(helper, tier);
@@ -122,7 +126,7 @@ public class WaterGameTests {
         });
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = ModGameTests.EMPTY, timeoutTicks = 40)
     public void thinnestFlowOnOneSideIsSafe(GameTestHelper helper) {
         placeLit(helper, BrazierTier.IRON);
         containedWater(helper, at(BrazierTier.IRON).north(), THINNEST_FLOW, Direction.SOUTH);
@@ -132,14 +136,14 @@ public class WaterGameTests {
         });
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void placedInWater(GameTestHelper helper) {
         Player player = holding(helper, ItemStack.EMPTY);
         for (BrazierTier tier : STAYS_LIT_IN_WATER.keySet()) {
             BlockPos ground = at(tier);
             helper.setBlock(ground, Blocks.STONE);
             containedWater(helper, ground.above(), SOURCE, Direction.DOWN);
-            helper.placeAt(player, new ItemStack(ModItems.brazierItem(new BrazierVariant(tier, ""), BrazierFire.NORMAL)), ground, Direction.UP);
+            ModGameTests.placeAt(helper, player, new ItemStack(ModItems.brazierItem(new BrazierVariant(tier, ""), BrazierFire.NORMAL)), ground, Direction.UP);
             BlockState placed = helper.getBlockState(ground.above());
             helper.assertTrue(placed.getBlock() == brazier(tier), tier.id() + " brazier should be placed in the water");
             helper.assertTrue(placed.getValue(CampfireBlock.WATERLOGGED), tier.id() + " should be waterlogged");
@@ -149,7 +153,7 @@ public class WaterGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void lightingFollowsTheWaterRules(GameTestHelper helper) {
         BlockState wetIron = brazier(BrazierTier.IRON).defaultBlockState().setValue(CampfireBlock.LIT, false).setValue(CampfireBlock.WATERLOGGED, true);
         BlockState wetPrismarine = brazier(BrazierTier.PRISMARINE).defaultBlockState().setValue(CampfireBlock.LIT, false).setValue(CampfireBlock.WATERLOGGED, true);
@@ -189,7 +193,7 @@ public class WaterGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void shovelsDontWorkOnNetherite(GameTestHelper helper) {
         for (BrazierTier tier : STAYS_LIT_IN_WATER.keySet()) {
             placeLit(helper, tier);
@@ -202,13 +206,13 @@ public class WaterGameTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(template = ModGameTests.EMPTY, timeoutTicks = 60)
     public void splashWaterSkipsWaterProofTiers(GameTestHelper helper) {
         for (BrazierTier tier : STAYS_LIT_IN_WATER.keySet()) {
             placeLit(helper, tier);
             Vec3 above = helper.absoluteVec(Vec3.atBottomCenterOf(at(tier).above(2)));
-            ThrownSplashPotion potion = new ThrownSplashPotion(helper.getLevel(), above.x, above.y, above.z,
-                    PotionContents.createItemStack(Items.SPLASH_POTION, Potions.WATER));
+            ThrownPotion potion = new ThrownPotion(helper.getLevel(), above.x, above.y, above.z);
+            potion.setItem(PotionContents.createItemStack(Items.SPLASH_POTION, Potions.WATER));
             potion.setDeltaMovement(0, -0.5, 0);
             helper.getLevel().addFreshEntity(potion);
         }

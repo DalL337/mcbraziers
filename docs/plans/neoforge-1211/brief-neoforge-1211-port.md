@@ -302,6 +302,11 @@ recipe lookup. The splash-water mixin moves to `ThrownPotion.dowseFire`.
   > language file have the same form; the loot tables are written in
   > 26.3's form, which 1.21.1 cannot read
   > ([build plan](neoforge-1211-build-plan.md), slice 3 addendum).
+
+  > **Erratum (2026-11-28, slice 5):** "Cannot read" was wrong too. 1.21.1
+  > loads them and silently ignores their conditions. They were rewritten
+  > into 1.21.1's form by a script
+  > ([build plan](neoforge-1211-build-plan.md), slice 5 addendum).
 - **Generators.** Four providers are short and close to one-to-one: recipes
   (147 lines), loot (60), tags (65), language (48). The model provider (422
   lines) is written against generator classes 1.21.1 does not have, and on a
@@ -405,6 +410,14 @@ game's code, and each has a slice that proves or replaces it:
 > Item 7 was looked for again in NeoForge 21.1.266 and stands: it has no
 > client game tests. Both are in
 > [the build plan](neoforge-1211-build-plan.md), slice 4 addendum.
+
+> **Addendum (2026-11-28, slice 5 built):** Item 3 is answered from the
+> sources: a block entity that is valid for the new block is kept when the
+> block changes, and the server sends its data with the block change. The
+> server side is shown by game tests; the client side was read, not run.
+> Item 5 is closed: the tags load unchanged and the loot tables were
+> rewritten for 1.21.1. Both are in
+> [the build plan](neoforge-1211-build-plan.md), slice 5 addendum.
 
 ## Open Questions
 

@@ -214,6 +214,13 @@ Not shipped in the mod.
 > outside Node's standard library. That adds no dependency and no install-time
 > code, so it needs no fast-path review.
 
+> **Addendum (2026-11-28, two scripts of the NeoForge 1.21.1 port):**
+> `tools/gametest/empty-structure.mjs` writes the empty structure the game
+> tests start from, and `tools/data/loot-tables-to-1.21.1.mjs` rewrites the
+> loot tables into the form Minecraft 1.21.1 reads. Both run on the same Node
+> and import nothing outside its standard library, so the same holds for
+> them: no dependency, no install-time code, no fast-path review.
+
 > **Addendum (2026-10-18, JUnit fast-path check):** JUnit qualifies for the
 > fast path (`lore/policies/tooling.md` §4.1). It is test-only and ships in no
 > artifact, so the bundled-license rule doesn't apply. It is a Maven jar with

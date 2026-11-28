@@ -2,56 +2,68 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:oxidized_copper_brazier",
-            "state": {
-              "fire": "normal"
+          "conditions": [
+            {
+              "block": "mcbraziers:oxidized_copper_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "normal"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:oxidized_copper_brazier"
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:oxidized_copper_brazier",
-            "state": {
-              "fire": "soul"
+          "conditions": [
+            {
+              "block": "mcbraziers:oxidized_copper_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "soul"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:oxidized_soul_copper_brazier"
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:oxidized_copper_brazier",
-            "state": {
-              "fire": "copper"
+          "conditions": [
+            {
+              "block": "mcbraziers:oxidized_copper_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "copper"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:oxidized_copper_fire_copper_brazier"
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "mcbraziers:oxidized_copper_brazier",
-            "state": {
-              "fire": "amethyst"
+          "conditions": [
+            {
+              "block": "mcbraziers:oxidized_copper_brazier",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "fire": "amethyst"
+              }
             }
-          },
+          ],
           "name": "mcbraziers:oxidized_amethyst_fire_copper_brazier"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
-  ]
+  ],
+  "random_sequence": "mcbraziers:blocks/oxidized_copper_brazier"
 }

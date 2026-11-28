@@ -2,6 +2,12 @@
 
 ## Status
 
+- 2026-11-28 — Slice 5 built — the 51 game tests for the braziers'
+  behaviour pass on 1.21.1 with their expected values unchanged; food
+  stays on a brazier whose block changes into another brazier; the loot
+  tables are rewritten for 1.21.1 and back in the jar (pull request #17).
+  Slice 4's acceptance still waits on the owner reading the visual
+  checklist.
 - 2026-11-28 — Slice 4 built — `./gradlew build` runs the unit tests and
   the headless game tests, locally and in CI, and the visual checklist is
   written (pull request #16). The owner chose a conversion script for the
@@ -287,6 +293,14 @@ command registered under their existing ids.
 > yet**. The tags are in a form 1.21.1 reads and are in the jar. The
 > brief's line that loot tables have the same form in 1.21.1 was wrong.
 >
+> **Erratum (2026-11-28, slice 5, on the paragraph above):** Two things in
+> it are wrong. The pools do have `rolls`; only the head of one file had
+> been read. And 1.21.1 does load these files. Tried in slice 5, it gave no
+> error and ignored the parts it does not know: every condition, and the
+> count of charcoal a campfire drops. A brazier would then have dropped the
+> item of one of its four fire types at random, also when blown up. Leaving
+> the tables out was right, but not for the reason given.
+>
 > The 35 loot tables have to be written again before slice 5, whose mining
 > tests need them. Two ways, for the owner to choose (Decisions Needed):
 >
@@ -435,6 +449,10 @@ list.
 >   "Failed to load properties from file: server.properties", while it
 >   creates that file. It is not the mod's.
 
+> **Addendum (2026-11-28, owner decision on the merge):** Pull request #16
+> was merged on the owner's word with the visual checklist still to be
+> read. The slice's acceptance waits on that reading.
+
 ## Slice 5 — Brazier Behaviour
 
 **Goal:** every behaviour in the 1.0 PRD and the 1.1.0 placement rules works
@@ -464,6 +482,89 @@ PRD's differences table before acceptance; none is expected.
 **Caveat:** placement that depends on where the player aims is only
 half-covered by headless tests. The real-click checks are on the visual
 checklist and run in slice 7.
+
+> **Addendum (2026-11-28, slice 5 built):** The 51 game tests for the
+> braziers' behaviour run on Minecraft 1.21.1 and pass, with no expected
+> value changed. Pull request #17. The owner accepted ADR-005 the same day.
+> No behaviour was found that cannot match, so the PRD's differences table
+> is unchanged.
+>
+> **The loot tables came first** (owner decision of 2026-11-28).
+> `tools/data/loot-tables-to-1.21.1.mjs` rewrites the 35 carried files
+> into 1.21.1's form, in place. It stops at anything it does not know and
+> leaves a file it has already converted alone. With the ids swapped, the
+> converted copper campfire table is byte for byte vanilla 1.21.1's
+> campfire table, and the diamond bars table is vanilla's iron bars table.
+> The tables are in the jar again. Slice 9's loot provider has to produce
+> the same files.
+>
+> **Food across a block change** (ADR-005, decision 2; brief, Not Verified
+> 3). `BrazierBlock` overrides `onRemove`: when the new block is a
+> brazier too, vanilla's rule does not run, and the game keeps the block
+> entity and gives it the new state. In every other case vanilla's rule
+> runs and the food drops. The game's code was read for each way a
+> brazier's block changes:
+>
+> | Way the block changes | Result | How it is known |
+> |---|---|---|
+> | Copper aging | Food stays | Game tests, on a floor brazier and a hanging one |
+> | Honeycomb; an axe taking wax off or scraping | Food stays | Game test with real clicks, on hanging braziers. Floor braziers take the same path; not run separately |
+> | Lightning cleaning copper near a rod | Food stays | By reading the code; not run |
+> | Broken, or replaced by a block that is not a brazier | Food drops | New game test |
+> | `/setblock` or `/fill` over a brazier | Food is cleared by the command itself, as for any campfire | By reading the code; vanilla's rule, not the mod's |
+>
+> The three tests of the rule failed before it was added and pass with it.
+> **Not shown by a test:** that a client draws the food again after the
+> change. The client throws its copy of the block entity away when the
+> block changes, and the server sends the kept one's data with the block
+> change; that was read in the game's code, and nothing on this branch can
+> run a client test. It is a hand check for slice 7.
+>
+> **Tests, run on 2026-11-28:**
+>
+> - `./gradlew clean build`: passed with no warnings. "All 58 required
+>   tests passed": the 51 ported, slice 4's 6, and one new test for the
+>   food dropping. 3 unit tests passed.
+> - One mutation check per ported class, each caught by the test meant to
+>   catch it, each file restored from a copy with its hash compared:
+>   - controls: food allowed onto an open top;
+>   - placement: the side of a floor brazier no longer grows its fire pit;
+>   - water: netherite no longer ignores shovels;
+>   - hanging braziers and copper aging: the food rule switched off;
+>   - specials and mining: one loot table naming the wrong fire's item;
+>   - cage: the port's own shape-turning helper turning the wrong way;
+>   - cooking speed: every tier at a campfire's speed;
+>   - and for the new test: food never dropped.
+> - On a development server, mined from the console: a soul iron brazier
+>   drops a Soul Iron Brazier, a copper campfire 2 charcoal, diamond bars
+>   themselves, and a hanging weathered copper brazier with amethyst fire
+>   its own item.
+> - CI on pull request #17: passed, with all 58 game tests, the build taking
+>   1 minute 15 seconds (run 46168680767).
+>
+> **What the tests needed that the mod did not:**
+>
+> - On NeoForge the game places the item in the player's hand, whichever
+>   stack a click names. The ported tests named a stack without giving it
+>   to the test player, so nothing was placed in 21 of them. The tests now
+>   put the stack in the hand first. In play the two are always the same.
+> - 1.21.1 takes the cooking time when food is put on a campfire. The
+>   tests read it from the game's own campfire recipe, as a click does.
+> - Two calls NeoForge marks deprecated (the mining check and the blast
+>   resistance) use NeoForge's own forms.
+>
+> **Brief, Not Verified 5: answered.** The tags load unchanged. The loot
+> tables needed rewriting (slice 3 addendum and its erratum).
+>
+> **For later slices:**
+>
+> - Slice 7: check by hand that food on a copper brazier is still drawn
+>   after it ages or is waxed.
+> - Slice 8: the hanging tests use vanilla's chain, which is in
+>   `c:chains`. When the support check reads both chain tags, add the
+>   cases the plan lists.
+> - Slice 9: the two recipe tests are the only game tests still out. The
+>   loot provider's output is compared with the converted files.
 
 ## Slice 6 — Client Rendering
 

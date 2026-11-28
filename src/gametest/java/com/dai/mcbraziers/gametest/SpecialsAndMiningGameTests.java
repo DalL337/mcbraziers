@@ -10,40 +10,44 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Behaviors slice 4, tier specials and mining ({@code docs/plans/behaviors/behaviors-build-plan.md}).
  * Expected outcomes are written out from the PRD's Tiers and Bars sections and decisions 2–3.
  */
+@GameTestHolder(ModGameTests.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public class SpecialsAndMiningGameTests {
 
     private static Block brazier(BrazierTier tier) {
-        return ModBlocks.BRAZIERS.get(new BrazierVariant(tier, ""));
+        return ModBlocks.BRAZIERS.get(new BrazierVariant(tier, "")).get();
     }
 
     /** The crying obsidian brazier: obsidian's cosmetic variant, with obsidian's specials (PRD Content addendum). */
     private static Block cryingObsidian() {
-        return ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.OBSIDIAN, "crying_"));
+        return ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.OBSIDIAN, "crying_")).get();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void obsidianAndNetheriteSurviveExplosions(GameTestHelper helper) {
         // PRD: obsidian (crying obsidian too) and netherite are explosion-proof; other tiers break
         Map<String, Block> braziers = new LinkedHashMap<>();
@@ -70,7 +74,7 @@ public class SpecialsAndMiningGameTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest(template = ModGameTests.EMPTY, timeoutTicks = 40)
     public void pistonsCantPushExplosionProofBraziers(GameTestHelper helper) {
         // PRD: obsidian and netherite can't be pushed by pistons. Vanilla also refuses any block with a block
         // entity, so this checks the PRD outcome but can't catch a regression in the explicit push reaction.
@@ -94,7 +98,7 @@ public class SpecialsAndMiningGameTests {
         });
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void miningToolsFollowThePrd(GameTestHelper helper) {
         // PRD Tiers/Bars and decision 2: copper with any pickaxe (wood too); everything else stone or better;
         // bare hands and the wrong tool drop nothing. The mod's campfires drop with anything, like vanilla's.
@@ -103,15 +107,15 @@ public class SpecialsAndMiningGameTests {
         for (BrazierTier tier : BrazierTier.values()) {
             blocks.put(tier.id() + " brazier", brazier(tier));
         }
-        blocks.put("weathered copper brazier", ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.COPPER, "weathered_")));
+        blocks.put("weathered copper brazier", ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.COPPER, "weathered_")).get());
         blocks.put("crying obsidian brazier", cryingObsidian());
-        blocks.put("diamond bars", ModBlocks.DIAMOND_BARS);
-        blocks.put("obsidian bars", ModBlocks.OBSIDIAN_BARS);
-        blocks.put("crying obsidian bars", ModBlocks.CRYING_OBSIDIAN_BARS);
-        blocks.put("prismarine bars", ModBlocks.PRISMARINE_BARS);
-        blocks.put("netherite bars", ModBlocks.NETHERITE_BARS);
-        blocks.put("copper campfire", ModBlocks.COPPER_CAMPFIRE);
-        blocks.put("amethyst campfire", ModBlocks.AMETHYST_CAMPFIRE);
+        blocks.put("diamond bars", ModBlocks.DIAMOND_BARS.get());
+        blocks.put("obsidian bars", ModBlocks.OBSIDIAN_BARS.get());
+        blocks.put("crying obsidian bars", ModBlocks.CRYING_OBSIDIAN_BARS.get());
+        blocks.put("prismarine bars", ModBlocks.PRISMARINE_BARS.get());
+        blocks.put("netherite bars", ModBlocks.NETHERITE_BARS.get());
+        blocks.put("copper campfire", ModBlocks.COPPER_CAMPFIRE.get());
+        blocks.put("amethyst campfire", ModBlocks.AMETHYST_CAMPFIRE.get());
 
         // Expected drops per tool: [bare hand, wooden pickaxe, stone pickaxe, wooden axe]
         Map<String, boolean[]> expected = new LinkedHashMap<>();
@@ -135,7 +139,7 @@ public class SpecialsAndMiningGameTests {
             for (int i = 0; i < tools.length; i++) {
                 Player player = helper.makeMockPlayer(GameType.SURVIVAL);
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tools[i]));
-                boolean drops = player.hasCorrectToolForDrops(state);
+                boolean drops = player.hasCorrectToolForDrops(state, helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
                 if (drops != expected.get(entry.getKey())[i]) {
                     wrong.add(entry.getKey() + " with " + toolNames[i] + ": drops=" + drops);
                 }
@@ -145,7 +149,7 @@ public class SpecialsAndMiningGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = ModGameTests.EMPTY)
     public void aHarvestedBrazierDropsItsOwnFireType(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         BlockState state = brazier(BrazierTier.IRON).defaultBlockState().setValue(BrazierBlock.FIRE, BrazierFire.SOUL);

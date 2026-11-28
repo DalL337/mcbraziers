@@ -1,26 +1,30 @@
 package com.dai.mcbraziers.gametest;
 
-import com.dai.mcbraziers.McBraziers;
 import com.dai.mcbraziers.block.BrazierBlock;
 import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
 import com.dai.mcbraziers.block.ModBlocks;
+import com.dai.mcbraziers.McBraziers;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Behaviors slice 2, cooking speed by tier ({@code docs/plans/behaviors/behaviors-build-plan.md}). */
+@GameTestHolder(ModGameTests.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public class CookingSpeedGameTests {
 
     /** Raw beef takes 600 ticks on a vanilla campfire. */
@@ -39,7 +43,7 @@ public class CookingSpeedGameTests {
             BrazierTier.PRISMARINE, 400L,
             BrazierTier.NETHERITE, 300L);
 
-    @GameTest(maxTicks = 700)
+    @GameTest(template = ModGameTests.EMPTY, timeoutTicks = 700)
     public void eachTierCooksAtItsSpeed(GameTestHelper helper) {
         // Expected cooking time per position: one closed, lit floor brazier per tier, plus a vanilla campfire
         Map<BlockPos, Long> expected = new LinkedHashMap<>();
@@ -47,7 +51,7 @@ public class CookingSpeedGameTests {
         int x = 0;
         for (BrazierTier tier : BrazierTier.values()) {
             BlockPos pos = new BlockPos(x++, 1, 1);
-            BlockState state = ModBlocks.BRAZIERS.get(new BrazierVariant(tier, "")).defaultBlockState()
+            BlockState state = ModBlocks.BRAZIERS.get(new BrazierVariant(tier, "")).get().defaultBlockState()
                     .setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED);
             helper.setBlock(pos, state);
             expected.put(pos, PRD_TICKS.get(tier));
@@ -55,7 +59,7 @@ public class CookingSpeedGameTests {
         }
         // PRD Content addendum: crying obsidian cooks at obsidian's speed, 1.5x
         BlockPos crying = new BlockPos(x++, 1, 1);
-        helper.setBlock(crying, ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.OBSIDIAN, "crying_")).defaultBlockState()
+        helper.setBlock(crying, ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.OBSIDIAN, "crying_")).get().defaultBlockState()
                 .setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED));
         expected.put(crying, 400L);
         names.put(crying, "crying obsidian");
@@ -66,14 +70,14 @@ public class CookingSpeedGameTests {
 
         long start = helper.getTick();
         for (BlockPos pos : expected.keySet()) {
-            helper.getBlockEntity(pos, CampfireBlockEntity.class).placeFood(helper.getLevel(), null, new ItemStack(Items.BEEF));
+            ModGameTests.placeFood(helper, pos, new ItemStack(Items.BEEF));
         }
 
         // Record the tick each slot empties (the beef is done and pops off)
         Map<BlockPos, Long> doneAfter = new LinkedHashMap<>();
         helper.onEachTick(() -> {
             for (BlockPos pos : expected.keySet()) {
-                boolean empty = helper.getBlockEntity(pos, CampfireBlockEntity.class).getItems().stream().allMatch(ItemStack::isEmpty);
+                boolean empty = ModGameTests.campfire(helper, pos).getItems().stream().allMatch(ItemStack::isEmpty);
                 if (empty && !doneAfter.containsKey(pos)) {
                     doneAfter.put(pos, helper.getTick() - start);
                 }

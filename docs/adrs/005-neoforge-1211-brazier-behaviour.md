@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision: as proposed. Slice 5 built it the
+  same day (pull request #17). The reading behind decision 2 was confirmed
+  from the 1.21.1 sources first.
 - 2026-11-27 — Proposed — drafted with the port plan; awaiting the owner's
   decision. Decision 2 rests on a reading of the game's code that has not
   been confirmed from source.
@@ -100,3 +103,14 @@ For decision 2:
   how the game treats a block entity when its block changes, and that the
   server re-sends its data to the client. If either differs, this ADR is
   amended before the slice continues.
+
+> **Addendum (2026-11-28, slice 5 built):** Confirmed from the sources the
+> build produces. On the server, the chunk calls the old block's `onRemove`
+> and then keeps an existing block entity that is valid for the new block,
+> giving it the new state. On the client, the block entity is thrown away
+> and made again when the block changes, and the server sends the kept
+> one's data with every block change whose new block has a block entity.
+> Neither differs from what decision 2 assumed, so this ADR is not amended.
+> The server side is shown by game tests; the client side was read, not
+> run. Each way a brazier's block can change is listed in the build plan's
+> slice 5 addendum.
