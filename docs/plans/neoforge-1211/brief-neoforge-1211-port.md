@@ -419,6 +419,17 @@ game's code, and each has a slice that proves or replaces it:
 > rewritten for 1.21.1. Both are in
 > [the build plan](neoforge-1211-build-plan.md), slice 5 addendum.
 
+> **Addendum (2026-11-28, slice 7 built):** Item 4 is answered for the
+> plain game: composite item models draw correctly in the hotbar, in hand
+> and on the ground. Under the pack's renderer mod remains for slice 10.
+> Item 8 is answered for a clean game, and the answer changed the models:
+> the cost was not the 87,808 states by themselves but each state's own
+> copy of about 400 part tests, about 11.5 GiB and 110 seconds at every
+> start. One shared model for each floor-and-wall brazier block removes
+> it. The measurement and the remedy are in
+> [the build plan](neoforge-1211-build-plan.md), slice 7 addendum; the
+> pack's own numbers remain for slice 10.
+
 ## Open Questions
 
 They are the owner's, and are listed in

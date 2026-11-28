@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "minecraft:block/campfire_log_lit"
+  },
+  "children": {
+    "amethyst_campfire": {
+      "parent": "mcbraziers:block/amethyst_campfire"
+    },
+    "amethyst_campfire_fire": {
+      "parent": "mcbraziers:block/amethyst_campfire_fire"
+    }
+  }
+}

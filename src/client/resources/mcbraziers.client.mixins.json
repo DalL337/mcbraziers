@@ -3,6 +3,7 @@
     "package": "com.dai.mcbraziers.mixin.client",
     "compatibilityLevel": "JAVA_21",
     "client": [
+        "BlockColorsAccessor",
         "CampfireRendererMixin"
     ],
     "injectors": {

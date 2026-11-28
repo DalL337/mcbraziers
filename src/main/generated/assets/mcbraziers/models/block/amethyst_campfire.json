@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/template_campfire",
+  "render_type": "minecraft:cutout",
   "textures": {
     "fire": "mcbraziers:block/hidden_campfire_fire",
     "lit_log": "minecraft:block/campfire_log_lit"

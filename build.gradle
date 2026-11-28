@@ -34,6 +34,13 @@ sourceSets {
     }
 }
 
+// ./gradlew runClient -PwithoutMod starts the same game without MC Braziers, to measure what the mod costs at
+// start-up (ADR-010). That run takes its class path from an empty source set: leaving the mod out of loadedMods is
+// not enough, because the game still loads a mod whose files it finds on its class path.
+if (project.hasProperty("withoutMod")) {
+    sourceSets { bare }
+}
+
 // Code and resources come back slice by slice (docs/plans/neoforge-1211/neoforge-1211-build-plan.md). Until its
 // slice ports it, a folder still holds the Fabric build's files and is left out here. Each line goes when its slice
 // admits the folder.
@@ -43,7 +50,6 @@ sourceSets {
             // generated assets and data live beside the hand-written ones, as on main
             srcDir 'src/main/generated'
             exclude '.cache/**'
-            exclude 'assets/mcbraziers/items/**'            // slice 7, which removes the folder
             exclude 'data/*/recipe/**'                      // slice 9
             exclude 'data/*/advancement/**'                 // slice 9
         }
@@ -103,6 +109,9 @@ neoForge {
     addModdingDependenciesTo sourceSets.client
     addModdingDependenciesTo sourceSets.gametest
     addModdingDependenciesTo sourceSets.test
+    if (project.hasProperty("withoutMod")) {
+        addModdingDependenciesTo sourceSets.bare
+    }
 
     mods {
         mcbraziers {
@@ -121,7 +130,12 @@ neoForge {
     runs {
         client {
             client()
-            loadedMods = [mods.mcbraziers]
+            if (project.hasProperty("withoutMod")) {
+                sourceSet = sourceSets.bare
+                loadedMods = []
+            } else {
+                loadedMods = [mods.mcbraziers]
+            }
             // ./gradlew runClient -Pworld=<save folder> goes straight into that saved world, skipping the menus
             if (project.hasProperty("world")) {
                 programArguments.addAll "--quickPlaySingleplayer", project.property("world").toString()

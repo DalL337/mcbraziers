@@ -221,6 +221,21 @@ Not shipped in the mod.
 > and import nothing outside its standard library, so the same holds for
 > them: no dependency, no install-time code, no fast-path review.
 
+> **Addendum (2026-11-28, the models script, slice 7 of the port):**
+> `tools/models/models-to-1.21.1.mjs` makes the edits the carried model
+> files need on Minecraft 1.21.1 (ADR-007): render types, the bars models'
+> parents, the chain texture's name, the item models, and the move of each
+> floor-and-wall brazier's multipart list into one shared model file. The
+> same holds for it: the same Node, nothing outside its standard library,
+> no fast-path review. It reads the Fabric build's item definitions to
+> write the item models; those folders are removed from this branch, so
+> writing the item models again starts by restoring them from the tag
+> `v1.2.0`.
+>
+> The build also gained a way to measure what the mod costs:
+> `./gradlew runClient -PwithoutMod` starts the development game with
+> nothing of the mod on its class path. It adds no dependency.
+
 > **Addendum (2026-10-18, JUnit fast-path check):** JUnit qualifies for the
 > fast path (`lore/policies/tooling.md` §4.1). It is test-only and ships in no
 > artifact, so the bundled-license rule doesn't apply. It is a Maven jar with
