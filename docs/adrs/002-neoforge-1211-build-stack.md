@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision: the stack as proposed. Slice 2
+  pins the exact builds on the day it starts and records them in the
+  branch's tooling register. Nothing has been built with it yet.
 - 2026-11-27 — Proposed — drafted with the port plan. This is the tooling
   proposal for the branch; the owner decides. Nothing has been built with it
   yet.

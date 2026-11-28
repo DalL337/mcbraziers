@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-28 — Slice 1 built — `mc/1.21.1-neoforge` was cut from release
+  1.2.0. The owner accepted the stack (ADR-002) and the version naming
+  (ADR-011). The slices' counts now describe 1.2.0.
 - 2026-11-28 — Amended — owner decisions recorded: 1.21.1 is required and
   the owner maintains the port (ADR-001 accepted); the copper recipes use
   the copper bars and nugget other mods add, with ingot fallbacks (ADR-008
@@ -33,10 +36,9 @@ Code and resources come back in stages. From slice 2 the build compiles only
 what has been ported, and each slice re-admits the folder it ports, so the
 build and CI are green at the end of every slice.
 
-**Before slice 1:** the brazier blocks' state count is cut on `main` first
-and released there ([ADR-012](../../adrs/012-block-state-diet.md), accepted
-2026-11-27). The port branch is then cut from that release, and "1.1.0" in
-the port's documents becomes that release.
+**Before slice 1:** the brazier blocks' state count was cut on `main` and
+released there as 1.2.0 ([ADR-012](../../adrs/012-block-state-diet.md)). The
+port branch is cut from that release, and these documents describe 1.2.0.
 
 Each slice ends with the branch's check suite (set up in slice 4) and stops
 for owner review. A slice's findings are added to this plan as a dated
@@ -64,7 +66,8 @@ addendum under that slice, as in the earlier build plans.
 - ~~The owner answers PRD Open Questions 1 and 2.~~ Answered 2026-11-28:
   1.21.1 is required, and the owner maintains the port.
 - Merge these planning documents to `main`.
-- Cut `mc/1.21.1-neoforge` from `main` and push it.
+- Cut `mc/1.21.1-neoforge` from release 1.2.0 and push it.
+- Bring the port's documents up to 1.2.0: its blocks, tests and counts.
 - Record, in the project's git rules, that port work branches from the port
   branch and merges back to it by pull request (ADR-001, decision 4).
 - Choose how to work on two branches with different Java versions: one
@@ -74,6 +77,24 @@ addendum under that slice, as in the earlier build plans.
 
 **Acceptance:** the branch is on the remote at `main`'s commit, with the PRD,
 brief, plan and ADRs in it. ADR-001 is accepted.
+
+> **Addendum (2026-11-28, slice 1 built):** `mc/1.21.1-neoforge` is on the
+> remote at `2587754`, the commit tagged `v1.2.0`. ADR-001, ADR-002, ADR-008
+> and ADR-011 are accepted; the rest stay proposed until their slices.
+>
+> The port's documents were brought up to 1.2.0 on a slice branch cut from
+> the port branch, each number counted from the tree: 35 blocks (14
+> braziers in two blocks each, 5 bars, 2 campfires), 57 headless game tests
+> in 11 classes, 35 blockstate files and 35 loot tables.
+>
+> The project's git rules now say that port work branches from the port
+> branch. Still for the owner: one checkout that switches between Java 25
+> and Java 21, or a second working tree for the port. It matters from
+> slice 2.
+>
+> Not done here, by ADR-001 and ADR-011: `main`'s pointer to the branch. Its
+> tooling register gets one when the branch has a stack (slice 2), and its
+> README gets the table of builds at the port's release (slice 11).
 
 ## Slice 2 — Build Foundation
 
@@ -133,8 +154,8 @@ command registered under their existing ids.
 **Tests**
 - `./gradlew build` with no warnings.
 - `./gradlew runServer` starts with no error from the mod, and the log's list
-  of `mcbraziers` ids matches the recipe contract's id list: 21 blocks and 63
-  items. Slice 4 turns this into a game test.
+  of `mcbraziers` ids matches the mod's id list: 35 blocks and 63 items.
+  Slice 4 turns this into a game test.
 
 **Acceptance:** the server check passes; the ids are unchanged.
 
@@ -149,8 +170,9 @@ list.
   left out of the release jar. Add the shared empty structure.
 - Make `check` run the game-test server, so one command and CI cover it.
 - Port `BrazierCookingStepsTest`.
-- First game tests: the registered ids against the recipe contract's list,
-  and the two shader pack contract tests.
+- First game tests: the registered ids against the mod's id list, the two
+  shader pack contract tests, and the two block-state count tests, with
+  the numbers ADR-012 gives.
 - Write `docs/plans/neoforge-1211/visual-checklist.md`: one entry per scene of
   the four client scenarios (`placement`, `fire-particles`, `art`,
   `wall-corners`), each saying what to build, what to look at, and which
@@ -178,12 +200,12 @@ on 1.21.1, shown by the ported game tests.
   override. Trace it end to end before calling the slice done: aging, waxing,
   scraping, breaking, and replacement by a block that is not a brazier.
 - Port the game tests for all of it: controls (8), placement (17), water (8),
-  specials and mining (4), cage (3), copper aging (3), cooking speed (1).
-  Expected values stay as written, from the PRD.
+  hanging braziers (7), specials and mining (4), cage (3), copper aging (3),
+  cooking speed (1). Expected values stay as written, from the PRD.
 - Confirm the carried loot tables and tags load (brief, Not Verified 5).
 
 **Tests**
-- The 44 ported tests pass.
+- The 51 ported tests pass.
 - One mutation check per ported class: break the behaviour, watch its test
   fail.
 - Food on an aging copper brazier is still there after the block changes, and
@@ -306,7 +328,7 @@ recipe contract.
   contract test fail. Don't delete a recipe file for this; its leftover
   advancement stops the registry from loading.
 
-**Acceptance:** the full suite passes: all 48 ported game tests, the id test
+**Acceptance:** the full suite passes: all 57 ported game tests, the id test
 and the unit tests. The owner has reviewed the generated diff.
 
 ## Slice 10 — Pack Acceptance
@@ -356,6 +378,5 @@ requesting player's pack.
 
 | Before | Decision |
 |---|---|
-| Slice 2 | The stack (ADR-002) |
+| Slice 2 | One checkout that switches Java versions, or a second working tree for the port |
 | Slice 10 | What load cost is acceptable (ADR-010) |
-| Slice 11 | Version numbers and file names (ADR-011) |

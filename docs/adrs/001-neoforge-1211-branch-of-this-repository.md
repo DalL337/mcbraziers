@@ -60,6 +60,11 @@ git rules get a dated addendum saying so when this ADR is accepted.
 The port branch carries the 1.1.0 feature set and takes fixes only. Bringing
 a later release to it is a new decision, with its own ADR.
 
+> **Addendum (2026-11-28, the branch is cut):** `mc/1.21.1-neoforge` was cut
+> from release 1.2.0, the Fabric release that carries the block-state cut
+> (ADR-012, decision 4). Read "1.1.0" in this decision as "1.2.0": that is
+> the feature set the branch carries and is frozen at.
+
 ### 6. Where the documents live
 
 The PRD, brief, build plan and ADRs for the port are merged to `main` before

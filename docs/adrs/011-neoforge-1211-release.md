@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision: the naming as proposed, on the
+  release the port now starts from. The numbers below changed from 1.1.0 to
+  1.2.0 for that reason and no other.
 - 2026-11-27 — Proposed — drafted with the port plan; awaiting the owner's
   decision on version numbers and file names (PRD Open Question 6).
 
@@ -11,10 +14,13 @@
 
 ## Context
 
-The mod has one released line: `mcbraziers-1.1.0.jar` for Fabric on 26.3,
-tagged `v1.1.0`, on GitHub and on the mod's listings. With a second build
-there are two jars for the same release, and a reader of a listing or the
-README must be able to tell which is theirs.
+The mod has one released line, for Fabric on 26.3: `mcbraziers-1.2.0.jar`,
+tagged `v1.2.0`, on GitHub and on the mod's listings, after 1.1.0 and 1.0.0.
+With a second build there are two jars for the same release, and a reader of
+a listing or the README must be able to tell which is theirs.
+
+The port starts from release 1.2.0, which carries the block-state cut
+(ADR-012).
 
 The project's release practice stands: the jar is built from a fresh clone,
 run outside the development setup before it ships, and the steps that cannot
@@ -27,17 +33,17 @@ Governs slice 11 of
 
 ### 1. The version says which features; the file name says which game
 
-The port's first release is version `1.1.0`, because it is the 1.1.0 feature
-set. Its file is `mcbraziers-1.1.0-neoforge-1.21.1.jar`.
+The port's first release is version `1.2.0`, because it is the 1.2.0 feature
+set. Its file is `mcbraziers-1.2.0-neoforge-1.21.1.jar`.
 
 ### 2. A fix only on the port branch adds a fourth number
 
-`1.1.0.1`, then `1.1.0.2`. The first three numbers always name the feature
+`1.2.0.1`, then `1.2.0.2`. The first three numbers always name the feature
 release the two builds share.
 
 ### 3. Tags carry the same suffix
 
-`v1.1.0-neoforge-1.21.1` on the port branch.
+`v1.2.0-neoforge-1.21.1` on the port branch.
 
 ### 4. Same listings
 
@@ -46,8 +52,9 @@ The jar is uploaded to the mod's existing listings, marked NeoForge and
 
 ### 5. Existing Fabric files keep their names
 
-`mcbraziers-1.1.0.jar` is not renamed. Whether later Fabric files add the
-loader and game to their names is left for the next Fabric release.
+`mcbraziers-1.2.0.jar` and the earlier Fabric files are not renamed. Whether
+later Fabric files add the loader and game to their names is left for the
+next Fabric release.
 
 ### 6. The READMEs say which file is for which game
 
@@ -77,12 +84,14 @@ uploads.
 
 - Two naming styles sit side by side until the Fabric files change theirs.
 - A four-part version is unusual.
+- The port branch's version reads 1.2.0 from its first commit, long before
+  its first release. Until then it names what the branch is at parity with.
 
 ## Alternatives Considered
 
 - **A separate listing for the NeoForge build.** Rejected by ADR-001: it is
   the same mod.
-- **Put the game in the version**, such as `1.1.0+1.21.1`. Not chosen: a `+`
+- **Put the game in the version**, such as `1.2.0+1.21.1`. Not chosen: a `+`
   is awkward in tags and URLs, and the listings have their own fields for
   loader and game.
 - **Number the port separately**, starting at `1.0.0`. Rejected: the same

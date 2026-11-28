@@ -17,14 +17,16 @@ detail. [The build plan](neoforge-1211-build-plan.md) owns the order of work.
 
 ## Starting Point
 
-- The repository builds one thing: MC Braziers 1.1.0 for Fabric on Minecraft
-  26.3, Java 25 (`docs/TOOLING.md`).
-- Size, 2026-11-27: 6,541 lines of Java. Main code 1,726 (`BrazierBlock` is
-  865 of them), client code 1,042 (data generators about 750 of that), game
-  tests 3,273, unit tests the rest.
-- Content: 14 brazier blocks, 5 bars blocks, 2 campfires, 63 items, 79
-  recipes, 21 loot tables.
-- `main` has had no change to the mod's code since the `v1.1.0` tag.
+- The port starts from MC Braziers 1.2.0 for Fabric on Minecraft 26.3, Java
+  25 (`docs/TOOLING.md`): the commit tagged `v1.2.0`, from which
+  `mc/1.21.1-neoforge` was cut on 2026-11-28. This brief was first written
+  against 1.1.0; the figures here were recounted from the 1.2.0 tree.
+- Size: 7,099 lines of Java. Main code 1,947 (`BrazierBlock` is 909 of
+  them), client code 1,059 (data generators 763 of that), game tests 3,593,
+  unit tests 500.
+- Content: 14 braziers, each a floor-and-wall block and a hanging block
+  (ADR-012), 5 bars blocks and 2 campfires, so 35 blocks; 63 items; 79
+  recipes; 35 loot tables.
 
 ## Evidence
 
@@ -104,6 +106,7 @@ What the code uses on 26.3, and what 1.21.1 has, from Mojang's name map.
 | `BlockTintSource` | `BlockColor`, and `ItemColor` for items |
 | `SpriteSource.codec()`; a six-argument `SpriteContents`; `NativeImage.getPixel` | `SpriteSource.type()`; `SpriteContents(name, frameSize, image, metadata)`; `NativeImage.getPixelRGBA`, whose bytes run alpha, blue, green, red |
 | `Properties.setId`, `useBlockDescriptionPrefix` | Not there, and not needed |
+| `Properties.overrideDescription`, which gives a hanging block its brazier's name | Not there. The hanging block overrides `getDescriptionId()` |
 | `player.sendOverlayMessage`, `hand.asEquipmentSlot()`, `Shapes.rotateHorizontal` | Not there. `displayClientMessage(message, true)` and `LivingEntity.getSlotForHand` exist; the shapes are rotated by the mod's own code |
 | `projectile.mayInteract(ServerLevel, pos)` | `mayInteract(Level, pos)` |
 | `org.jspecify` nullness annotations | Not shipped with the game; use the JetBrains ones NeoForge's setup provides |
@@ -190,7 +193,7 @@ reads a block or item calls `.get()` at the time it needs it.
 Anything that needs a registered object earlier than that must become lazy:
 the creative tab's icon, the tab's item list, and the campfire block entity's
 extra blocks, which move into `BlockEntityTypeAddBlocksEvent`. That event
-refuses a block that isn't of the type's common class. All 16 blocks are
+refuses a block that isn't of the type's common class. All 30 blocks are
 `CampfireBlock`s, so they pass.
 
 ### Copper aging
@@ -295,7 +298,7 @@ recipe lookup. The splash-water mixin moves to `ThrownPotion.dowseFire`.
   the provider writes 1.21.1's form. Until then they stay out of the jar.
 - **Loot tables, tags, language.** Same folders and form in 1.21.1.
 - **Generators.** Four providers are short and close to one-to-one: recipes
-  (147 lines), loot (57), tags (62), language (47). The model provider (412
+  (147 lines), loot (60), tags (65), language (48). The model provider (422
   lines) is written against generator classes 1.21.1 does not have, and on a
   frozen branch its output will not change, so it is not ported.
 - **Recipe contract.** `RecipeContractTest` compares the generated recipes
@@ -304,7 +307,7 @@ recipe lookup. The splash-water mixin moves to `ThrownPotion.dowseFire`.
 
 ### Tests
 
-- 48 headless game tests in 9 classes. They move to the game's own
+- 57 headless game tests in 11 classes. They move to the game's own
   `@GameTest` with a shared empty structure, under `@GameTestHolder`. Fabric's
   `maxTicks` becomes `timeoutTicks`. The tests use some 26.3-only calls of
   their own (for example `Blocks.COPPER_BLOCK.weathering()`), so they need
@@ -317,22 +320,18 @@ recipe lookup. The splash-water mixin moves to `ThrownPotion.dowseFire`.
 
 ### Acceptance in a pack
 
-Each brazier block has 12,288 block states: 32 from vanilla's campfire
-(facing 4 × lit 2 × signal fire 2 × waterlogged 2) times 384 of its own
-(placement 3 × fire 4 × closed 2 × four connection flags, 16). Across the 14
-brazier blocks that is 172,032. The whole of vanilla 1.21.1 has 26,684 block
-states in 1,060 blocks, and its largest block, redstone wire, has 1,296
-(counted from `github.com/misode/mcmeta`, tag `1.21.1-summary`, 2026-11-27).
-So the mod adds about six and a half times the game's own count.
+Since release 1.2.0 each brazier has 6,272 block states: 6,144 in its
+floor-and-wall block (the campfire's 32, times fire 4, placement 3 and the
+four connection flags, 16) and 128 in its hanging block. Across the 14
+braziers that is 87,808, every one a state the mod can produce
+([block-state brief](../blockstates/brief-block-state-diet.md)). The whole of
+vanilla 1.21.1 has 26,684 block states in 1,060 blocks, and its largest
+block, redstone wire, has 1,296 (counted from `github.com/misode/mcmeta`,
+tag `1.21.1-summary`, 2026-11-27). So the mod still adds more than three
+times the game's own count.
 
-These are 1.1.0's figures. ADR-012 cuts each brazier to 6,272 states, 87,808
-in all, before the port starts
-([block-state brief](../blockstates/brief-block-state-diet.md)).
-
-In 1.1.0, about half of a brazier's states cannot occur in a world. The game creates
-every combination of a block's properties, but wall and hanging braziers are
-always closed, and hanging ones never connect. By a reading of the placement
-code, not a measurement, about 6,300 of the 12,288 are reachable.
+On the Fabric 26.3 test server the braziers' states measured about 33 MB
+after the cut, by the block-state brief's method.
 
 The cost in a large pack has two parts: memory for the states, on server and
 client, and time to bake their models, on the client, where each brazier's
@@ -382,7 +381,7 @@ game's code, and each has a slice that proves or replaces it:
 6. No other Fabric method is used without an import (slice 3: the compiler).
 7. NeoForge 1.21.1 has no client game-test support. None was found in the
    files read; the search was not exhaustive (slice 4).
-8. The cost of 172,000 block states in the target pack (slices 7 and 10).
+8. The cost of 87,808 block states in the target pack (slices 7 and 10).
 
 ## Open Questions
 
