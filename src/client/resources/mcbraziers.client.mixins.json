@@ -1,10 +1,9 @@
 {
     "required": true,
     "package": "com.dai.mcbraziers.mixin.client",
-    "compatibilityLevel": "JAVA_25",
+    "compatibilityLevel": "JAVA_21",
     "client": [
-        "CampfireRendererMixin",
-        "CampfireRenderStateMixin"
+        "CampfireRendererMixin"
     ],
     "injectors": {
         "defaultRequire": 1
