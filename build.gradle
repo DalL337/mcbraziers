@@ -36,16 +36,13 @@ sourceSets {
 // admits the folder.
 sourceSets {
     main {
-        java {
-            include 'com/dai/mcbraziers/McBraziers.java'    // the rest of src/main/java: slice 3
-        }
         resources {
             // generated assets and data live beside the hand-written ones, as on main
             srcDir 'src/main/generated'
             exclude '.cache/**'
-            exclude 'mcbraziers.mixins.json'                // slice 3
-            exclude 'data/*/loot_table/**'                  // slice 3
-            exclude 'data/*/tags/**'                        // slice 3
+            // The loot tables are in Minecraft 26.3's form, which 1.21.1 cannot read. They stay out until they
+            // are written again for 1.21.1 (the plan's slice 3 addendum).
+            exclude 'data/*/loot_table/**'
             exclude 'assets/minecraft/atlases/**'           // slice 6
             exclude 'assets/mcbraziers/items/**'            // slice 7, which removes the folder
             exclude 'data/*/recipe/**'                      // slice 9

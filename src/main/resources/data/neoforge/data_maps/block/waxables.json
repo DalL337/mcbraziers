@@ -1,0 +1,28 @@
+{
+  "values": {
+    "mcbraziers:copper_brazier": {
+      "waxed": "mcbraziers:waxed_copper_brazier"
+    },
+    "mcbraziers:exposed_copper_brazier": {
+      "waxed": "mcbraziers:waxed_exposed_copper_brazier"
+    },
+    "mcbraziers:weathered_copper_brazier": {
+      "waxed": "mcbraziers:waxed_weathered_copper_brazier"
+    },
+    "mcbraziers:oxidized_copper_brazier": {
+      "waxed": "mcbraziers:waxed_oxidized_copper_brazier"
+    },
+    "mcbraziers:copper_hanging_brazier": {
+      "waxed": "mcbraziers:waxed_copper_hanging_brazier"
+    },
+    "mcbraziers:exposed_copper_hanging_brazier": {
+      "waxed": "mcbraziers:waxed_exposed_copper_hanging_brazier"
+    },
+    "mcbraziers:weathered_copper_hanging_brazier": {
+      "waxed": "mcbraziers:waxed_weathered_copper_hanging_brazier"
+    },
+    "mcbraziers:oxidized_copper_hanging_brazier": {
+      "waxed": "mcbraziers:waxed_oxidized_copper_hanging_brazier"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "values": {
+    "mcbraziers:copper_brazier": {
+      "next_oxidation_stage": "mcbraziers:exposed_copper_brazier"
+    },
+    "mcbraziers:exposed_copper_brazier": {
+      "next_oxidation_stage": "mcbraziers:weathered_copper_brazier"
+    },
+    "mcbraziers:weathered_copper_brazier": {
+      "next_oxidation_stage": "mcbraziers:oxidized_copper_brazier"
+    },
+    "mcbraziers:copper_hanging_brazier": {
+      "next_oxidation_stage": "mcbraziers:exposed_copper_hanging_brazier"
+    },
+    "mcbraziers:exposed_copper_hanging_brazier": {
+      "next_oxidation_stage": "mcbraziers:weathered_copper_hanging_brazier"
+    },
+    "mcbraziers:weathered_copper_hanging_brazier": {
+      "next_oxidation_stage": "mcbraziers:oxidized_copper_hanging_brazier"
+    }
+  }
+}

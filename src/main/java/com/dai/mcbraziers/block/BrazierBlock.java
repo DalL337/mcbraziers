@@ -1,6 +1,7 @@
 package com.dai.mcbraziers.block;
 
 import com.dai.mcbraziers.item.ModItems;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -10,9 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LevelAccessor;
@@ -22,28 +21,22 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.crafting.CampfireCookingRecipe;
-import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipePropertySet;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -55,7 +48,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.Tags;
+import org.jetbrains.annotations.Nullable;
 
 public class BrazierBlock extends CampfireBlock {
 
@@ -78,9 +73,9 @@ public class BrazierBlock extends CampfireBlock {
     /** Floor cage, up to the top of its rim: the basin, slats and rim of the model. */
     private static final VoxelShape FLOOR_CAGE = Shapes.or(Block.box(2, 0, 2, 14, 13, 14), Block.box(1.5, 11, 1.5, 14.5, 13, 14.5));
     /** Where a connected side bridges to its neighbour, by side. */
-    private static final Map<Direction, VoxelShape> FLOOR_BRIDGES = Shapes.rotateHorizontal(Block.box(1.5, 0, 0, 14.5, 13, 2));
+    private static final Map<Direction, VoxelShape> FLOOR_BRIDGES = rotateHorizontal(Block.box(1.5, 0, 0, 14.5, 13, 2));
     /** The corner filled when a side and the side clockwise of it both connect, by the first side. */
-    private static final Map<Direction, VoxelShape> FLOOR_CORNERS = Shapes.rotateHorizontal(Block.box(14, 0, 0, 16, 13, 2));
+    private static final Map<Direction, VoxelShape> FLOOR_CORNERS = rotateHorizontal(Block.box(14, 0, 0, 16, 13, 2));
     /** Floor shapes for every combination of connected sides. */
     private static final Map<Integer, VoxelShape> FLOOR_SHAPES = floorShapes();
 
@@ -182,14 +177,15 @@ public class BrazierBlock extends CampfireBlock {
         return this.tier;
     }
 
-    /**
-     * Keeps the campfire block entity, and the food cooking on it, when one brazier block turns into
-     * another: copper aging, waxing and axe scraping (behaviors plan, decision 5). Vanilla's copper chest
-     * does the same for its contents.
-     */
+    // Not ported yet: on 26.3, shouldChangedStateKeepBlockEntity kept the campfire block entity, and the food
+    // cooking on it, when one brazier block turned into another (copper aging, waxing, axe scraping; behaviors
+    // plan, decision 5). Minecraft 1.21.1 has no such method. Slice 5 of the port brings the rule back as an
+    // onRemove override and traces it end to end; until then food drops when a brazier's block changes.
+
+    /** A hanging brazier takes its floor-and-wall block's name, as vanilla's wall torch takes the torch's. */
     @Override
-    public boolean shouldChangedStateKeepBlockEntity(BlockState oldState) {
-        return oldState.getBlock() instanceof BrazierBlock;
+    public String getDescriptionId() {
+        return this.hangs() ? ModBlocks.standing(this).getDescriptionId() : super.getDescriptionId();
     }
 
     // --- Water (PRD: Water; behaviors plan, slice 3) ---
@@ -246,7 +242,7 @@ public class BrazierBlock extends CampfireBlock {
         // Scheduled from updateShape when water arrives; re-checked here because the water may have moved on
         if (state.getValue(LIT) && !this.tier.waterProof() && drenched(level, pos)) {
             level.levelEvent(null, LevelEvent.SOUND_EXTINGUISH_FIRE, pos, 0);
-            CampfireBlock.douse(null, level, pos, state);
+            CampfireBlock.dowse(null, level, pos, state);
             level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
         }
     }
@@ -255,19 +251,19 @@ public class BrazierBlock extends CampfireBlock {
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hitResult, Projectile projectile) {
         // Burning projectiles light braziers under the same rules as flint and steel
         BlockPos pos = hitResult.getBlockPos();
-        if (level instanceof ServerLevel serverLevel && projectile.isOnFire() && projectile.mayInteract(serverLevel, pos)
+        if (!level.isClientSide() && projectile.isOnFire() && projectile.mayInteract(level, pos)
                 && !state.getValue(LIT) && this.canBeLit(state, level, pos)) {
             level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL_IMMEDIATE);
         }
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         // Lighting goes through the water rules instead of vanilla's waterlogged-only check
         if (!state.getValue(LIT) && (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE))) {
             if (!this.canBeLit(state, level, pos)) {
-                return InteractionResult.CONSUME; // refused: also keeps flint and steel from lighting it
+                return ItemInteractionResult.CONSUME; // refused: also keeps flint and steel from lighting it
             }
             if (!level.isClientSide()) {
                 boolean fireCharge = stack.is(Items.FIRE_CHARGE);
@@ -280,18 +276,19 @@ public class BrazierBlock extends CampfireBlock {
                         stack.shrink(1);
                     }
                 } else {
-                    stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+                    stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 }
             }
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
-        // Netherite ignores shovels; consuming the click keeps the shovel from acting on it
-        if (this.tier.ignoresShovels() && stack.is(ItemTags.DOUSES_CAMPFIRES)) {
-            return InteractionResult.CONSUME;
+        // Netherite ignores shovels, and any other tool that puts campfires out the way a shovel does;
+        // consuming the click keeps the tool from acting on it
+        if (this.tier.ignoresShovels() && stack.canPerformAction(ItemAbilities.SHOVEL_DOUSE)) {
+            return ItemInteractionResult.CONSUME;
         }
         // Food only goes on a closed top; on an open brazier the item is used normally (e.g. eaten)
-        if (!isClosed(state) && level.recipeAccess().propertySet(RecipePropertySet.CAMPFIRE_INPUT).test(stack)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (!isClosed(state) && canCook(level, pos, stack)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         // Closed braziers cook through the vanilla campfire block entity; shovels douse
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
@@ -310,12 +307,12 @@ public class BrazierBlock extends CampfireBlock {
             if (!state.getValue(LIT)) {
                 return InteractionResult.PASS;
             }
-            CampfireBlock.douse(player, level, pos, state);
+            CampfireBlock.dowse(player, level, pos, state);
             if (!level.isClientSide()) {
                 level.playSound(null, pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 1.0f, 1.0f);
                 level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResult.sidedSuccess(level.isClientSide());
         }
 
         // Empty-hand click toggles a floor brazier's grate; wall and hanging grates are fixed
@@ -326,7 +323,7 @@ public class BrazierBlock extends CampfireBlock {
         if (closed && hasFoodCooking(level, pos)) {
             // Refused while food is cooking (behaviors plan, decision 1); say why
             if (!level.isClientSide()) {
-                player.sendOverlayMessage(Component.translatable(GRATE_HAS_FOOD));
+                player.displayClientMessage(Component.translatable(GRATE_HAS_FOOD), true);
             }
             return InteractionResult.CONSUME;
         }
@@ -336,7 +333,7 @@ public class BrazierBlock extends CampfireBlock {
                     SoundSource.BLOCKS, 1.0f, 1.0f);
             level.gameEvent(player, closed ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
     private static boolean hasFoodCooking(Level level, BlockPos pos) {
@@ -344,8 +341,17 @@ public class BrazierBlock extends CampfireBlock {
                 && campfire.getItems().stream().anyMatch(stack -> !stack.isEmpty());
     }
 
+    /** Whether the campfire at {@code pos} has a cooking recipe for {@code stack}, as vanilla's campfire asks. */
+    private static boolean canCook(Level level, BlockPos pos, ItemStack stack) {
+        return level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire
+                && campfire.getCookableRecipe(stack).isPresent();
+    }
+
+    // NeoForge marks vanilla's pick-block method deprecated in favour of a form that also gets the player and
+    // the hit. That form calls this one unless a block overrides it, so this override covers every caller.
+    @SuppressWarnings("deprecation")
     @Override
-    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         // Pick-block gives the item for this brazier's fire type
         return new ItemStack(ModItems.brazierItem(this, state.getValue(FIRE)));
     }
@@ -482,14 +488,14 @@ public class BrazierBlock extends CampfireBlock {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
-            Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
+            BlockPos pos, BlockPos neighborPos) {
         // Let CampfireBlock handle waterlogging
-        state = super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
+        state = super.updateShape(state, direction, neighborState, level, pos, neighborPos);
 
         // Water arriving next to or above a lit brazier puts it out on the next tick (see tick)
         if (state.getValue(LIT) && !this.tier.waterProof() && drenched(level, pos)) {
-            ticks.scheduleTick(pos, this, 1);
+            level.scheduleTick(pos, this, 1);
         }
 
         return updateConnectionsAndSupport(state, direction, level, pos);
@@ -545,16 +551,14 @@ public class BrazierBlock extends CampfireBlock {
                 return null;
             }
             return placementOf(state) == BrazierPlacement.FLOOR
-                    ? createTickerHelper(type, BlockEntityTypes.CAMPFIRE, BrazierBlock::floorParticleTick)
-                    : createTickerHelper(type, BlockEntityTypes.CAMPFIRE, BrazierBlock::cookingSmokeTick);
+                    ? createTickerHelper(type, BlockEntityType.CAMPFIRE, BrazierBlock::floorParticleTick)
+                    : createTickerHelper(type, BlockEntityType.CAMPFIRE, BrazierBlock::cookingSmokeTick);
         }
         // Lit braziers cook faster by tier: vanilla's cook step runs extra times per tick
-        if (level instanceof ServerLevel serverLevel && state.getValue(LIT)) {
-            RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> recipes =
-                    RecipeManager.createCheck(RecipeType.CAMPFIRE_COOKING);
-            return createTickerHelper(type, BlockEntityTypes.CAMPFIRE, (innerLevel, pos, innerState, campfire) -> {
+        if (state.getValue(LIT)) {
+            return createTickerHelper(type, BlockEntityType.CAMPFIRE, (innerLevel, pos, innerState, campfire) -> {
                 for (int step = this.tier.cookingSteps(innerLevel.getGameTime()); step > 0; step--) {
-                    CampfireBlockEntity.cookTick(serverLevel, pos, innerState, campfire, recipes);
+                    CampfireBlockEntity.cookTick(innerLevel, pos, innerState, campfire);
                 }
             });
         }
@@ -562,11 +566,10 @@ public class BrazierBlock extends CampfireBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
-            InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         // Only an open floor brazier burns what steps into it; a closed grate protects (PRD: Fire Damage)
         if (placementOf(state) == BrazierPlacement.FLOOR && !isClosed(state)) {
-            super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
+            super.entityInside(state, level, pos, entity);
         }
     }
 
@@ -716,10 +719,12 @@ public class BrazierBlock extends CampfireBlock {
 
     // --- Support helpers ---
 
+    // Minecraft 1.21.1 has no minecraft:chains tag. Until slice 8 of the port reads both tags, a chain is a
+    // block in the c:chains tag, which NeoForge fills with vanilla's chain.
     protected static boolean canSupportCeiling(LevelReader level, BlockPos abovePos) {
         BlockState aboveState = level.getBlockState(abovePos);
         return aboveState.isFaceSturdy(level, abovePos, Direction.DOWN)
-                || aboveState.is(BlockTags.CHAINS)
+                || aboveState.is(Tags.Blocks.CHAINS)
                 || aboveState.getBlock() instanceof BrazierBlock;
     }
 
@@ -768,7 +773,7 @@ public class BrazierBlock extends CampfireBlock {
                 north = Shapes.or(junction, (joined & 1) != 0 ? westArm : westEnd, (joined & 2) != 0 ? eastArm : eastEnd,
                         (joined & 4) != 0 ? bracket : Shapes.empty());
             }
-            Map<Direction, VoxelShape> turned = Shapes.rotateHorizontal(north.optimize());
+            Map<Direction, VoxelShape> turned = rotateHorizontal(north.optimize());
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 shapes.computeIfAbsent(facing, f -> new VoxelShape[12])[joined] = turned.get(facing);
             }
@@ -807,6 +812,23 @@ public class BrazierBlock extends CampfireBlock {
 
     private static boolean connected(int mask, Direction side) {
         return (mask & (1 << side.get2DDataValue())) != 0;
+    }
+
+    /**
+     * A shape drawn facing north, turned to face each horizontal direction: each step clockwise, seen from
+     * above, moves what was on the north side to the east side. Minecraft 1.21.1 has no helper for this.
+     */
+    private static Map<Direction, VoxelShape> rotateHorizontal(VoxelShape north) {
+        Map<Direction, VoxelShape> turned = new EnumMap<>(Direction.class);
+        VoxelShape shape = north;
+        for (Direction facing : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+            turned.put(facing, shape);
+            VoxelShape[] next = {Shapes.empty()};
+            shape.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) ->
+                    next[0] = Shapes.or(next[0], Shapes.box(1 - maxZ, minY, minX, 1 - minZ, maxY, maxX)));
+            shape = next[0].optimize();
+        }
+        return turned;
     }
 
     /** The floor cage, stretched over each connected side, as the model's bridges are. */

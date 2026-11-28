@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** A brazier item for one fire type: it places its block with that fire. */
 public class BrazierItem extends BlockItem {
@@ -23,6 +23,15 @@ public class BrazierItem extends BlockItem {
 
     public BrazierFire fire() {
         return this.fire;
+    }
+
+    /**
+     * Each fire's item has a name of its own ("Soul Iron Brazier"). A block item would otherwise take its
+     * block's name, which the four items of one brazier share; vanilla's ItemNameBlockItem does the same.
+     */
+    @Override
+    public String getDescriptionId() {
+        return this.getOrCreateDescriptionId();
     }
 
     /** The brazier's hanging block is this item too, as vanilla's wall torch is the torch item. */
