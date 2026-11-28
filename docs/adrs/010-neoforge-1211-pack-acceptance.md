@@ -106,6 +106,30 @@ integrations with other mods are out of scope (PRD).
 >
 > The copper content the pack already has is in ADR-008.
 
+> **Addendum (2026-11-28, the first measurement, slice 7):** Decision 2's
+> first pass is done, in a clean NeoForge 1.21.1 development game, three
+> runs each way. The numbers, the method and the cause are in
+> [the build plan](../plans/neoforge-1211/neoforge-1211-build-plan.md),
+> slice 7 addendum. In short:
+>
+> - Loaded the way 1.21.1 loads a blockstate file's multipart list, the
+>   mod added about 110 seconds and about 11.5 GiB to every start. That is
+>   the problem this decision put the measurement in slice 7 to find.
+> - The cost was the number of states times the number of model parts,
+>   not the number of states alone. Decision 3 names fewer block states as
+>   the remedy; for this cost it would not have been enough, and a remedy
+>   that keeps every state was built instead: one shared model for each
+>   floor-and-wall brazier block (ADR-007, addendum of the same day,
+>   decision 6, which awaits the owner).
+> - With it the mod adds about 3 seconds and about 230 MiB. That
+>   remainder is the game's own tables for the mod's block states, and it
+>   does follow their number. It is the figure decision 3 now applies to,
+>   and the one the pack pass measures again beside the pack's
+>   performance mods.
+>
+> `./gradlew runClient -PwithoutMod` starts the development game without
+> the mod, for the "without" runs.
+
 ## Consequences
 
 **Positive**

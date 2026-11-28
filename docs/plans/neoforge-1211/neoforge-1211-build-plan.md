@@ -2,6 +2,13 @@
 
 ## Status
 
+- 2026-11-28 — Slice 7 built — the models draw on 1.21.1, and the client
+  log has no missing model or texture from the mod (pull request #19).
+  The first measurement found the cost ADR-010 was looking for: loaded
+  the game's way, the braziers took about 11.5 GiB of memory and 110
+  seconds at every start. One shared model for each brazier block brings
+  that to about 230 MiB and 3 seconds. Acceptance is the owner's: the
+  look, by the visual checklist, and the numbers.
 - 2026-11-28 — Slice 6 built — the client code compiles and runs: the
   copper tint, the purple recolour at load, the amethyst flame particle
   and the food mixin (pull request #18). What the client still draws
@@ -696,6 +703,124 @@ models are right.
 **Acceptance:** the owner accepts the look and the numbers. If composite item
 models draw wrong, ADR-007's fallback is taken and recorded.
 
+> **Addendum (2026-11-28, slice 7 built):** The models draw on NeoForge
+> 1.21.1. Pull request #19. The owner accepted ADR-007 the same day, before
+> the slice began. One thing in this slice goes beyond what ADR-007 decided,
+> the shared model below; it is the owner's to accept with the merge.
+>
+> **What was built:**
+>
+> - `tools/models/models-to-1.21.1.mjs` makes every model edit from the
+>   carried files and can be run again; a second run changes nothing. It
+>   added `"render_type": "minecraft:cutout"` to 170 models (the 120 with
+>   geometry of their own, the 2 campfire models, the 48 bars models),
+>   moved the 48 bars models to the `iron_bars_*` parents, renamed the
+>   chain texture in 12 files, and wrote the 58 item models for the
+>   composite loader.
+> - Both `assets/mcbraziers/items` folders are removed, 63 files.
+> - **A stand-in, the third of the port:** 1.21.1 has no copper chains, so
+>   a hanging copper brazier shows vanilla's chain until slice 8 recolours
+>   it. The plan had not said what it shows meanwhile.
+> - The shared model, below.
+> - `./gradlew runClient -PwithoutMod` starts the same game without the
+>   mod, for the measurement.
+>
+> **The measurement (ADR-010's first).** Six starts of the development
+> client on Java 21, alternating without and with the mod, on a machine
+> with 64 GB of memory, so the game's default limit was 16 GiB. Time is
+> from the launcher's first log line to the line that says the block atlas
+> is made, which is the last large step before the title screen; the log
+> has one-second resolution. Memory is the heap in use after a full
+> collection asked for ten seconds later, and the process's working set
+> at that moment. Three values in each cell, in the order they were run.
+>
+> | | To the title screen | Of which resource load | Heap after a full collection | Working set |
+> |---|---|---|---|---|
+> | Without the mod | 23, 14, 14 s | 3, 2, 3 s | 259, 260, 260 MiB | 921, 1,007, 1,010 MiB |
+> | With the mod, as the game loads it | 127, 128, 126 s | 113, 112, 110 s | 11,765, 11,765, 11,761 MiB | 15,847, 15,997, 15,634 MiB |
+> | With the mod, one shared model per brazier block | 19, 17, 17 s | 3, 3, 3 s | 488, 488, 486 MiB | 1,859, 1,718, 1,808 MiB |
+>
+> The first run without the mod was the first start after a build, which
+> is why it is slower than the other two.
+>
+> **Why the second row is what it is.** On 1.21.1 the game makes a
+> multipart model for every block state, and each holds its own copy of
+> the test for every part in the blockstate file. A floor-and-wall brazier
+> has 6,144 states and 387 parts, and there are 14 of them: 33.3 million
+> tests. The memory was counted, not inferred: a class histogram of a run
+> showed 33.4 million of the pairs that hold a test and its part, and 175
+> million objects inside the tests. The time is the same product: thread
+> dumps taken every 15 seconds showed one thread going over every part
+> for every state, in four passes. It comes to about 130 kB for each
+> state. With the 2 to 4 GiB a launcher usually gives the game, the mod
+> loaded this way would stop the game from starting.
+>
+> The Fabric 26.3 build loads the same content in 4 to 5 seconds, by its
+> own logs on the same machine.
+>
+> **The shared model.** ADR-010 names one remedy, fewer block states. At
+> 130 kB a state it would not be enough: a tenth of the states still costs
+> over 1 GiB. So the slice keeps the states and removes the product:
+>
+> - Each floor-and-wall brazier's blockstate file now names one model for
+>   all the block's states. The multipart list moved, unchanged, into that
+>   model's file (`models/block/shared_multipart/<id>.json`). The script
+>   moves it; all 14 lists were compared with the carried files and are
+>   identical.
+> - The model is read by a loader of the mod's own,
+>   `mcbraziers:shared_multipart` (`SharedMultipartLoader`). It reads the
+>   list with the game's blockstate parser and draws it with the game's
+>   multipart model, so a part means what it means in a blockstate file.
+>   The one difference is that the model is made once for a block, and its
+>   record of which parts a state shows is safe to use from several
+>   threads, which the game's is not.
+> - The game skips a redraw between two states that use the same models.
+>   With one model for all of a brazier's states it would skip them all.
+>   The mod now tells the game that no two states of a brazier look alike,
+>   through an accessor mixin on `BlockColors`, the second client mixin.
+> - The 14 hanging braziers, the 2 campfires and the 5 bars keep their
+>   blockstate files. Their lists have 10 to 12 parts and their blocks at
+>   most 128 states.
+>
+> What is left, the third row against the first, is about 3 seconds and
+> 230 MiB. The two histograms put it in the game's own tables for the
+> mod's 88,032 block states, about 2.6 kB a state, on a client and on a
+> server alike. That part does follow the number of states.
+>
+> **Tests, run on 2026-11-28:**
+>
+> - `./gradlew build`: passed with no warnings, the 7 unit tests, and "All
+>   58 required tests passed" on the game-test server.
+> - `./gradlew runClient` in a world built for it, before and after the
+>   shared model: floor, wall and hanging braziers of each fire, the two
+>   campfires, the five bars in a connected row, nine items in the hotbar,
+>   one in hand, three on the ground. Flames are cut out with no black
+>   squares, bars connect, food lies on the grates, copper fire is green
+>   and amethyst fire purple. The two sets of pictures show the same. The
+>   log has no warning or error that names the mod, a model or a texture.
+> - The redraw rule, with a temporary probe that asked the game whether it
+>   would redraw between pairs of a brazier's states, removed afterwards:
+>   yes for lit, fire, a connection, placement, facing and signal fire.
+>   With the line that tells the game taken out, the file restored from a
+>   copy and its hash compared: no for all six.
+> - CI on pull request #19.
+>
+> **Not checked in this slice:**
+>
+> - No automated test covers the loader. The game-test server has no
+>   client, and the client game tests are not ported (ADR-004). It is
+>   checked by the client run above and by the visual checklist.
+> - Under the pack's renderer and performance mods. That is slice 10, with
+>   the second measurement.
+> - The visual checklist itself. It is the owner's, and is this slice's
+>   acceptance, with the numbers above.
+>
+> **For later slices:**
+>
+> - Slice 8: the copper chain's colours, in place of the stand-in.
+> - Slice 10: the measurement again in the pack; the shared model and the
+>   composite item models under the pack's renderer mod.
+
 ## Slice 8 — Copper Content
 
 **Goal:** the copper tier is whole on 1.21.1, with the Fabric build's recipes
@@ -807,4 +932,5 @@ requesting player's pack.
 | Before | Decision |
 |---|---|
 | ~~Slice 5~~ | ~~How the loot tables are written again for 1.21.1: a conversion script (recommended) or the loot provider moved up from slice 9 (slice 3 addendum)~~ Decided 2026-11-28, owner: a conversion script in `tools/`, at the start of slice 5 |
+| Slice 7's merge | Whether the floor-and-wall braziers draw through one shared model per block (slice 7 addendum; ADR-007, addendum of 2026-11-28). Recommended: yes |
 | Slice 10 | What load cost is acceptable (ADR-010) |
