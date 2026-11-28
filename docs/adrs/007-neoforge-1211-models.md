@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-28 — Amended — owner decision: decision 6 of the addendum, the
+  shared model for a brazier's states, is accepted, with the merge of pull
+  request #19.
 - 2026-11-28 — Accepted — owner decision: as proposed. Slice 7 built it the
   same day (pull request #19). Decision 3's fallback was not needed in the
   plain game. The addendum's decision 6 is proposed and awaits the owner.
@@ -121,6 +124,10 @@ in `tools/`, so they can be repeated. The model generator is not ported
 >   work.
 > - **One merged model for each state that looks different.** Thousands
 >   of generated model files for each brazier.
+
+> **Addendum (2026-11-28, owner decision):** Decision 6 is accepted. The
+> owner was shown the measurement before and after and chose to merge
+> pull request #19 with it.
 
 ## Consequences
 

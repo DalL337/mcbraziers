@@ -822,6 +822,12 @@ models draw wrong, ADR-007's fallback is taken and recorded.
 > - Slice 10: the measurement again in the pack; the shared model and the
 >   composite item models under the pack's renderer mod.
 
+> **Addendum (2026-11-28, owner decision on the merge):** Pull request #19
+> was merged on the owner's word, and with it the owner accepted the
+> shared model (ADR-007, decision 6). The visual checklist is still to be
+> run; the slice's acceptance of the look waits on that, as slice 4's
+> does. What the checklist finds is fixed in the slice that owns it.
+
 ## Slice 8 — Copper Content
 
 **Goal:** the copper tier is whole on 1.21.1, with the Fabric build's recipes
@@ -933,5 +939,5 @@ requesting player's pack.
 | Before | Decision |
 |---|---|
 | ~~Slice 5~~ | ~~How the loot tables are written again for 1.21.1: a conversion script (recommended) or the loot provider moved up from slice 9 (slice 3 addendum)~~ Decided 2026-11-28, owner: a conversion script in `tools/`, at the start of slice 5 |
-| Slice 7's merge | Whether the floor-and-wall braziers draw through one shared model per block (slice 7 addendum; ADR-007, addendum of 2026-11-28). Recommended: yes |
+| ~~Slice 7's merge~~ | ~~Whether the floor-and-wall braziers draw through one shared model per block (slice 7 addendum; ADR-007, addendum of 2026-11-28). Recommended: yes~~ Decided 2026-11-28, owner: yes, with the merge of pull request #19 |
 | Slice 10 | What load cost is acceptable (ADR-010) |
