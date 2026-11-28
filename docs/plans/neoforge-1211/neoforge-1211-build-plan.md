@@ -194,6 +194,12 @@ updated, and Not Verified items 1 and 2 answered in an addendum here.
 >   Fabric file, and the README still describes the Fabric build.
 > - Any fresh machine or CI cache: the first build prepares the game in
 >   about four minutes, and the first run downloads 790 MiB of assets once.
+> - Until every folder is ported: VS Code's default Gradle importer ignores
+>   the build's leave-out rules and compiles the Fabric files anyway, which
+>   showed as 571 errors in the editor. With `java.gradle.buildServer.enabled`
+>   set to `off` for the folder, the editor follows the build and shows
+>   none (checked on 2026-11-28 after a clean of the Java workspace). The
+>   setting is local: `.vscode/` is not in the repository.
 
 ## Slice 3 — Common Code Loads
 
