@@ -1074,7 +1074,9 @@ and the unit tests. The owner has reviewed the generated diff.
 >   campfires tag fail two.
 > - Nothing guards the names: no test reads the language file. It is
 >   identical to the carried one.
-> - CI on pull request #21.
+> - CI on pull request #21: passed, with the unit tests and the 65 game
+>   tests in each of the two games, the job taking 2 minutes 7 seconds
+>   (run 46197801020).
 >
 > **A mistake of the session, recorded:** the first of those two checks
 > stopped with "generated files not restored", and the second was run
