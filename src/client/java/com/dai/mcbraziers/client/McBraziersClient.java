@@ -82,9 +82,11 @@ public class McBraziersClient {
         event.register((stack, tintIndex) -> tintIndex == 0 ? FireTint.COPPER : FireTint.NONE, copperFire.toArray(ItemLike[]::new));
     }
 
-    // Amethyst fire's flame particle: vanilla's flame particle, drawn with the soul fire flame sprite recoloured
-    // purple at load (particles/amethyst_fire_flame.json, atlases/particles.json)
+    // The amethyst and copper flame particles: vanilla's flame particle, drawn with the soul fire flame sprite
+    // recoloured at load, purple for one and green for the other (particles/amethyst_fire_flame.json and
+    // copper_fire_flame.json, atlases/particles.json)
     private static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.AMETHYST_FIRE_FLAME.get(), FlameParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.COPPER_FIRE_FLAME.get(), FlameParticle.Provider::new);
     }
 }
