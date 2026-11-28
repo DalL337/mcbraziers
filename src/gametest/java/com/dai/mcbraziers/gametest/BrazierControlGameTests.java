@@ -2,6 +2,7 @@ package com.dai.mcbraziers.gametest;
 
 import com.dai.mcbraziers.block.BrazierBlock;
 import com.dai.mcbraziers.block.BrazierFire;
+import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierPlacement;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
@@ -32,7 +33,7 @@ public class BrazierControlGameTests {
     private static final Block IRON_BRAZIER = ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.IRON, ""));
 
     private static BlockState floorBrazier(boolean closed) {
-        return IRON_BRAZIER.defaultBlockState().setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.CLOSED, closed);
+        return IRON_BRAZIER.defaultBlockState().setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.MOUNT, BrazierMount.floor(closed));
     }
 
     private static Player player(GameTestHelper helper, ItemStack inHand) {
@@ -52,13 +53,12 @@ public class BrazierControlGameTests {
         helper.setBlock(ground, Blocks.STONE);
         Player player = player(helper, ItemStack.EMPTY);
         helper.placeAt(player, new ItemStack(ModItems.brazierItem(new BrazierVariant(BrazierTier.IRON, ""), BrazierFire.SOUL)), ground, Direction.UP);
-        helper.assertBlockProperty(brazier, BrazierBlock.CLOSED, false);
-        helper.assertBlockProperty(brazier, BrazierBlock.PLACEMENT, BrazierPlacement.FLOOR);
+        helper.assertBlockProperty(brazier, BrazierBlock.MOUNT, BrazierMount.FLOOR);
         helper.assertBlockProperty(brazier, BrazierBlock.FIRE, BrazierFire.SOUL);
         helper.useBlock(brazier, player);
-        helper.assertBlockProperty(brazier, BrazierBlock.CLOSED, true);
+        helper.assertBlockProperty(brazier, BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED);
         helper.useBlock(brazier, player);
-        helper.assertBlockProperty(brazier, BrazierBlock.CLOSED, false);
+        helper.assertBlockProperty(brazier, BrazierBlock.MOUNT, BrazierMount.FLOOR);
         helper.succeed();
     }
 
@@ -68,7 +68,7 @@ public class BrazierControlGameTests {
         helper.setBlock(pos, floorBrazier(true));
         helper.getBlockEntity(pos, CampfireBlockEntity.class).placeFood(helper.getLevel(), null, new ItemStack(Items.BEEF));
         helper.useBlock(pos, player(helper, ItemStack.EMPTY));
-        helper.assertBlockProperty(pos, BrazierBlock.CLOSED, true);
+        helper.assertBlockProperty(pos, BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED);
         helper.assertTrue(food(helper, pos).size() == 1, "the food should still be cooking");
         helper.succeed();
     }
@@ -93,8 +93,7 @@ public class BrazierControlGameTests {
         BlockPos pos = wall.south();
         helper.setBlock(wall, Blocks.STONE);
         helper.setBlock(pos, IRON_BRAZIER.defaultBlockState().setValue(CampfireBlock.LIT, true)
-                .setValue(BrazierBlock.PLACEMENT, BrazierPlacement.WALL).setValue(CampfireBlock.FACING, Direction.SOUTH)
-                .setValue(BrazierBlock.CLOSED, true));
+                .setValue(BrazierBlock.MOUNT, BrazierMount.WALL).setValue(CampfireBlock.FACING, Direction.SOUTH));
         helper.useBlock(pos, player(helper, new ItemStack(Items.BEEF)));
         helper.assertTrue(food(helper, pos).size() == 1, "a wall brazier should take food");
         // Raw beef takes 600 ticks on a campfire; when it is done the slot empties
@@ -106,8 +105,8 @@ public class BrazierControlGameTests {
         BlockPos ceiling = new BlockPos(1, 3, 1);
         BlockPos pos = ceiling.below();
         helper.setBlock(ceiling, Blocks.STONE);
-        helper.setBlock(pos, IRON_BRAZIER.defaultBlockState().setValue(CampfireBlock.LIT, true)
-                .setValue(BrazierBlock.PLACEMENT, BrazierPlacement.CEILING).setValue(BrazierBlock.CLOSED, true));
+        helper.setBlock(pos, BrazierBlock.withPlacement(IRON_BRAZIER.defaultBlockState().setValue(CampfireBlock.LIT, true),
+                BrazierPlacement.CEILING));
         helper.useBlock(pos, player(helper, new ItemStack(Items.BEEF)));
         helper.assertTrue(food(helper, pos).size() == 1, "a hanging brazier should take food");
         helper.succeedWhen(() -> helper.assertTrue(food(helper, pos).isEmpty(), "still cooking"));
@@ -136,7 +135,7 @@ public class BrazierControlGameTests {
         Player player = player(helper, ItemStack.EMPTY);
         player.setShiftKeyDown(true);
         int i = 0;
-        for (Block brazier : ModBlocks.BRAZIERS.values()) {
+        for (Block brazier : ModBlocks.allBraziers()) {
             BlockPos pos = new BlockPos(i % 7, 1, i / 7 * 2);
             i++;
             helper.setBlock(pos, brazier.defaultBlockState().setValue(CampfireBlock.LIT, true));

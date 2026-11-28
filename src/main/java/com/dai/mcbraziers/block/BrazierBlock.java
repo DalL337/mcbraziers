@@ -59,15 +59,15 @@ import org.jspecify.annotations.Nullable;
 
 public class BrazierBlock extends CampfireBlock {
 
-    public static final EnumProperty<BrazierPlacement> PLACEMENT =
-            EnumProperty.create("placement", BrazierPlacement.class);
+    /**
+     * Where the brazier is mounted and, on the floor, whether its grate is closed; saved as {@code placement}
+     * (ADR-012). Only the floor-and-wall block has it, and the connection flags below; a hanging brazier
+     * ({@link #hangs}) has neither. Read it through {@link #placementOf} and {@link #isClosed}, which answer for
+     * both blocks.
+     */
+    public static final EnumProperty<BrazierMount> MOUNT = EnumProperty.create("placement", BrazierMount.class);
     /** Fire type, set when placed from a {@link com.dai.mcbraziers.item.BrazierItem}. */
     public static final EnumProperty<BrazierFire> FIRE = EnumProperty.create("fire", BrazierFire.class);
-    /**
-     * Grate over the fire. Floor braziers are placed open and toggle with an empty-hand click;
-     * wall and hanging braziers are always closed. Only closed braziers cook (PRD: Placement, Cooking).
-     */
-    public static final BooleanProperty CLOSED = BooleanProperty.create("closed");
     /** Action-bar message when the grate can't open because food is cooking on it. */
     public static final String GRATE_HAS_FOOD = "block.mcbraziers.brazier.grate_has_food";
     public static final BooleanProperty NORTH_CONNECTED = BooleanProperty.create("north_connected");
@@ -98,8 +98,41 @@ public class BrazierBlock extends CampfireBlock {
      * Where food is drawn on each brazier's grate (docs/plans/art/copper-brazier-art.md), in blocks. Food
      * floats 3/16 px above the grate, as vanilla's does above a campfire.
      */
+    /** Where a brazier is mounted: on the floor, on a wall, or hanging. */
+    public static BrazierPlacement placementOf(BlockState state) {
+        return hangs(state) ? BrazierPlacement.CEILING : state.getValue(MOUNT).placement();
+    }
+
+    /**
+     * Whether the grate over the fire is closed. Floor braziers are placed open and toggle with an empty-hand
+     * click; wall and hanging braziers are always closed. Only closed braziers cook (PRD: Placement, Cooking).
+     */
+    public static boolean isClosed(BlockState state) {
+        return hangs(state) || state.getValue(MOUNT).closed();
+    }
+
+    /**
+     * This brazier in another placement, keeping its fire, its lit state and the campfire's other properties.
+     * Moved to the floor it is open, as a player places it; on a wall or hanging its grate is closed. A hanging
+     * brazier is a block of its own (ADR-012), so the result can be a state of this brazier's other block.
+     */
+    public static BlockState withPlacement(BlockState state, BrazierPlacement placement) {
+        if (placementOf(state) == placement) {
+            return state;
+        }
+        if (placement == BrazierPlacement.CEILING) {
+            return ModBlocks.hanging(state.getBlock()).withPropertiesOf(state);
+        }
+        BlockState standing = hangs(state) ? ModBlocks.standing(state.getBlock()).withPropertiesOf(state) : state;
+        return standing.setValue(MOUNT, placement == BrazierPlacement.FLOOR ? BrazierMount.FLOOR : BrazierMount.WALL);
+    }
+
+    private static boolean hangs(BlockState state) {
+        return state.getBlock() instanceof BrazierBlock brazier && brazier.hangs();
+    }
+
     public static FoodLayout foodLayout(BlockState state) {
-        return switch (state.getValue(PLACEMENT)) {
+        return switch (placementOf(state)) {
             // Four 6 px items fill the quarters of the 12 px grate, whose top is at 13 px
             case FLOOR -> new FoodLayout(0.5f, (13 + 0.1875f) / 16, 0.5f, 3f / 16, 0.375f);
             // 4 px items on the 12 x 8 grate (top at 13 px); the bracket holds the basket in the middle of the block
@@ -114,20 +147,35 @@ public class BrazierBlock extends CampfireBlock {
     public BrazierBlock(BrazierTier tier, Properties properties) {
         super(true, 1, properties);
         this.tier = tier;
-        this.registerDefaultState(this.defaultBlockState()
-                .setValue(PLACEMENT, BrazierPlacement.FLOOR)
-                .setValue(FIRE, BrazierFire.NORMAL)
-                .setValue(CLOSED, false)
-                .setValue(NORTH_CONNECTED, false)
-                .setValue(SOUTH_CONNECTED, false)
-                .setValue(EAST_CONNECTED, false)
-                .setValue(WEST_CONNECTED, false));
+        BlockState state = this.defaultBlockState().setValue(FIRE, BrazierFire.NORMAL);
+        if (!this.hangs()) {
+            state = state
+                    .setValue(MOUNT, BrazierMount.FLOOR)
+                    .setValue(NORTH_CONNECTED, false)
+                    .setValue(SOUTH_CONNECTED, false)
+                    .setValue(EAST_CONNECTED, false)
+                    .setValue(WEST_CONNECTED, false);
+        }
+        this.registerDefaultState(state);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(PLACEMENT, FIRE, CLOSED, NORTH_CONNECTED, SOUTH_CONNECTED, EAST_CONNECTED, WEST_CONNECTED);
+        if (this.hangs()) {
+            builder.add(FIRE);
+        } else {
+            builder.add(MOUNT, FIRE, NORTH_CONNECTED, SOUTH_CONNECTED, EAST_CONNECTED, WEST_CONNECTED);
+        }
+    }
+
+    /**
+     * Whether this is its brazier's hanging block, which has only the campfire's properties and the fire type
+     * (ADR-012). The game asks while the block is still being constructed, before any field is set, so an
+     * override must return a constant.
+     */
+    public boolean hangs() {
+        return false;
     }
 
     public BrazierTier tier() {
@@ -242,7 +290,7 @@ public class BrazierBlock extends CampfireBlock {
             return InteractionResult.CONSUME;
         }
         // Food only goes on a closed top; on an open brazier the item is used normally (e.g. eaten)
-        if (!state.getValue(CLOSED) && level.recipeAccess().propertySet(RecipePropertySet.CAMPFIRE_INPUT).test(stack)) {
+        if (!isClosed(state) && level.recipeAccess().propertySet(RecipePropertySet.CAMPFIRE_INPUT).test(stack)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         // Closed braziers cook through the vanilla campfire block entity; shovels douse
@@ -271,10 +319,10 @@ public class BrazierBlock extends CampfireBlock {
         }
 
         // Empty-hand click toggles a floor brazier's grate; wall and hanging grates are fixed
-        if (state.getValue(PLACEMENT) != BrazierPlacement.FLOOR) {
+        if (placementOf(state) != BrazierPlacement.FLOOR) {
             return InteractionResult.PASS;
         }
-        boolean closed = state.getValue(CLOSED);
+        boolean closed = isClosed(state);
         if (closed && hasFoodCooking(level, pos)) {
             // Refused while food is cooking (behaviors plan, decision 1); say why
             if (!level.isClientSide()) {
@@ -283,7 +331,7 @@ public class BrazierBlock extends CampfireBlock {
             return InteractionResult.CONSUME;
         }
         if (!level.isClientSide()) {
-            level.setBlock(pos, state.setValue(CLOSED, !closed), Block.UPDATE_ALL);
+            level.setBlock(pos, state.setValue(MOUNT, BrazierMount.floor(!closed)), Block.UPDATE_ALL);
             level.playSound(null, pos, closed ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
                     SoundSource.BLOCKS, 1.0f, 1.0f);
             level.gameEvent(player, closed ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
@@ -323,10 +371,9 @@ public class BrazierBlock extends CampfireBlock {
             state = state.setValue(FACING, wallFacing(ctx, against, side));
         }
 
-        state = state.setValue(PLACEMENT, placement);
-
-        // Floor braziers are placed open; wall and hanging braziers always have a closed grate
-        state = state.setValue(CLOSED, placement != BrazierPlacement.FLOOR);
+        // Floor braziers are placed open; wall and hanging braziers always have a closed grate. Hung, it is
+        // this brazier's hanging block.
+        state = withPlacement(state, placement);
 
         // Water: water-proof tiers are placed lit even in water; others are placed out when drenched
         if (this.tier.waterProof()) {
@@ -356,7 +403,7 @@ public class BrazierBlock extends CampfireBlock {
      * Sneaking places it by the clicked face instead, as before (owner, 2026-10-25).
      */
     private static boolean growsFrom(BlockPlaceContext ctx, BlockState against, BrazierPlacement placement) {
-        return !ctx.isSecondaryUseActive() && against.getBlock() instanceof BrazierBlock && against.getValue(PLACEMENT) == placement;
+        return !ctx.isSecondaryUseActive() && against.getBlock() instanceof BrazierBlock && placementOf(against) == placement;
     }
 
     /**
@@ -413,7 +460,7 @@ public class BrazierBlock extends CampfireBlock {
 
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        BrazierPlacement placement = state.getValue(PLACEMENT);
+        BrazierPlacement placement = placementOf(state);
 
         switch (placement) {
             case FLOOR:
@@ -454,7 +501,7 @@ public class BrazierBlock extends CampfireBlock {
      */
     protected BlockState updateConnectionsAndSupport(BlockState state, Direction direction,
             LevelReader level, BlockPos pos) {
-        BrazierPlacement placement = state.getValue(PLACEMENT);
+        BrazierPlacement placement = placementOf(state);
 
         // Wall braziers rejoin on every side, since an outside corner's back depends on its sides too, then check
         // they're still held: by their wall, a brazier behind them, or, past the wall's end, the run beside them
@@ -497,7 +544,7 @@ public class BrazierBlock extends CampfireBlock {
             if (!state.getValue(LIT)) {
                 return null;
             }
-            return state.getValue(PLACEMENT) == BrazierPlacement.FLOOR
+            return placementOf(state) == BrazierPlacement.FLOOR
                     ? createTickerHelper(type, BlockEntityTypes.CAMPFIRE, BrazierBlock::floorParticleTick)
                     : createTickerHelper(type, BlockEntityTypes.CAMPFIRE, BrazierBlock::cookingSmokeTick);
         }
@@ -518,14 +565,14 @@ public class BrazierBlock extends CampfireBlock {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
             InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         // Only an open floor brazier burns what steps into it; a closed grate protects (PRD: Fire Damage)
-        if (state.getValue(PLACEMENT) == BrazierPlacement.FLOOR && !state.getValue(CLOSED)) {
+        if (placementOf(state) == BrazierPlacement.FLOOR && !isClosed(state)) {
             super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
         }
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        BrazierPlacement placement = state.getValue(PLACEMENT);
+        BrazierPlacement placement = placementOf(state);
 
         if (placement == BrazierPlacement.CEILING) {
             return CEILING_SHAPE;
@@ -554,7 +601,7 @@ public class BrazierBlock extends CampfireBlock {
                 }
             }
         } else if (random.nextFloat() < CAMPFIRE_SMOKE_CHANCE / (1 + joinedSides(state))) {
-            if (state.getValue(CLOSED)) {
+            if (isClosed(state)) {
                 for (int i = 0; i < 3; i++) {
                     level.addParticle(ParticleTypes.SMOKE,
                             pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.5,
@@ -614,7 +661,7 @@ public class BrazierBlock extends CampfireBlock {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (!state.getValue(LIT)) return;
 
-        BrazierPlacement placement = state.getValue(PLACEMENT);
+        BrazierPlacement placement = placementOf(state);
 
         // Floor braziers follow their campfire: crackle, plus lava pops only for normal fire
         if (placement == BrazierPlacement.FLOOR && state.getValue(FIRE).popsLava()) {
@@ -795,11 +842,11 @@ public class BrazierBlock extends CampfireBlock {
      */
     protected static boolean canConnect(LevelReader level, BlockPos pos, BlockState state, Direction direction) {
         BlockState neighborState = level.getBlockState(pos.relative(direction));
-        BrazierPlacement placement = state.getValue(PLACEMENT);
+        BrazierPlacement placement = placementOf(state);
         if (!(neighborState.getBlock() instanceof BrazierBlock)) {
             return false;
         }
-        if (placement == BrazierPlacement.CEILING || neighborState.getValue(PLACEMENT) != placement) {
+        if (placement == BrazierPlacement.CEILING || placementOf(neighborState) != placement) {
             return false;
         }
         if (placement == BrazierPlacement.FLOOR) {
@@ -833,7 +880,7 @@ public class BrazierBlock extends CampfireBlock {
 
     /** Whether {@code state} is a wall brazier facing {@code facing}, as each brazier of one straight run is. */
     private static boolean inRun(BlockState state, Direction facing) {
-        return state.getBlock() instanceof BrazierBlock && state.getValue(PLACEMENT) == BrazierPlacement.WALL
+        return state.getBlock() instanceof BrazierBlock && placementOf(state) == BrazierPlacement.WALL
                 && state.getValue(FACING) == facing;
     }
 
@@ -848,12 +895,9 @@ public class BrazierBlock extends CampfireBlock {
     }
 
     private BlockState calculateConnections(BlockState state, LevelReader level, BlockPos pos, BrazierPlacement placement) {
+        // A hanging brazier never joins, and its block has no connection flags to set
         if (placement == BrazierPlacement.CEILING) {
-            return state
-                    .setValue(NORTH_CONNECTED, false)
-                    .setValue(SOUTH_CONNECTED, false)
-                    .setValue(EAST_CONNECTED, false)
-                    .setValue(WEST_CONNECTED, false);
+            return state;
         }
 
         return state

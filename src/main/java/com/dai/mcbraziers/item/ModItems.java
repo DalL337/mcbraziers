@@ -38,14 +38,13 @@ public class ModItems {
         return BRAZIERS.get(variant).get(fire);
     }
 
-    /** The item for a placed brazier block and fire (pick-block, loot). */
+    /** The item for a placed brazier block and fire (pick-block, loot); a brazier's two blocks share its items. */
     public static Item brazierItem(Block block, BrazierFire fire) {
-        for (Map.Entry<BrazierVariant, Block> entry : ModBlocks.BRAZIERS.entrySet()) {
-            if (entry.getValue() == block) {
-                return brazierItem(entry.getKey(), fire);
-            }
+        BrazierVariant variant = ModBlocks.variantOf(block);
+        if (variant == null) {
+            throw new IllegalArgumentException("Not a brazier block: " + block);
         }
-        throw new IllegalArgumentException("Not a brazier block: " + block);
+        return brazierItem(variant, fire);
     }
 
     private static Map<BrazierVariant, Map<BrazierFire, Item>> registerBraziers() {

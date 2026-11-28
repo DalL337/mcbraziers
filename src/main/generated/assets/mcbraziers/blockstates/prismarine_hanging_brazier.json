@@ -1,0 +1,89 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "mcbraziers:block/prismarine_brazier/ceiling_cage"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcbraziers:block/brazier_embers/ceiling_bed"
+      },
+      "when": {
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcbraziers:block/brazier_embers_lit/ceiling_bed"
+      },
+      "when": {
+        "fire": "normal",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcbraziers:block/brazier_fire/normal/ceiling_fire"
+      },
+      "when": {
+        "fire": "normal",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcbraziers:block/brazier_soul_embers_lit/ceiling_bed"
+      },
+      "when": {
+        "fire": "soul",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcbraziers:block/brazier_fire/soul/ceiling_fire"
+      },
+      "when": {
+        "fire": "soul",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcbraziers:block/brazier_copper_embers_lit/ceiling_bed"
+      },
+      "when": {
+        "fire": "copper",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcbraziers:block/brazier_fire/copper/ceiling_fire"
+      },
+      "when": {
+        "fire": "copper",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcbraziers:block/brazier_amethyst_embers_lit/ceiling_bed"
+      },
+      "when": {
+        "fire": "amethyst",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcbraziers:block/brazier_fire/amethyst/ceiling_fire"
+      },
+      "when": {
+        "fire": "amethyst",
+        "lit": "true"
+      }
+    }
+  ]
+}

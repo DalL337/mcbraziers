@@ -13,6 +13,20 @@
     "mcbraziers:obsidian_brazier",
     "mcbraziers:crying_obsidian_brazier",
     "mcbraziers:prismarine_brazier",
-    "mcbraziers:netherite_brazier"
+    "mcbraziers:netherite_brazier",
+    "mcbraziers:copper_hanging_brazier",
+    "mcbraziers:exposed_copper_hanging_brazier",
+    "mcbraziers:weathered_copper_hanging_brazier",
+    "mcbraziers:oxidized_copper_hanging_brazier",
+    "mcbraziers:waxed_copper_hanging_brazier",
+    "mcbraziers:waxed_exposed_copper_hanging_brazier",
+    "mcbraziers:waxed_weathered_copper_hanging_brazier",
+    "mcbraziers:waxed_oxidized_copper_hanging_brazier",
+    "mcbraziers:iron_hanging_brazier",
+    "mcbraziers:diamond_hanging_brazier",
+    "mcbraziers:obsidian_hanging_brazier",
+    "mcbraziers:crying_obsidian_hanging_brazier",
+    "mcbraziers:prismarine_hanging_brazier",
+    "mcbraziers:netherite_hanging_brazier"
   ]
 }

@@ -34,13 +34,16 @@ public class McBraziersBlockTagProvider extends FabricTagsProvider.BlockTagsProv
         // Mining (PRD: Tiers, Bars): pickaxes for every brazier and bar block; stone or better except copper
         var pickaxe = this.builder(BlockTags.MINEABLE_WITH_PICKAXE);
         var stoneTool = this.builder(BlockTags.NEEDS_STONE_TOOL);
-        for (Map.Entry<BrazierVariant, Block> entry : ModBlocks.BRAZIERS.entrySet()) {
-            ResourceKey<Block> key = key(entry.getValue());
-            campfires.add(key);
-            braziers.add(key);
-            pickaxe.add(key);
-            if (entry.getKey().tier().needsStoneTool()) {
-                stoneTool.add(key);
+        // Both of a brazier's blocks: the floor-and-wall blocks first, then the hanging ones
+        for (Map<BrazierVariant, Block> blocks : List.of(ModBlocks.BRAZIERS, ModBlocks.HANGING_BRAZIERS)) {
+            for (Map.Entry<BrazierVariant, Block> entry : blocks.entrySet()) {
+                ResourceKey<Block> key = key(entry.getValue());
+                campfires.add(key);
+                braziers.add(key);
+                pickaxe.add(key);
+                if (entry.getKey().tier().needsStoneTool()) {
+                    stoneTool.add(key);
+                }
             }
         }
         for (Block bars : List.of(ModBlocks.DIAMOND_BARS, ModBlocks.OBSIDIAN_BARS, ModBlocks.CRYING_OBSIDIAN_BARS,

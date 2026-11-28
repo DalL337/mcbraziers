@@ -2,7 +2,7 @@ package com.dai.mcbraziers.gametest;
 
 import com.dai.mcbraziers.block.BrazierBlock;
 import com.dai.mcbraziers.block.BrazierFire;
-import com.dai.mcbraziers.block.BrazierPlacement;
+import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
 import com.dai.mcbraziers.item.ModItems;
@@ -65,7 +65,7 @@ public class BrazierPlacementGameTests {
         BlockPos first = floorBrazier(helper);
         BlockPos next = first.east();
         helper.placeAt(player(helper, false), brazierItem(), first, Direction.EAST);
-        helper.assertBlockProperty(next, BrazierBlock.PLACEMENT, BrazierPlacement.FLOOR);
+        helper.assertBlockProperty(next, BrazierBlock.MOUNT, BrazierMount.FLOOR);
         helper.assertBlockPresent(Blocks.AIR, next.below());
         helper.assertBlockProperty(first, BrazierBlock.EAST_CONNECTED, true);
         helper.assertBlockProperty(next, BrazierBlock.WEST_CONNECTED, true);
@@ -77,7 +77,7 @@ public class BrazierPlacementGameTests {
         BlockPos first = floorBrazier(helper);
         BlockPos mounted = first.east();
         helper.placeAt(player(helper, true), brazierItem(), first, Direction.EAST);
-        helper.assertBlockProperty(mounted, BrazierBlock.PLACEMENT, BrazierPlacement.WALL);
+        helper.assertBlockProperty(mounted, BrazierBlock.MOUNT, BrazierMount.WALL);
         helper.assertBlockProperty(mounted, CampfireBlock.FACING, Direction.EAST);
         helper.assertBlockProperty(first, BrazierBlock.EAST_CONNECTED, false);
         helper.succeed();
@@ -89,7 +89,7 @@ public class BrazierPlacementGameTests {
         for (Direction end : new Direction[] {Direction.EAST, Direction.WEST}) {
             BlockPos next = first.relative(end);
             helper.placeAt(player(helper, false), brazierItem(), first, end);
-            helper.assertBlockProperty(next, BrazierBlock.PLACEMENT, BrazierPlacement.WALL);
+            helper.assertBlockProperty(next, BrazierBlock.MOUNT, BrazierMount.WALL);
             helper.assertBlockProperty(next, CampfireBlock.FACING, Direction.NORTH);
             helper.assertBlockProperty(first, connected(end), true);
             helper.assertBlockProperty(next, connected(end.getOpposite()), true);
@@ -193,7 +193,7 @@ public class BrazierPlacementGameTests {
 
     /** A straight wall brazier at {@code pos} facing {@code facing}: joined neither in front nor behind. */
     private static void assertStraight(GameTestHelper helper, BlockPos pos, Direction facing) {
-        helper.assertBlockProperty(pos, BrazierBlock.PLACEMENT, BrazierPlacement.WALL);
+        helper.assertBlockProperty(pos, BrazierBlock.MOUNT, BrazierMount.WALL);
         helper.assertBlockProperty(pos, CampfireBlock.FACING, facing);
         helper.assertBlockProperty(pos, connected(facing), false);
         helper.assertBlockProperty(pos, connected(facing.getOpposite()), false);
@@ -201,7 +201,7 @@ public class BrazierPlacementGameTests {
 
     /** The outside corner piece at {@code pos}: facing {@code facing}, joined behind and on {@code run}'s side only. */
     private static void assertOutsideCorner(GameTestHelper helper, BlockPos pos, Direction facing, Direction run) {
-        helper.assertBlockProperty(pos, BrazierBlock.PLACEMENT, BrazierPlacement.WALL);
+        helper.assertBlockProperty(pos, BrazierBlock.MOUNT, BrazierMount.WALL);
         helper.assertBlockProperty(pos, CampfireBlock.FACING, facing);
         helper.assertBlockProperty(pos, connected(facing.getOpposite()), true);
         helper.assertBlockProperty(pos, connected(run), true);

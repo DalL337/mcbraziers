@@ -2,6 +2,7 @@ package com.dai.mcbraziers.gametest;
 
 import com.dai.mcbraziers.block.BrazierBlock;
 import com.dai.mcbraziers.block.BrazierFire;
+import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierPlacement;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
@@ -306,11 +307,10 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
         List<String> missing = context.computeOnClient(minecraft -> {
             List<String> problems = new ArrayList<>();
             var models = minecraft.getModelManager().getBlockStateModelSet();
-            for (BrazierVariant variant : BrazierVariant.ALL) {
-                Block block = ModBlocks.BRAZIERS.get(variant);
+            for (Block block : ModBlocks.allBraziers()) {
                 for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                     if (state.getValue(CampfireBlock.WATERLOGGED) || state.getValue(CampfireBlock.SIGNAL_FIRE)
-                            || (state.getValue(BrazierBlock.PLACEMENT) != BrazierPlacement.WALL && state.getValue(CampfireBlock.FACING) != Direction.NORTH)) {
+                            || (BrazierBlock.placementOf(state) != BrazierPlacement.WALL && state.getValue(CampfireBlock.FACING) != Direction.NORTH)) {
                         continue;
                     }
                     BlockStateModel model = models.get(state);
@@ -366,7 +366,7 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
                 }
             }
         }
-        Set<Direction> joinable = switch (state.getValue(BrazierBlock.PLACEMENT)) {
+        Set<Direction> joinable = switch (BrazierBlock.placementOf(state)) {
             case FLOOR -> EnumSet.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
             case WALL -> {
                 // Joined on its front, a wall brazier turns an inside corner into the run in front of it; joined
@@ -386,7 +386,7 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
             }
         }
         // Joined on both front and back, a wall brazier draws as the inside corner, which has no back arm
-        if (state.getValue(BrazierBlock.PLACEMENT) == BrazierPlacement.WALL && joined.contains(state.getValue(CampfireBlock.FACING))) {
+        if (BrazierBlock.placementOf(state) == BrazierPlacement.WALL && joined.contains(state.getValue(CampfireBlock.FACING))) {
             joined.remove(state.getValue(CampfireBlock.FACING).getOpposite());
         }
         if (!cage.equals(joined)) {
@@ -422,7 +422,7 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
             checkFlame(minecraft, amethystCampfire, AMETHYST_FLAME, -1, found);
             Block iron = ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.IRON, ""));
             for (BrazierPlacement placement : BrazierPlacement.values()) {
-                BlockState lit = iron.defaultBlockState().setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.PLACEMENT, placement);
+                BlockState lit = BrazierBlock.withPlacement(iron.defaultBlockState().setValue(CampfireBlock.LIT, true), placement);
                 checkFlame(minecraft, lit.setValue(BrazierBlock.FIRE, BrazierFire.COPPER), SOUL_FLAME, COPPER_FIRE_GREEN, found);
                 checkFlame(minecraft, lit.setValue(BrazierBlock.FIRE, BrazierFire.AMETHYST), AMETHYST_FLAME, -1, found);
                 checkFlame(minecraft, lit.setValue(BrazierBlock.FIRE, BrazierFire.SOUL), SOUL_FLAME, -1, found);
@@ -522,14 +522,14 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
             Block crying = ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.OBSIDIAN, "crying_"));
             Block obsidian = ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.OBSIDIAN, ""));
             for (BrazierPlacement placement : BrazierPlacement.values()) {
-                BlockState cryingState = crying.defaultBlockState().setValue(BrazierBlock.PLACEMENT, placement);
+                BlockState cryingState = BrazierBlock.withPlacement(crying.defaultBlockState(), placement);
                 Set<String> sprites = spriteNames(quads(minecraft, cryingState, 0));
                 for (String expected : List.of(CRYING_BRAZIER, CRYING_TEARS)) {
                     if (!sprites.contains(expected)) {
                         found.add(cryingState + " never draws " + expected);
                     }
                 }
-                Set<String> plain = spriteNames(quads(minecraft, obsidian.defaultBlockState().setValue(BrazierBlock.PLACEMENT, placement), 0));
+                Set<String> plain = spriteNames(quads(minecraft, BrazierBlock.withPlacement(obsidian.defaultBlockState(), placement), 0));
                 plain.removeIf(name -> !name.contains("crying"));
                 if (!plain.isEmpty()) {
                     found.add("the plain obsidian brazier on the " + placement + " draws " + plain);
@@ -795,7 +795,7 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
         fill(level, -40, GROUND, -3, -20, GROUND, 9, Blocks.STONE);
         fill(level, -40, GROUND + 1, -2, -20, GROUND + 8, -2, Blocks.STONE);
         fill(level, -40, GROUND + 7, 1, -20, GROUND + 7, 1, Blocks.STONE);
-        BlockState onWall = brazier("", BrazierFire.NORMAL, true, true).setValue(BrazierBlock.PLACEMENT, BrazierPlacement.WALL)
+        BlockState onWall = brazier("", BrazierFire.NORMAL, true, true).setValue(BrazierBlock.MOUNT, BrazierMount.WALL)
                 .setValue(CampfireBlock.FACING, Direction.SOUTH);
         place(level, wallFoodPos(), onWall);
         List<BlockPos> wallPit = List.of(new BlockPos(-33, GROUND + 3, -1), new BlockPos(-32, GROUND + 3, -1));
@@ -806,12 +806,12 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
         wallPit.forEach((pos) -> connect(level, pos));
         wallRun.forEach((pos) -> connect(level, pos));
 
-        BlockState hanging = brazier("", BrazierFire.NORMAL, true, true).setValue(BrazierBlock.PLACEMENT, BrazierPlacement.CEILING);
+        BlockState hanging = BrazierBlock.withPlacement(brazier("", BrazierFire.NORMAL, true, true), BrazierPlacement.CEILING);
         place(level, new BlockPos(-36, GROUND + 6, 1), Blocks.COPPER_CHAIN.weathering().unaffected().defaultBlockState());
         place(level, new BlockPos(-36, GROUND + 5, 1), hanging);
         place(level, new BlockPos(-31, GROUND + 6, 1), Blocks.COPPER_CHAIN.weathering().unaffected().defaultBlockState());
         place(level, hangingFoodPos(), hanging.setValue(BrazierBlock.FIRE, BrazierFire.COPPER));
-        place(level, new BlockPos(-26, GROUND + 6, 1), ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.COPPER, "oxidized_"))
+        place(level, new BlockPos(-26, GROUND + 6, 1), ModBlocks.HANGING_BRAZIERS.get(new BrazierVariant(BrazierTier.COPPER, "oxidized_"))
                 .withPropertiesOf(hanging).setValue(BrazierBlock.FIRE, BrazierFire.SOUL));
         addFood(level, wallFoodPos(), hangingFoodPos());
 
@@ -830,13 +830,12 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
             BlockState tierBrazier = ModBlocks.BRAZIERS.get(lineup.get(i)).defaultBlockState()
                     .setValue(BrazierBlock.FIRE, fires.get(i)).setValue(CampfireBlock.LIT, true);
             int x = 52 + 4 * i;
-            place(level, new BlockPos(x, GROUND + 1, 3), tierBrazier.setValue(BrazierBlock.CLOSED, i % 2 == 1));
-            place(level, new BlockPos(x, GROUND + 3, -1), tierBrazier.setValue(BrazierBlock.CLOSED, true)
-                    .setValue(BrazierBlock.PLACEMENT, BrazierPlacement.WALL).setValue(CampfireBlock.FACING, Direction.SOUTH));
+            place(level, new BlockPos(x, GROUND + 1, 3), tierBrazier.setValue(BrazierBlock.MOUNT, BrazierMount.floor(i % 2 == 1)));
+            place(level, new BlockPos(x, GROUND + 3, -1), tierBrazier.setValue(BrazierBlock.MOUNT, BrazierMount.WALL)
+                    .setValue(CampfireBlock.FACING, Direction.SOUTH));
             place(level, new BlockPos(x, GROUND + 6, 1), (tier == BrazierTier.COPPER ? Blocks.COPPER_CHAIN.weathering().unaffected() : Blocks.IRON_CHAIN)
                     .defaultBlockState());
-            place(level, new BlockPos(x, GROUND + 5, 1), tierBrazier.setValue(BrazierBlock.CLOSED, true)
-                    .setValue(BrazierBlock.PLACEMENT, BrazierPlacement.CEILING));
+            place(level, new BlockPos(x, GROUND + 5, 1), BrazierBlock.withPlacement(tierBrazier, BrazierPlacement.CEILING));
         }
 
         buildWallCorners(level);
@@ -853,8 +852,8 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
         fill(level, -49, GROUND + 1, -2, -49, GROUND + 6, 4, Blocks.STONE);
         fill(level, -58, GROUND + 1, 5, -58, GROUND + 6, 5, Blocks.STONE);
         BlockState iron = ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.IRON, "")).defaultBlockState()
-                .setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.CLOSED, true).setValue(BrazierBlock.PLACEMENT, BrazierPlacement.WALL);
-        BlockState copper = brazier("", BrazierFire.SOUL, true, true).setValue(BrazierBlock.PLACEMENT, BrazierPlacement.WALL);
+                .setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.MOUNT, BrazierMount.WALL);
+        BlockState copper = brazier("", BrazierFire.SOUL, true, true).setValue(BrazierBlock.MOUNT, BrazierMount.WALL);
         List<BlockPos> corners = new ArrayList<>();
         for (int x = -57; x <= -54; x++) corners.add(placeWall(level, new BlockPos(x, GROUND + 3, -1), iron, Direction.SOUTH));
         corners.add(placeWall(level, ironCornerPos(), iron, Direction.SOUTH));
@@ -897,7 +896,7 @@ public class BrazierArtClientGameTest implements FabricClientGameTest {
 
     private static BlockState brazier(String aging, BrazierFire fire, boolean lit, boolean closed) {
         return ModBlocks.BRAZIERS.get(new BrazierVariant(BrazierTier.COPPER, aging)).defaultBlockState()
-                .setValue(BrazierBlock.FIRE, fire).setValue(CampfireBlock.LIT, lit).setValue(BrazierBlock.CLOSED, closed);
+                .setValue(BrazierBlock.FIRE, fire).setValue(CampfireBlock.LIT, lit).setValue(BrazierBlock.MOUNT, BrazierMount.floor(closed));
     }
 
     /** Recomputes a placed brazier's connections from its neighbours, as a neighbour update would. */

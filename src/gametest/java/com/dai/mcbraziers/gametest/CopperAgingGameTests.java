@@ -2,6 +2,7 @@ package com.dai.mcbraziers.gametest;
 
 import com.dai.mcbraziers.block.BrazierBlock;
 import com.dai.mcbraziers.block.BrazierFire;
+import com.dai.mcbraziers.block.BrazierMount;
 import com.dai.mcbraziers.block.BrazierTier;
 import com.dai.mcbraziers.block.BrazierVariant;
 import com.dai.mcbraziers.block.ModBlocks;
@@ -87,7 +88,7 @@ public class CopperAgingGameTests {
     public void agingKeepsEveryPropertyAndTheFood(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         BlockState before = copper("").defaultBlockState()
-                .setValue(BrazierBlock.FIRE, BrazierFire.SOUL).setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.CLOSED, true);
+                .setValue(BrazierBlock.FIRE, BrazierFire.SOUL).setValue(CampfireBlock.LIT, true).setValue(BrazierBlock.MOUNT, BrazierMount.FLOOR_CLOSED);
         helper.setBlock(pos, before);
         helper.getBlockEntity(pos, CampfireBlockEntity.class).placeFood(helper.getLevel(), null, new ItemStack(Items.BEEF));
 
@@ -102,7 +103,7 @@ public class CopperAgingGameTests {
         helper.assertTrue(after.getBlock() == copper("exposed_"), "the copper brazier should have aged into exposed, got " + after.getBlock());
         helper.assertTrue(after.getValue(BrazierBlock.FIRE) == BrazierFire.SOUL, "fire type should carry over");
         helper.assertTrue(after.getValue(CampfireBlock.LIT), "lit should carry over");
-        helper.assertTrue(after.getValue(BrazierBlock.CLOSED), "the closed grate should carry over");
+        helper.assertTrue(BrazierBlock.isClosed(after), "the closed grate should carry over");
         boolean foodKept = helper.getBlockEntity(pos, CampfireBlockEntity.class).getItems().stream().anyMatch(s -> s.is(Items.BEEF));
         helper.assertTrue(foodKept, "the food should keep cooking through aging (decision 5)");
         helper.succeed();

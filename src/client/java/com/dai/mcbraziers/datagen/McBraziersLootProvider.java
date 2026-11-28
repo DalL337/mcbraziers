@@ -30,15 +30,18 @@ public class McBraziersLootProvider extends FabricBlockLootSubProvider {
 
     @Override
     public void generate() {
-        for (Map.Entry<BrazierVariant, Block> entry : ModBlocks.BRAZIERS.entrySet()) {
-            Block block = entry.getValue();
-            LootPool.Builder pool = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
-            for (BrazierFire fire : BrazierFire.values()) {
-                pool.add(LootItem.lootTableItem(ModItems.brazierItem(entry.getKey(), fire))
-                        .when(MatchBlock.blockMatches(this.blocks, block,
-                                StatePropertiesPredicate.Builder.properties().hasProperty(BrazierBlock.FIRE, fire.getSerializedName()))));
+        // A brazier's two blocks drop the same items; each has its own table, which matches its own states
+        for (Map<BrazierVariant, Block> braziers : List.of(ModBlocks.BRAZIERS, ModBlocks.HANGING_BRAZIERS)) {
+            for (Map.Entry<BrazierVariant, Block> entry : braziers.entrySet()) {
+                Block block = entry.getValue();
+                LootPool.Builder pool = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
+                for (BrazierFire fire : BrazierFire.values()) {
+                    pool.add(LootItem.lootTableItem(ModItems.brazierItem(entry.getKey(), fire))
+                            .when(MatchBlock.blockMatches(this.blocks, block,
+                                    StatePropertiesPredicate.Builder.properties().hasProperty(BrazierBlock.FIRE, fire.getSerializedName()))));
+                }
+                this.add(block, LootTable.lootTable().withPool(this.applyExplosionCondition(block, pool)));
             }
-            this.add(block, LootTable.lootTable().withPool(this.applyExplosionCondition(block, pool)));
         }
 
         this.dropSelf(ModBlocks.DIAMOND_BARS);

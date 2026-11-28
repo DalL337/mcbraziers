@@ -8,12 +8,12 @@ import net.minecraft.world.level.block.entity.BlockEntityTypes;
 public class ModBlockEntities {
 
     /**
-     * Floor braziers and the mod's campfires use the vanilla campfire block entity, which gives them
-     * campfire cooking, the items-on-top renderer, and cooking smoke. The campfire block entity type
+     * Braziers, in both of their blocks, and the mod's campfires use the vanilla campfire block entity, which
+     * gives them campfire cooking, the items-on-top renderer, and cooking smoke. The campfire block entity type
      * only accepts campfires by default, so each of these blocks is added as a valid block.
      */
     public static void register() {
-        for (Block brazier : ModBlocks.BRAZIERS.values()) {
+        for (Block brazier : ModBlocks.allBraziers()) {
             BlockEntityTypes.CAMPFIRE.addValidBlock(brazier);
         }
         BlockEntityTypes.CAMPFIRE.addValidBlock(ModBlocks.COPPER_CAMPFIRE);
