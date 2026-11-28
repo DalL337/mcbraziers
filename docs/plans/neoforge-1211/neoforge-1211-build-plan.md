@@ -2,6 +2,10 @@
 
 ## Status
 
+- 2026-11-28 — Slice 4 built — `./gradlew build` runs the unit tests and
+  the headless game tests, locally and in CI, and the visual checklist is
+  written (pull request #16). The owner chose a conversion script for the
+  loot tables, at the start of slice 5.
 - 2026-11-28 — Slice 3 built — the common code compiles against 1.21.1 and
   the mod loads on a dedicated server with every id unchanged (pull request
   #15). The carried loot tables turned out to be unreadable on 1.21.1; how
@@ -348,6 +352,89 @@ list.
 
 **Acceptance:** all of the above; the owner has read the checklist.
 
+> **Addendum (2026-11-28, slice 4 built):** `./gradlew build` on the branch
+> runs the unit tests and the headless game tests, and fails when one of
+> them fails. CI runs the same command. Pull request #16. The owner accepted
+> ADR-004 the same day.
+>
+> **What the harness is:**
+>
+> - `src/gametest` is a mod of its own, `mcbraziers_gametest`. Only the
+>   game-test run loads it, and nothing of it is in the release jar.
+>   (Fabric's id for it had a hyphen, which NeoForge does not allow.)
+> - Every test starts from one shared structure, an empty 8 x 8 x 8 box of
+>   air, the same as Fabric's game-test API gave the Fabric build's tests.
+>   `tools/gametest/empty-structure.mjs` writes it.
+> - `./gradlew runGameTestServer` runs the game tests alone. `check`
+>   depends on it, so `build` runs it.
+> - 6 game tests so far: the two new id tests, the two shader pack contract
+>   tests and the two block-state count tests. 3 unit tests, in
+>   `BrazierCookingStepsTest`.
+>
+> **Tests, run on 2026-11-28:**
+>
+> - `./gradlew clean build`: passed with no warnings; "All 6 required tests
+>   passed"; 3 unit tests passed.
+> - Mutation checks, one per test class, each with the file restored from a
+>   copy and its hash compared afterwards:
+>   - one registered id renamed (`diamond_bars`): the id test fails with
+>     "missing [diamond_bars], not expected [diamond_barz]", and
+>     `./gradlew build` fails. This is also the failing game test that
+>     fails the build.
+>   - the `fire` block-state property renamed: the shader pack contract
+>     test fails with "has no 'fire' property".
+>   - one more property on the hanging block: the block-state count test
+>     fails, 256 states where ADR-012 allows 128.
+>   - iron's cooking speed set to copper's: 2 of the 3 unit tests fail.
+> - CI on pull request #16: passed, with the build taking 1 minute 34
+>   seconds (run 46160383302). That run's cache was cold, so it first
+>   fetched the game's assets, 790 MiB.
+>
+> **Not Verified 2: answered in full.** The game tests run as a second mod.
+> It needs no mod class of its own.
+>
+> **Not Verified 7: looked for again, and it stands.** NeoForge 21.1.266
+> has no client game tests: its development setup defines five kinds of run
+> (client, server, data, game-test server, and unit tests with the game
+> loaded), and its game-test code is server-side only. ADR-004 is not
+> amended.
+>
+> **The visual checklist** is [visual-checklist.md](visual-checklist.md). It
+> has 18 entries, one per scene (`placement` 3, `fire-particles` 4, `art` 8,
+> `wall-corners` 3), and names the 42 screenshots a full run of the Fabric
+> build saves as the references. It is a draft: none of its commands has
+> been tried in game. Its last section lists eleven open points, among them
+> the scenery 1.21.1 lacks and two things slices 7 and 8 ask for that no
+> Fabric scene shows: items on the ground, and the chain's colour at each
+> aging stage. Acceptance of this slice still needs the owner to have read
+> it.
+>
+> **The check suite** of the branch is recorded in the project's
+> verification rules, beside `main`'s.
+>
+> **Where the build differs from the tasks as written:**
+>
+> - The id test also covers the particle type, the creative tab and the
+>   `/brazier extinguish` command.
+> - The Fabric build's three client game-test classes, their helpers and
+>   their mixin file are still in `src/gametest`, left out of the build.
+>   ADR-004 says they are not ported. They can be deleted from this branch
+>   once the checklist is accepted; they stay on `main`.
+> - JUnit is back at the version `main` pins, and Maven Central serves only
+>   JUnit's own groups.
+>
+> **For later slices:**
+>
+> - Slice 5: a test class comes back by adding its file to the list in
+>   `build.gradle` and giving it the two NeoForge annotations and
+>   `template = ModGameTests.EMPTY`. Fabric's `maxTicks` is
+>   `timeoutTicks` here. The loot tables come first (Decisions Needed).
+> - Every kind of run needs the game's assets, the server ones included. A
+>   CI run with a cold cache spends about a minute fetching them.
+> - Each fresh game-test run logs one error line of the game's own,
+>   "Failed to load properties from file: server.properties", while it
+>   creates that file. It is not the mod's.
+
 ## Slice 5 — Brazier Behaviour
 
 **Goal:** every behaviour in the 1.0 PRD and the 1.1.0 placement rules works
@@ -538,5 +625,5 @@ requesting player's pack.
 
 | Before | Decision |
 |---|---|
-| Slice 5 | How the loot tables are written again for 1.21.1: a conversion script (recommended) or the loot provider moved up from slice 9 (slice 3 addendum) |
+| ~~Slice 5~~ | ~~How the loot tables are written again for 1.21.1: a conversion script (recommended) or the loot provider moved up from slice 9 (slice 3 addendum)~~ Decided 2026-11-28, owner: a conversion script in `tools/`, at the start of slice 5 |
 | Slice 10 | What load cost is acceptable (ADR-010) |
