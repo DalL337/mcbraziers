@@ -89,6 +89,22 @@ Nothing else a player can see or do should differ. If a slice finds another
 difference it cannot avoid, the difference is added here before that slice is
 accepted.
 
+> **Addendum (2026-11-28, slice 8 built; the table confirmed against the
+> build):** Each row is built as written. Three small things follow from the
+> rows and are added here:
+>
+> - **Recipe ids.** The fallbacks are five recipes the Fabric build does not
+>   have: `<result>_from_copper_ingots` for the plain copper brazier of each
+>   fire, and `copper_campfire_from_copper_ingot`. A pack that removes or
+>   replaces recipes by id sees them only in a game without copper bars or
+>   a copper nugget.
+> - **A particle id.** Copper fire's flame is `mcbraziers:copper_fire_flame`
+>   here, where the Fabric build uses vanilla's `minecraft:copper_fire_flame`.
+>   It has that flame's colours.
+> - **Three pixels.** The recoloured chain has vanilla's later copper chain
+>   colours, but not the single lighter pixel the exposed chain has, nor the
+>   two the weathered one has.
+
 ## Quality
 
 - `./gradlew build` on the branch compiles with no warnings and runs the unit

@@ -150,6 +150,34 @@ amethyst flame. It works with or without another mod's copper flame.
 - Create's `create:copper_bars` is not accepted in the brazier recipes. It
   is one block that does not age; the recipes match bars by aging state.
 
+> **Addendum (2026-11-28, slice 8 built):** All eight decisions are built
+> (pull request #20). What the build fixed that the decisions left open:
+>
+> - **Decision 2, the fallback recipes.** Four, named
+>   `<result>_from_copper_ingots`, in the recipe-book group of the bars
+>   recipe they stand in for, unlocked by a copper ingot.
+>   **Decision 3:** the ingot recipe is `copper_campfire_from_copper_ingot`.
+>   These names are in the recipe contract's amendment of the same day and
+>   are the owner's to ratify.
+> - **Decisions 1 to 4, how the conditions are written.** NeoForge's
+>   `item_exists`, `tag_empty` and `not`. Each copper brazier recipe asks
+>   for its own bars item; each fallback asks that
+>   `minecraft:copper_bars`, or any item in `c:nuggets/copper`, is absent.
+>   So a mod that supplied only some of the eight bars would get those
+>   recipes and no ingot recipe.
+> - **Decisions 6 and 7, the colours.** Read from the two games' files:
+>   the copper flame of Minecraft 26.3 is the 1.21.1 soul flame's shape in
+>   four other colours, and each copper chain is the 1.21.1 chain's shape
+>   in three. The ramps land every colour of the 1.21.1 textures exactly
+>   on the later game's. Two of the later chains also carry single pixels
+>   of a fourth colour, one on the exposed chain and two on the weathered
+>   one; a recolour cannot place those. Decision 6's fallback was not
+>   needed.
+> - **Decision 7** adds one id the Fabric build does not have, the
+>   particle `mcbraziers:copper_fire_flame`.
+> - **The stand-ins** are a mod of their own, not part of the test mod,
+>   because the data run needs them too (ADR-009, addendum).
+
 ## Implementation Follow-ups
 
 - Both recipe sets are tested headlessly: one run with stand-in items

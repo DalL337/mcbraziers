@@ -236,6 +236,25 @@ Not shipped in the mod.
 > `./gradlew runClient -PwithoutMod` starts the development game with
 > nothing of the mod on its class path. It adds no dependency.
 
+> **Addendum (2026-11-28, data generation and a second test game, slice 8
+> of the port):** Three additions to the build, none a new dependency: all
+> use NeoForge and the plugin already registered.
+>
+> - `./gradlew runData` runs NeoForge's data generation and writes the
+>   recipes and their unlock files into `src/generated/resources`, which is
+>   committed; its `.cache` folder is not (ADR-009). It is not part of
+>   `./gradlew build`: run it after changing the recipe generator, and the
+>   recipe contract test then says whether the files are what the contract
+>   asks.
+> - `src/standins` is a third mod of this project, `mcbraziers_standins`,
+>   never shipped: bare items under the ids of the copper bars and copper
+>   nugget another mod supplies on 1.21.1 (ADR-008). The data run and one
+>   game-test run load it.
+> - `./gradlew build` now runs the game tests twice, on two headless
+>   servers one after the other: `runGameTestServer`, a game without copper
+>   bars or a nugget, and `runGameTestServerWithCopper`, a game with the
+>   stand-ins.
+
 > **Addendum (2026-10-18, JUnit fast-path check):** JUnit qualifies for the
 > fast path (`lore/policies/tooling.md` §4.1). It is test-only and ships in no
 > artifact, so the bundled-license rule doesn't apply. It is a Maven jar with
