@@ -43,15 +43,13 @@ sourceSets {
             // generated assets and data live beside the hand-written ones, as on main
             srcDir 'src/main/generated'
             exclude '.cache/**'
-            exclude 'assets/minecraft/atlases/**'           // slice 6
             exclude 'assets/mcbraziers/items/**'            // slice 7, which removes the folder
             exclude 'data/*/recipe/**'                      // slice 9
             exclude 'data/*/advancement/**'                 // slice 9
         }
     }
     client {
-        java { exclude '**' }                               // slice 6
-        resources { exclude '**' }                          // slice 6
+        java { exclude 'com/dai/mcbraziers/datagen/**' }    // the data generators: slice 9
     }
     gametest {
         java {
@@ -70,6 +68,9 @@ sourceSets {
     }
     test {
         java { exclude '**/RecipeContractTest.java' }       // slice 9
+        // the unit tests also cover client code that needs no game to run (the recolour mapping)
+        compileClasspath += sourceSets.client.output
+        runtimeClasspath += sourceSets.client.output
     }
 }
 
@@ -121,6 +122,10 @@ neoForge {
         client {
             client()
             loadedMods = [mods.mcbraziers]
+            // ./gradlew runClient -Pworld=<save folder> goes straight into that saved world, skipping the menus
+            if (project.hasProperty("world")) {
+                programArguments.addAll "--quickPlaySingleplayer", project.property("world").toString()
+            }
         }
         server {
             server()
