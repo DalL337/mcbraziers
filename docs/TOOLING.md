@@ -255,6 +255,14 @@ Not shipped in the mod.
 >   bars or a nugget, and `runGameTestServerWithCopper`, a game with the
 >   stand-ins.
 
+> **Addendum (2026-11-28, slice 9 of the port):** `./gradlew runData` now
+> writes all of the mod's data: the loot tables, block tags and English
+> names as well as the recipes.
+> `tools/data/loot-tables-to-1.21.1.mjs`, registered in the addendum of
+> the same day above, is removed from the branch: the loot generator
+> writes what it converted. `tools/gametest/empty-structure.mjs` and
+> `tools/models/models-to-1.21.1.mjs` remain.
+
 > **Addendum (2026-10-18, JUnit fast-path check):** JUnit qualifies for the
 > fast path (`lore/policies/tooling.md` §4.1). It is test-only and ships in no
 > artifact, so the bundled-license rule doesn't apply. It is a Maven jar with
