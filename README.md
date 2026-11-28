@@ -35,6 +35,11 @@ On a server, install the mod and Fabric API on the server and on every player's 
 4. Put both jars in your `mods` folder (on Windows, `%appdata%\.minecraft\mods`).
 5. Start Minecraft with the Fabric profile. The braziers are in their own creative tab.
 
+**Updating from 1.1.0 or 1.0.0?** Back up your world first. The first time it loads, hanging braziers
+turn into floor braziers where they hung, and closed floor braziers open. Hang the first again and
+click the second closed. The
+[release notes](https://github.com/DalL337/mcbraziers/releases) have the details.
+
 ## What's in it
 
 **Tiers.** Each tier is made from its own bars and has its own perk.

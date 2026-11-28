@@ -2,6 +2,10 @@
 
 ## Status
 
+- 2026-11-28 — Done — both slices were merged with PR #9 and ship as
+  release 1.2.0. The client game tests then ran on the merged code and
+  passed (addendum under After Both Slices). One check stays open: no world
+  saved by 1.1.0 has been loaded on this build.
 - 2026-11-27 — Both slices built — slice 1 passed its headless checks and
   the client run the owner asked for. Slice 2 was built by a sub-agent while
   that ran, at the owner's direction, and its headless checks were rerun
@@ -183,3 +187,23 @@ game.
 
 The cut ships as the next Fabric release, with the release notes ADR-012
 asks for. The NeoForge 1.21.1 port then starts from that release.
+
+> **Addendum (2026-11-28, before release 1.2.0):** The client game tests ran
+> on `main` with both slices merged: one full run, one game window, every
+> check passed, and the log named no model, texture or blockstate problem.
+> This was their first run since the hanging brazier became its own block,
+> and the first run of the art test's "every state has its art" check over
+> all 28 brazier blocks.
+>
+> The 42 screenshots were compared with slice 1's run. The scenes with
+> hanging braziers differ by 0.2% to 0.3% of their pixels, the same as the
+> wall scenes that slice 2 did not touch; on the pairs looked at, the
+> differing pixels are flames, sparks and tears. The floor scenes differ by
+> 12% to 15% between the two runs, as they did between slice 1's run and the
+> run before it, which puts a number on how much smoke alone moves a
+> screenshot.
+>
+> Still open: loading a world saved by 1.1.0. The one older world in the
+> development folder turned out to hold no braziers. The owner's own worlds
+> show it when they try the release jar; the release notes tell players to
+> back up first.
