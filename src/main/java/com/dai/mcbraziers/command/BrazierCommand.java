@@ -3,7 +3,6 @@ package com.dai.mcbraziers.command;
 import com.dai.mcbraziers.block.BrazierBlock;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -16,6 +15,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public class BrazierCommand {
 
@@ -28,15 +28,13 @@ public class BrazierCommand {
         NOT_A_BRAZIER
     }
 
-    public static void register() {
+    public static void register(RegisterCommandsEvent event) {
         // Available to every player (permission level 0 in the 1.20.1 version)
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            dispatcher.register(Commands.literal("brazier")
-                    .then(Commands.literal("extinguish")
-                            .executes(BrazierCommand::executeExtinguish)
-                    )
-            );
-        });
+        event.getDispatcher().register(Commands.literal("brazier")
+                .then(Commands.literal("extinguish")
+                        .executes(BrazierCommand::executeExtinguish)
+                )
+        );
     }
 
     private static int executeExtinguish(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

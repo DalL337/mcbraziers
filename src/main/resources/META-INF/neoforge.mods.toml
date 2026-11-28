@@ -15,8 +15,9 @@ description = '''
 Vanilla+ braziers: campfires held in cages of bars. Six tiers from copper to netherite, four fire types, floor, wall and hanging placement, connected fire pits, cooking, and copper that ages.
 '''
 
-# The mixin files are declared here when their slices port them: mcbraziers.mixins.json in slice 3,
-# mcbraziers.client.mixins.json in slice 6.
+# mcbraziers.client.mixins.json is declared here when slice 6 of the port brings the client code back.
+[[mixins]]
+config = "mcbraziers.mixins.json"
 
 # The lowest NeoForge build is the one the mod is built against until slice 10 sets it from what was tested (ADR-002).
 [[dependencies.mcbraziers]]

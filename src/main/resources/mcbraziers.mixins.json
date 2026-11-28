@@ -1,9 +1,9 @@
 {
     "required": true,
     "package": "com.dai.mcbraziers.mixin",
-    "compatibilityLevel": "JAVA_25",
+    "compatibilityLevel": "JAVA_21",
     "mixins": [
-        "AbstractThrownPotionMixin"
+        "ThrownPotionMixin"
     ],
     "injectors": {
         "defaultRequire": 1

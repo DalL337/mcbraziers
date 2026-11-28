@@ -1,7 +1,7 @@
 package com.dai.mcbraziers.block;
 
 import com.dai.mcbraziers.McBraziers;
-import net.fabricmc.fabric.api.registry.OxidizableBlocksRegistry;
+import com.google.common.base.Suppliers;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -9,11 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import java.util.function.Supplier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -22,39 +18,56 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jetbrains.annotations.Nullable;
 
+/**
+ * The mod's blocks. Each field holds a deferred block: NeoForge builds the block during its registry event, so
+ * code asks the holder for the block when it needs it, never while classes load.
+ *
+ * <p>Copper aging order and wax pairs are not here: they are NeoForge data maps
+ * ({@code data/neoforge/data_maps/block/oxidizables.json} and {@code waxables.json}), which vanilla aging,
+ * honeycomb and axes all read. The hanging blocks age among themselves, so a hanging brazier stays hanging.
+ */
 public class ModBlocks {
 
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(McBraziers.MOD_ID);
+
     /** The 14 floor-and-wall brazier blocks, in {@link BrazierVariant#ALL} order. */
-    public static final Map<BrazierVariant, Block> BRAZIERS = registerBraziers(false);
+    public static final Map<BrazierVariant, DeferredBlock<BrazierBlock>> BRAZIERS = registerBraziers(false);
 
     /**
      * The same 14 braziers hung from a ceiling or chain, each a block of its own with far fewer block states
      * (ADR-012). They have no items: a brazier's item places either of its blocks.
      */
-    public static final Map<BrazierVariant, Block> HANGING_BRAZIERS = registerBraziers(true);
+    public static final Map<BrazierVariant, DeferredBlock<BrazierBlock>> HANGING_BRAZIERS = registerBraziers(true);
 
-    private static final Map<Block, BrazierVariant> VARIANT_BY_BLOCK = variantsByBlock();
+    // Built on first use, which is after the blocks are registered
+    private static final Supplier<Map<Block, BrazierVariant>> VARIANT_BY_BLOCK = Suppliers.memoize(ModBlocks::variantsByBlock);
 
-    public static final Block DIAMOND_BARS = registerBlock("diamond_bars", IronBarsBlock::new, createBarsProperties(MapColor.DIAMOND));
-    public static final Block OBSIDIAN_BARS = registerBlock("obsidian_bars", IronBarsBlock::new, createBarsProperties(MapColor.COLOR_BLACK));
-    public static final Block PRISMARINE_BARS = registerBlock("prismarine_bars", IronBarsBlock::new, createBarsProperties(MapColor.COLOR_CYAN));
-    public static final Block NETHERITE_BARS = registerBlock("netherite_bars", IronBarsBlock::new, createBarsProperties(MapColor.COLOR_BLACK));
-    public static final Block CRYING_OBSIDIAN_BARS = registerBlock("crying_obsidian_bars", CryingObsidianBarsBlock::new,
+    public static final DeferredBlock<IronBarsBlock> DIAMOND_BARS = BLOCKS.registerBlock("diamond_bars", IronBarsBlock::new,
+            createBarsProperties(MapColor.DIAMOND));
+    public static final DeferredBlock<IronBarsBlock> OBSIDIAN_BARS = BLOCKS.registerBlock("obsidian_bars", IronBarsBlock::new,
             createBarsProperties(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<IronBarsBlock> PRISMARINE_BARS = BLOCKS.registerBlock("prismarine_bars", IronBarsBlock::new,
+            createBarsProperties(MapColor.COLOR_CYAN));
+    public static final DeferredBlock<IronBarsBlock> NETHERITE_BARS = BLOCKS.registerBlock("netherite_bars", IronBarsBlock::new,
+            createBarsProperties(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<CryingObsidianBarsBlock> CRYING_OBSIDIAN_BARS = BLOCKS.registerBlock("crying_obsidian_bars",
+            CryingObsidianBarsBlock::new, createBarsProperties(MapColor.COLOR_BLACK));
 
     /**
      * A campfire with green copper-fire flames (PRD: Copper Campfire). Properties mirror vanilla's campfire;
      * like the soul campfire, it gives no lava pops.
      */
-    public static final Block COPPER_CAMPFIRE = registerCampfire("copper_campfire", BrazierFire.COPPER);
+    public static final DeferredBlock<CampfireBlock> COPPER_CAMPFIRE = registerCampfire("copper_campfire", BrazierFire.COPPER);
 
     /** A campfire with purple amethyst-fire flames (PRD Content addendum), made like the Copper Campfire. */
-    public static final Block AMETHYST_CAMPFIRE = registerCampfire("amethyst_campfire", BrazierFire.AMETHYST);
+    public static final DeferredBlock<CampfireBlock> AMETHYST_CAMPFIRE = registerCampfire("amethyst_campfire", BrazierFire.AMETHYST);
 
-    private static Block registerCampfire(String name, BrazierFire fire) {
-        return registerBlock(name,
+    private static DeferredBlock<CampfireBlock> registerCampfire(String name, BrazierFire fire) {
+        return BLOCKS.registerBlock(name,
                 properties -> new CampfireBlock(false, 1, properties),
                 BlockBehaviour.Properties.of()
                         .mapColor(MapColor.PODZOL)
@@ -66,23 +79,20 @@ public class ModBlocks {
                         .ignitedByLava());
     }
 
-    private static Map<BrazierVariant, Block> registerBraziers(boolean hanging) {
-        Map<BrazierVariant, Block> braziers = new LinkedHashMap<>();
+    // A hanging brazier is the same brazier under a second id. It takes the first block's name, as vanilla's
+    // wall torch takes the torch's (BrazierBlock.getDescriptionId); its drops are its own loot table, which
+    // matches its own states.
+    private static Map<BrazierVariant, DeferredBlock<BrazierBlock>> registerBraziers(boolean hanging) {
+        Map<BrazierVariant, DeferredBlock<BrazierBlock>> braziers = new LinkedHashMap<>();
         for (BrazierVariant variant : BrazierVariant.ALL) {
-            BlockBehaviour.Properties properties = createBrazierProperties(variant.tier());
-            if (hanging) {
-                // The same brazier under a second id, so it takes the first block's name (as vanilla's wall
-                // torch takes the torch's). Its drops are its own loot table, which matches its own states.
-                properties = properties.overrideDescription(BRAZIERS.get(variant).getDescriptionId());
-            }
-            braziers.put(variant, registerBlock(hanging ? variant.hangingBlockId() : variant.blockId(),
-                    brazierFactory(variant, hanging), properties));
+            braziers.put(variant, BLOCKS.registerBlock(hanging ? variant.hangingBlockId() : variant.blockId(),
+                    brazierFactory(variant, hanging), createBrazierProperties(variant.tier())));
         }
         return Collections.unmodifiableMap(braziers);
     }
 
     // Unwaxed copper ages like vanilla copper and crying obsidian cries; the rest are plain braziers
-    private static Function<BlockBehaviour.Properties, Block> brazierFactory(BrazierVariant variant, boolean hanging) {
+    private static Function<BlockBehaviour.Properties, BrazierBlock> brazierFactory(BrazierVariant variant, boolean hanging) {
         if (variant.tier() == BrazierTier.COPPER && !variant.waxed()) {
             return hanging
                     ? p -> new HangingWeatheringCopperBrazierBlock(variant.weatherState(), p)
@@ -96,31 +106,32 @@ public class ModBlocks {
 
     private static Map<Block, BrazierVariant> variantsByBlock() {
         Map<Block, BrazierVariant> variants = new IdentityHashMap<>();
-        BRAZIERS.forEach((variant, block) -> variants.put(block, variant));
-        HANGING_BRAZIERS.forEach((variant, block) -> variants.put(block, variant));
+        BRAZIERS.forEach((variant, block) -> variants.put(block.get(), variant));
+        HANGING_BRAZIERS.forEach((variant, block) -> variants.put(block.get(), variant));
         return variants;
     }
 
     /** Every brazier block: the 14 floor-and-wall blocks, then the 14 hanging ones. */
     public static List<Block> allBraziers() {
-        List<Block> all = new ArrayList<>(BRAZIERS.values());
-        all.addAll(HANGING_BRAZIERS.values());
+        List<Block> all = new ArrayList<>();
+        BRAZIERS.values().forEach(block -> all.add(block.get()));
+        HANGING_BRAZIERS.values().forEach(block -> all.add(block.get()));
         return all;
     }
 
     /** The brazier a block belongs to, whichever of its two blocks it is; null for any other block. */
     public static @Nullable BrazierVariant variantOf(Block block) {
-        return VARIANT_BY_BLOCK.get(block);
+        return VARIANT_BY_BLOCK.get().get(block);
     }
 
     /** A brazier's hanging block, given either of its blocks. */
     public static Block hanging(Block brazier) {
-        return HANGING_BRAZIERS.get(requireVariant(brazier));
+        return HANGING_BRAZIERS.get(requireVariant(brazier)).get();
     }
 
     /** A brazier's floor-and-wall block, given either of its blocks. */
     public static Block standing(Block brazier) {
-        return BRAZIERS.get(requireVariant(brazier));
+        return BRAZIERS.get(requireVariant(brazier)).get();
     }
 
     private static BrazierVariant requireVariant(Block block) {
@@ -129,27 +140,6 @@ public class ModBlocks {
             throw new IllegalArgumentException("Not a brazier block: " + block);
         }
         return variant;
-    }
-
-    /**
-     * Copper aging order and wax pairs, through Fabric so vanilla aging, honeycomb and axes all see them. The
-     * hanging blocks age among themselves, so a hanging brazier stays hanging.
-     */
-    private static void registerCopperAging() {
-        List<String> stages = List.of("", "exposed_", "weathered_", "oxidized_");
-        for (Map<BrazierVariant, Block> braziers : List.of(BRAZIERS, HANGING_BRAZIERS)) {
-            for (int i = 0; i < stages.size(); i++) {
-                Block unwaxed = copperBrazier(braziers, stages.get(i));
-                if (i + 1 < stages.size()) {
-                    OxidizableBlocksRegistry.registerNextStage(unwaxed, copperBrazier(braziers, stages.get(i + 1)));
-                }
-                OxidizableBlocksRegistry.registerWaxable(unwaxed, copperBrazier(braziers, "waxed_" + stages.get(i)));
-            }
-        }
-    }
-
-    private static Block copperBrazier(Map<BrazierVariant, Block> braziers, String agingPrefix) {
-        return braziers.get(new BrazierVariant(BrazierTier.COPPER, agingPrefix));
     }
 
     // Every brazier mines like a campfire (hardness 2.0) but needs a pickaxe to drop (behaviors plan,
@@ -164,7 +154,7 @@ public class ModBlocks {
                 .sound(SoundType.METAL);
         if (tier.explosionProof()) {
             // Obsidian's blast resistance; pistons already refuse blocks with block entities, this states it outright
-            properties = properties.explosionResistance(1200.0f).pushReaction(PushReaction.IMMOVEABLE);
+            properties = properties.explosionResistance(1200.0f).pushReaction(PushReaction.BLOCK);
         }
         return properties;
     }
@@ -175,18 +165,7 @@ public class ModBlocks {
                 .mapColor(color)
                 .requiresCorrectToolForDrops()
                 .strength(5.0f, 6.0f)
-                .sound(SoundType.IRON)
+                .sound(SoundType.METAL)
                 .noOcclusion();
-    }
-
-    private static Block registerBlock(String name, Function<BlockBehaviour.Properties, Block> factory,
-            BlockBehaviour.Properties properties) {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(McBraziers.MOD_ID, name));
-        return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
-    }
-
-    public static void register() {
-        registerCopperAging();
-        McBraziers.LOGGER.info("Registering blocks for " + McBraziers.MOD_ID);
     }
 }
