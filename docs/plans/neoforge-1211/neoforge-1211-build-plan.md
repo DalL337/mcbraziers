@@ -977,6 +977,12 @@ The mod adds no copper bars and no nugget of its own.
 >   nugget; whether the pack's copper bars recipe and vanilla's copper
 >   trapdoor recipe are both craftable (ADR-008, follow-ups).
 
+> **Addendum (2026-11-28, owner decisions on the merge):** Pull request #20
+> was merged on the owner's word, and the owner kept the five fallback
+> recipes' ids, groups and unlocks as proposed. The visual checklist's
+> entries for this slice are still to be run; the acceptance of the look
+> waits on that, as for slices 4 and 7.
+
 ## Slice 9 — Data and Generators
 
 **Goal:** all data in the jar is generated for 1.21.1 and guarded by the
@@ -1077,5 +1083,5 @@ requesting player's pack.
 | ~~Slice 5~~ | ~~How the loot tables are written again for 1.21.1: a conversion script (recommended) or the loot provider moved up from slice 9 (slice 3 addendum)~~ Decided 2026-11-28, owner: a conversion script in `tools/`, at the start of slice 5 |
 | ~~Slice 7's merge~~ | ~~Whether the floor-and-wall braziers draw through one shared model per block (slice 7 addendum; ADR-007, addendum of 2026-11-28). Recommended: yes~~ Decided 2026-11-28, owner: yes, with the merge of pull request #19 |
 | ~~Slice 8's recipes~~ | ~~How the recipes are written for 1.21.1: a conversion script, the generator now, or left to slice 9~~ Decided 2026-11-28, owner: the generator now, which accepts ADR-009 |
-| Slice 8's merge | The ids, groups and unlocks of the five fallback recipes (recipe contract, amendment of 2026-11-28). Proposed: `<result>_from_copper_ingots` and `copper_campfire_from_copper_ingot`, in the bars recipe's group, unlocked by a copper ingot |
+| ~~Slice 8's merge~~ | ~~The ids, groups and unlocks of the five fallback recipes (recipe contract, amendment of 2026-11-28). Proposed: `<result>_from_copper_ingots` and `copper_campfire_from_copper_ingot`, in the bars recipe's group, unlocked by a copper ingot~~ Decided 2026-11-28, owner: as proposed |
 | Slice 10 | What load cost is acceptable (ADR-010) |

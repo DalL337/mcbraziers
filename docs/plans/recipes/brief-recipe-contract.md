@@ -2,6 +2,10 @@
 
 ## Status
 
+- 2026-11-28 — Amended, for the NeoForge 1.21.1 branch only — conditions on the
+  copper recipes and 5 fallback recipes (84 recipe files; second amendment at the
+  end of Rules; ADR-008). The owner ratified the fallbacks' ids, groups and
+  unlocks the same day.
 - 2026-10-18 — Amended — crying obsidian bars and braziers, and amethyst fire (79 recipes;
   amendment at the end of Rules).
 - 2026-10-18 — Verified in game — the owner crafted the recipes in the 26.3 dev client:
@@ -298,6 +302,10 @@ recipes, and the old brazier recipes.
 
 ## Decisions
 
+- 2026-11-28 (owner), for the NeoForge 1.21.1 branch: the five fallback
+  recipes keep the ids, groups and unlocks of the amendment of that day
+  (`<result>_from_copper_ingots`, `copper_campfire_from_copper_ingot`; the
+  group of the recipe each stands in for; unlocked by a copper ingot).
 - 2026-10-18 (owner): prefix naming (`soul_iron_brazier`, "Soul Iron Brazier").
 - 2026-10-18 (owner): each brazier's three fire variants share one recipe-book
   button.

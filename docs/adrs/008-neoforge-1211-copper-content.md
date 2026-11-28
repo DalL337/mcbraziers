@@ -178,6 +178,10 @@ amethyst flame. It works with or without another mod's copper flame.
 > - **The stand-ins** are a mod of their own, not part of the test mod,
 >   because the data run needs them too (ADR-009, addendum).
 
+> **Addendum (2026-11-28, owner decision):** The fallback recipes keep the
+> names, groups and unlocks proposed above. Pull request #20 was merged on
+> the owner's word.
+
 ## Implementation Follow-ups
 
 - Both recipe sets are tested headlessly: one run with stand-in items
