@@ -2,7 +2,7 @@
   "parent": "mcbraziers:block/brazier/crying_c/ceiling_cage",
   "textures": {
     "body": "mcbraziers:block/crying_obsidian_brazier",
-    "chain": "minecraft:block/iron_chain",
+    "chain": "minecraft:block/chain",
     "tears": "mcbraziers:block/crying_obsidian_brazier_tears"
   }
 }

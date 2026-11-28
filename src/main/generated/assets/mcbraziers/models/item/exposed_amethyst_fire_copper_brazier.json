@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "mcbraziers:block/exposed_copper_brazier"
+  },
+  "children": {
+    "floor_base": {
+      "parent": "mcbraziers:block/exposed_copper_brazier/floor_base"
+    },
+    "floor_side_north": {
+      "parent": "mcbraziers:block/exposed_copper_brazier/floor_side_north"
+    },
+    "floor_side_east": {
+      "parent": "mcbraziers:block/exposed_copper_brazier/floor_side_east"
+    },
+    "floor_side_south": {
+      "parent": "mcbraziers:block/exposed_copper_brazier/floor_side_south"
+    },
+    "floor_side_west": {
+      "parent": "mcbraziers:block/exposed_copper_brazier/floor_side_west"
+    },
+    "floor_bed": {
+      "parent": "mcbraziers:block/brazier_amethyst_embers_lit/floor_bed"
+    },
+    "floor_fire": {
+      "parent": "mcbraziers:block/brazier_fire/amethyst/floor_fire"
+    }
+  }
+}

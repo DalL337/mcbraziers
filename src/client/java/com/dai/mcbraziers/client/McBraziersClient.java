@@ -5,10 +5,13 @@ import com.dai.mcbraziers.block.BrazierBlock;
 import com.dai.mcbraziers.block.BrazierFire;
 import com.dai.mcbraziers.block.BrazierVariant;
 import com.dai.mcbraziers.block.ModBlocks;
+import com.dai.mcbraziers.client.model.SharedMultipartLoader;
 import com.dai.mcbraziers.item.ModItems;
+import com.dai.mcbraziers.mixin.client.BlockColorsAccessor;
 import com.dai.mcbraziers.particle.ModParticles;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ItemLike;
@@ -16,9 +19,11 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 
 /**
  * The mod's entry point on a client, beside {@link McBraziers}: the game builds it only where there is a client,
@@ -32,6 +37,7 @@ public class McBraziersClient {
 
     public McBraziersClient(IEventBus modBus) {
         modBus.addListener(McBraziersClient::registerSpriteSourceTypes);
+        modBus.addListener(McBraziersClient::registerGeometryLoaders);
         modBus.addListener(McBraziersClient::registerBlockColors);
         modBus.addListener(McBraziersClient::registerItemColors);
         modBus.addListener(McBraziersClient::registerParticleProviders);
@@ -49,6 +55,20 @@ public class McBraziersClient {
                 ModBlocks.allBraziers().toArray(Block[]::new));
         event.register((state, level, pos, tintIndex) -> tintIndex == 0 ? FireTint.COPPER : FireTint.NONE,
                 ModBlocks.COPPER_CAMPFIRE.get());
+
+        // The game skips a redraw between two states of a block that use the same models. Every state of a
+        // floor-and-wall brazier uses the same one (SharedMultipartLoader), so the models no longer say which
+        // states look alike. Naming all of a brazier's properties here says that no two do.
+        BlockColorsAccessor blockColors = (BlockColorsAccessor) event.getBlockColors();
+        for (DeferredBlock<BrazierBlock> brazier : ModBlocks.BRAZIERS.values()) {
+            Block block = brazier.get();
+            blockColors.mcbraziers$addColoringStates(Set.copyOf(block.getStateDefinition().getProperties()), block);
+        }
+    }
+
+    // The floor-and-wall braziers' models: one for all of a block's states (models/block/shared_multipart)
+    private static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
+        event.register(SharedMultipartLoader.ID, SharedMultipartLoader.INSTANCE);
     }
 
     // The same tint on the flame of the 15 items that show copper fire: each brazier's copper-fire item and the

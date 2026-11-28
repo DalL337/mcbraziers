@@ -2,6 +2,6 @@
   "parent": "mcbraziers:block/brazier/ceiling_cage",
   "textures": {
     "body": "mcbraziers:block/diamond_brazier",
-    "chain": "minecraft:block/iron_chain"
+    "chain": "minecraft:block/chain"
   }
 }
