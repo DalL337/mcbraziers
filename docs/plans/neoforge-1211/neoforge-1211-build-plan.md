@@ -2,6 +2,10 @@
 
 ## Status
 
+- 2026-11-28 — Slice 3 built — the common code compiles against 1.21.1 and
+  the mod loads on a dedicated server with every id unchanged (pull request
+  #15). The carried loot tables turned out to be unreadable on 1.21.1; how
+  they are written again is a decision for the owner before slice 5.
 - 2026-11-28 — Slice 2 built — the branch builds an empty NeoForge 1.21.1
   mod that loads on a client and on a dedicated server (pull request #14).
   The repository's Gradle version and the two-folder mod both work.
@@ -230,6 +234,90 @@ command registered under their existing ids.
 
 **Acceptance:** the server check passes; the ids are unchanged.
 
+> **Addendum (2026-11-28, slice 3 built):** `src/main` compiles against
+> Minecraft 1.21.1, and the mod loads on a dedicated server with every
+> block, item, the particle type, the creative tab and the command under
+> its Fabric id. Pull request #15. The owner accepted ADR-003 the same day.
+>
+> **Tests, run on 2026-11-28:**
+>
+> - `./gradlew clean build`: passed with no warnings; 26 classes.
+> - `./gradlew runServer`: the mod loads with no error or warning of its
+>   own.
+> - Ids: the server's registries, written out with
+>   `/neoforge dump registry`, were compared with the Fabric build's files
+>   (its blockstate, item-definition and particle files). Blocks 35 of 35,
+>   items 63 of 63, the particle type and the creative tab; none missing,
+>   none extra. `help brazier` shows the command.
+> - Tags: `mcbraziers:braziers` holds its 28 blocks, and a hanging iron
+>   brazier is also in `minecraft:campfires`, `mineable/pickaxe` and
+>   `needs_stone_tool`.
+> - The data maps and the mixin were each checked by breaking them on
+>   purpose. With a wrong block id in `oxidizables.json` the server logs
+>   that it could not read the data map. With the mixin aimed at 26.3's
+>   method name the game stops at launch. Both were restored.
+> - CI on pull request #15: passed, with the build taking 48 seconds (run
+>   46158211498).
+>
+> **Not Verified 6: answered.** The compiler found no Fabric call the brief
+> missed. It did find game names the brief's Game Mapping lacks:
+>
+> | 26.3 | 1.21.1 |
+> |---|---|
+> | `PushReaction.IMMOVEABLE` | `PushReaction.BLOCK` |
+> | `SoundType.IRON` | `SoundType.METAL`, which 1.21.1's iron bars use |
+> | `ItemTags.DOUSES_CAMPFIRES` | Not there. A shovel puts a campfire out through NeoForge's `ItemAbilities.SHOVEL_DOUSE`, so the netherite rule asks the item for that ability |
+> | `CampfireBlock.douse` | `CampfireBlock.dowse` |
+> | `BlockEntityTypes.CAMPFIRE` | `BlockEntityType.CAMPFIRE` |
+> | A brazier item's own name, from `Properties.setId` | A block item takes its block's name. `BrazierItem` returns its own name key, as vanilla's `ItemNameBlockItem` does |
+> | `InteractionResult.SUCCESS` from an empty-hand click | `InteractionResult.sidedSuccess(…)`, 1.21.1's form of the same result |
+>
+> The compiler would not have caught the last two. Without the item's own
+> name key, all four items of one brazier would show the block's name.
+>
+> **Not Verified 5: answered early. Tags yes, loot tables no.** The carried
+> loot tables are written in 26.3's form: one `condition` object where
+> 1.21.1 reads a `conditions` list, a `match_block` condition 1.21.1 does
+> not have, and pools without the `rolls` 1.21.1 requires. 1.21.1 cannot
+> read them. They stay out of the jar, so **a mined brazier drops nothing
+> yet**. The tags are in a form 1.21.1 reads and are in the jar. The
+> brief's line that loot tables have the same form in 1.21.1 was wrong.
+>
+> The 35 loot tables have to be written again before slice 5, whose mining
+> tests need them. Two ways, for the owner to choose (Decisions Needed):
+>
+> - **A script converts the carried files** (recommended). A small script
+>   in `tools/` rewrites the 35 files into 1.21.1's form at the start of
+>   slice 5, the way slice 7 handles the models. Slice 9's loot provider
+>   then has to produce the same files, and its review of the generated
+>   diff checks that.
+> - **The loot provider moves from slice 9 to slice 5**, together with the
+>   data run it needs. This puts part of ADR-009's generator work two
+>   slices early.
+>
+> **Where the build differs from the tasks as written:**
+>
+> - The loot tables are not admitted (above).
+> - `shouldChangedStateKeepBlockEntity` is removed and not yet replaced.
+>   1.21.1 has no such method, and its replacement, the `onRemove` rule, is
+>   slice 5's task. Until then food drops when a copper brazier ages, is
+>   waxed or is scraped.
+> - `getCloneItemStack` carries one `@SuppressWarnings("deprecation")`.
+>   NeoForge marks vanilla's pick-block method deprecated in favour of a
+>   longer form that calls it by default; overriding vanilla's covers every
+>   caller.
+> - The nullness annotations are JetBrains', which NeoForge's setup already
+>   provides. No dependency was added.
+>
+> **For later slices:**
+>
+> - Slice 4: the id check here was a registry dump compared by a script;
+>   it becomes a game test. `/neoforge dump registry <registry>` and
+>   `/neoforge tags` are useful from the server console.
+> - Slice 5: the food rule comes back; the loot tables come first.
+> - Slice 6: the client has not been started with this code. Until slices
+>   6 and 7 it will report missing item models and draw the blocks solid.
+
 ## Slice 4 — Test Harness
 
 **Goal:** `./gradlew build` on the branch runs the unit tests and the headless
@@ -449,4 +537,5 @@ requesting player's pack.
 
 | Before | Decision |
 |---|---|
+| Slice 5 | How the loot tables are written again for 1.21.1: a conversion script (recommended) or the loot provider moved up from slice 9 (slice 3 addendum) |
 | Slice 10 | What load cost is acceptable (ADR-010) |

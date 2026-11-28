@@ -297,6 +297,11 @@ recipe lookup. The splash-water mixin moves to `ThrownPotion.dowseFire`.
   which 1.21.1 does not read. They are generated again on the branch, where
   the provider writes 1.21.1's form. Until then they stay out of the jar.
 - **Loot tables, tags, language.** Same folders and form in 1.21.1.
+
+  > **Erratum (2026-11-28, slice 3):** Wrong for loot tables. Tags and the
+  > language file have the same form; the loot tables are written in
+  > 26.3's form, which 1.21.1 cannot read
+  > ([build plan](neoforge-1211-build-plan.md), slice 3 addendum).
 - **Generators.** Four providers are short and close to one-to-one: recipes
   (147 lines), loot (60), tags (65), language (48). The model provider (422
   lines) is written against generator classes 1.21.1 does not have, and on a
@@ -388,6 +393,12 @@ game's code, and each has a slice that proves or replaces it:
 > `main` plus `client`; the game tests as a second mod remain for slice 4.
 > How each was shown is in
 > [the build plan](neoforge-1211-build-plan.md), slice 2 addendum.
+
+> **Addendum (2026-11-28, slice 3 built):** Item 6 is answered: the
+> compiler found no Fabric call this brief missed, and seven game names the
+> Game Mapping table lacks. Item 5 is answered early: the tags load
+> unchanged, the loot tables do not. Both are in
+> [the build plan](neoforge-1211-build-plan.md), slice 3 addendum.
 
 ## Open Questions
 

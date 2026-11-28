@@ -2,6 +2,8 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision: as proposed. Slice 3 built it
+  the same day (pull request #15).
 - 2026-11-27 — Proposed — drafted with the port plan; awaiting the owner's
   decision.
 
@@ -95,3 +97,8 @@ then behave correctly is slice 5's question (ADR-005).
 
 - Brief, Not Verified 6: the compiler may find Fabric calls the first search
   missed. Slice 3 lists them in its plan addendum.
+
+> **Addendum (2026-11-28, slice 3 built):** The compiler found no further
+> Fabric call. It found seven game names the brief's mapping lacked; they
+> are listed in the build plan's slice 3 addendum. Decision 4, the
+> client-only mod class, is built in slice 6 with the client code.
