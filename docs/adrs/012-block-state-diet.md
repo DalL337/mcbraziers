@@ -117,3 +117,9 @@ placed again. The release notes say both.
   loading behaviour in decision 5 is from the game's source, not from a
   test.
 - The client's share of the cost has not been measured.
+
+> **Addendum (2026-11-28, delivery):** Both decisions were delivered by
+> PR #9 and ship as release 1.2.0. The first follow-up above is still open
+> at release: the saved-form test covers the game's loader, and no world
+> saved by 1.1.0 was available to load. The release notes state the two
+> changes of decision 5 and tell players to back up first.
