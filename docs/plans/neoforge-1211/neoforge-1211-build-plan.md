@@ -1200,6 +1200,17 @@ requesting player's pack.
 > signal fire are not on her list; they stay open unless she plays that
 > way and reports on it.
 
+> **Erratum (2026-11-28, the owner's correction, on the addendum above):**
+> The file she loaded is `mcbraziers-1.2.0-neoforge-1.21.1.jar`, not an
+> earlier build. The addendum's first bullet came from a wrong answer in
+> the dialog and does not hold, and she is not sent another jar. A jar of
+> that name was built after the release preparation renamed it, and no
+> code has changed since, so she is running the current code: the shared
+> model, the recipes with their conditions, the generated data. Her report
+> is therefore a first sign for the build as it stands. It is still her
+> word, passed on, with no log, picture or number seen, and the short list
+> is still what makes it the pack pass.
+
 ## Slice 11 — Release
 
 **Goal:** the NeoForge 1.21.1 jar is on the mod's listings.

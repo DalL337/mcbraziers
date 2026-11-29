@@ -154,6 +154,11 @@ integrations with other mods are out of scope (PRD).
 > - **Decision 3** is unchanged: the owner judges, on what was measured
 >   and what she reports.
 
+> **Erratum (2026-11-28, the owner's correction):** The build she had
+> loaded was not an early one. It is the current file,
+> `mcbraziers-1.2.0-neoforge-1.21.1.jar`, so the list is run on the file
+> she already has. The decision itself is unchanged.
+
 ## Consequences
 
 **Positive**
