@@ -2,6 +2,10 @@
 
 ## Status
 
+- 2026-11-29 — Slice 10 merged — pull request #23, on the owner's word.
+  The owner checked the three `placement` entries by hand in the pack and
+  took the dedicated server off the slice's list. Left: the owner's
+  review of the clean-game checklist's pairs, then the release.
 - 2026-11-29 — Slice 10, pack pass accepted — the owner accepted the
   numbers and the pack pass. The elytra boost, a moving Create structure,
   the skillet and Jade's tooltip are recorded as not checked. Still open
@@ -1405,6 +1409,40 @@ requesting player's pack.
 >   does, the release jar is run on one before it is published.
 > - From the clean-game half, the owner's: the review of the checklist's
 >   pairs, and the three `placement` entries.
+
+> **Addendum (2026-11-29, the owner's corners, in the pack):** In the
+> owner's own copy of the pack, a long run of copper wall braziers placed
+> by hand along a terrace joins round inside and outside corners ("inside
+> and outside corners are working"; the screenshot is kept on the owner's
+> machine). A close look at the picture found the grate and the rails
+> unbroken round both. That is the end state of the `placement` entries
+> P1 and P2, made with real clicks.
+>
+> The owner then strung a run across a gap between two tree trunks ("run
+> across a gap works"; a screenshot seen in the session, not kept). It
+> goes straight across with nothing behind the middle pieces, and they
+> stay up. That is P3. Over a gap the only thing to click is the newest
+> brazier, so it also shows what P1 and P2 check before the corner: a
+> click on a brazier carries the run straight on instead of turning it.
+>
+> **The three `placement` entries are checked by the owner,** in the pack,
+> by real clicks, on the owner's own build rather than the checklist's
+> set-up, so without pictures beside the Fabric references. What remains
+> of the clean-game half is the owner's review of the checklist's pairs.
+
+> **Addendum (2026-11-29, owner decisions: no server check in this slice,
+> and the merge):**
+>
+> - **The dedicated server is off this slice's list.** The pack is
+>   expected to be played on a hosted server later, once it runs well
+>   enough on the owner's machine to be played at all. A hosted server is
+>   a dedicated server, so the check is left for then, not dropped from
+>   the mod's life. What runs on a server already: the build starts the
+>   mod on two headless game-test servers, with and without copper bars,
+>   and its game tests pass on both.
+> - **Pull request #23 is merged** on the owner's word.
+> - **Left in slice 10:** the owner's review of the checklist's pairs.
+>   Then the release (slice 11).
 
 ## Slice 11 — Release
 

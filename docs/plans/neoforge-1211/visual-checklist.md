@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-29 — `placement` checked by the owner — P1 to P3 by real clicks,
+  in the requesting player's pack, on the owner's own build (last
+  section). The owner's review of the first pass's pairs is still to do.
 - 2026-11-28 — First pass run by machine — 15 of the 18 entries, each picture beside its
   Fabric reference; no defect found (last section). The owner's own run, and the three
   `placement` entries, are still to do.
@@ -1274,3 +1277,21 @@ and those references were taken standing.
 - **Checked by code, item 2.** The flame copper fire is expected to give
   off on this build is `mcbraziers:copper_fire_flame`. A game test now
   names each fire's flame, and the pictures of F1 hold its colours.
+
+## The `placement` Entries, Checked by the Owner, 2026-11-29
+
+The owner placed copper wall braziers by hand in the requesting player's
+pack (build plan, slice 10 addenda), on builds of the owner's own rather
+than this list's set-up:
+
+- **P1 and P2, the outside corner.** A long run along a terrace joins
+  round outside and inside corners. A close look at the screenshot found
+  the grate and the rails unbroken round both.
+- **P3, a run across a gap.** A run strung between two tree trunks goes
+  straight across, and the pieces with nothing behind them stay up. Over a
+  gap the only thing to click is the newest brazier, so the run also shows
+  what P1 and P2 check before the corner: a click on a brazier carries the
+  run straight on instead of turning it.
+
+Not done this way: the block states each entry names, and pictures beside
+the Fabric references. The owner judged the runs in the game.
