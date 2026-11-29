@@ -2,6 +2,10 @@
 
 ## Status
 
+- 2026-11-28 — Amended — owner decision: the pack pass is done by the
+  requesting player in her own pack, from a short list, with her logs read
+  afterwards (last addendum). Decision 2's measurement in the pack becomes
+  one start each way.
 - 2026-11-28 — Accepted — owner decision: as proposed. Slice 10 started the
   same day with its clean-game half; the owner installs the requesting
   player's pack for the other half.
@@ -132,6 +136,23 @@ integrations with other mods are out of scope (PRD).
 >
 > `./gradlew runClient -PwithoutMod` starts the development game without
 > the mod, for the "without" runs.
+
+> **Addendum (2026-11-28, owner decision: who runs the pack pass):** The
+> requesting player had loaded an early build into her pack and found no
+> issue. The owner then decided that she runs the pack pass herself, from
+> a short list, with the jar built from a fresh clone, instead of the pack
+> being installed on the owner's machine.
+>
+> - **Decision 2 in the pack:** start time is read from her two logs, one
+>   start with the mod and one without, so it has no spread. Memory is not
+>   measured in the pack. The clean-game measurement of slice 7 stands as
+>   the measured cost: three runs each way, with its spread.
+> - **Decision 4** is checked from her notes, her screenshots and her log.
+>   What her list does not reach (a moving Create structure, the elytra
+>   boost, a dedicated server unless she plays on one) is reported as not
+>   checked.
+> - **Decision 3** is unchanged: the owner judges, on what was measured
+>   and what she reports.
 
 ## Consequences
 

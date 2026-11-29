@@ -1173,6 +1173,33 @@ requesting player's pack.
 > **Not started:** the pack half. Neither the pack nor any NeoForge 1.21.1
 > game outside the development setup is on the machine yet.
 
+> **Addendum (2026-11-28, the requesting player's first report, and how the
+> pack half is done):** The owner relayed that the requesting player has
+> loaded the mod into her pack, "working with no issues so far". That is
+> the first time the mod has run in the pack it is for. It is recorded as
+> her word, passed on, and not as the pack pass:
+>
+> - The file she loaded was an earlier build of the port, under the name
+>   the jar had before the release preparation renamed it. Which build is
+>   not known. One from before slice 7 would carry the memory cost, and
+>   one from before slice 8 would have no recipes.
+> - No log, picture or number from her game has been seen.
+>
+> **Owner decision, the same day:** the pack half is done by her, in her
+> own pack, from a short list, and not on the owner's machine. She gets
+> the jar built from a fresh clone of the branch
+> (`mcbraziers-1.2.0-neoforge-1.21.1.jar`) and a list of things to craft,
+> place and look at, and sends back her notes, a few screenshots and two
+> log files: one start with the mod and one without. The logs are read
+> for errors and warnings naming the mod and for the start times.
+>
+> What this changes in the tasks above: the start time in the pack is
+> taken from one start each way, not three, and memory is not measured in
+> the pack (ADR-010, addendum). The pictures under the pack's renderer are
+> hers. A brazier on a moving Create structure and the elytra over a
+> signal fire are not on her list; they stay open unless she plays that
+> way and reports on it.
+
 ## Slice 11 — Release
 
 **Goal:** the NeoForge 1.21.1 jar is on the mod's listings.
