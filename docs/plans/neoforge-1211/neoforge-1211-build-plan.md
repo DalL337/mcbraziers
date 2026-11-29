@@ -2,6 +2,29 @@
 
 ## Status
 
+- 2026-11-29 — Slice 10, pack pass accepted — the owner accepted the
+  numbers and the pack pass. The elytra boost, a moving Create structure,
+  the skillet and Jade's tooltip are recorded as not checked. Still open
+  in the slice: whether
+  the requesting player plays on a dedicated server, and the owner's
+  review of the clean-game checklist.
+- 2026-11-29 — Slice 10, the pack pass seen through — the owner watched
+  the requesting player's session: the copper recipes craft and show in
+  JEI and EMI, food cooks, a Farmer's Delight pot heats, doused fires
+  relight in their colours, and Photon draws the coloured light. Not
+  tried: the elytra boost. Awaiting the owner's acceptance.
+- 2026-11-29 — Slice 10, the pack's pictures — two screenshots from the
+  requesting player's game: every brazier placement, both campfires and
+  the brazier item draw correctly, braziers hang on copper-coloured
+  chain, and a Farmer's Delight cooking pot heats over a brazier. Still
+  from her: the recipes crafted and in the recipe viewer, food cooking,
+  and whether she plays on a server.
+- 2026-11-28 — Slice 10, the pack's logs read — the requesting player
+  sent two logs, one start with the mod and one without. The current jar
+  loaded in her pack on NeoForge 21.1.268, no warning or error names the
+  mod, the copper recipes loaded against her pack's bars and nugget, and
+  the start was no slower with the mod. Her notes and pictures are still
+  to come, and the owner's judgement of the numbers.
 - 2026-11-28 — Slice 10 started — the owner accepted ADR-010. The
   clean-game half comes first: a first, machine-made pass of the visual
   checklist, each picture beside its Fabric reference, for the owner to
@@ -1117,17 +1140,23 @@ requesting player's pack.
 **Tasks**
 - ~~Get the pack's mod list and NeoForge build.~~ Both arrived 2026-11-28:
   the list, and NeoForge 21.1.268.
-- Build the jar from a fresh clone of the branch.
+- ~~Build the jar from a fresh clone of the branch.~~ Done 2026-11-28.
 - Clean game: the PRD's parity list and the visual checklist.
-- In the pack (ADR-010): start time and memory with and without the mod,
+- ~~In the pack (ADR-010): start time and memory with and without the mod,
   three runs each; the parity list; recipes in the pack's recipe viewer; the
   log; drawing under the pack's renderer mod; a dedicated server if the pack
-  is played on one.
-- The pack's own mods, as ADR-010's addendum lists them: a cooking pot and
+  is played on one.~~ Done by the requesting player, 2026-11-28, one start
+  each way by the owner's decision; accepted 2026-11-29. Whether she plays
+  on a dedicated server is still to be asked.
+- ~~The pack's own mods, as ADR-010's addendum lists them: a cooking pot and
   a skillet over a brazier; an elytra over a signal-fire brazier; a brazier
   on a moving Create structure; the brazier in the recipe viewer and the
-  block tooltip; the copper recipes with the pack's copper bars and nuggets.
-- Set the lowest NeoForge build the mod declares, from what was tested.
+  block tooltip; the copper recipes with the pack's copper bars and nuggets.~~
+  Done 2026-11-28 for the cooking pot, the recipe viewer and the copper
+  recipes. Not checked: the skillet, the elytra, the moving Create
+  structure and the block tooltip, none of them on her list.
+- ~~Set the lowest NeoForge build the mod declares, from what was tested.~~
+  21.1.266 stands, 2026-11-29.
 - Anything found goes back through the slice that owns it.
 
 **Tests:** the passes above, recorded here with the numbers.
@@ -1210,6 +1239,172 @@ requesting player's pack.
 > is therefore a first sign for the build as it stands. It is still her
 > word, passed on, with no log, picture or number seen, and the short list
 > is still what makes it the pack pass.
+
+> **Addendum (2026-11-28, the requesting player's two logs):** Her two
+> `latest.log` files arrived through the owner and were read on the
+> owner's machine. Nothing from them is copied here but the mod's own
+> lines and the times. No notes or screenshots came with them, so the
+> pack half is **read from the logs, and not yet complete.**
+>
+> **What the logs show.**
+>
+> - **The file.** `mcbraziers-1.2.0-neoforge-1.21.1.jar` loaded from her
+>   mods folder as MC Braziers 1.2.0, on NeoForge 21.1.268.
+> - **No warning and no error names the mod.** The log with the mod is a
+>   37-minute session in a world. Four of its 20,035 lines name the mod:
+>   the file found, the mod list, "MC Braziers loaded!" and the resource
+>   pack list. No exception has a frame in the mod's code. The warnings
+>   and errors before the world opens were compared with the other log's,
+>   shape by shape, and the play session's were grouped and read: they
+>   belong to other mods.
+> - **Start time, one start each way.**
+>
+>   | From the launcher's first line to | With the mod | Without |
+>   |---|---|---|
+>   | the first resource reload | 59 s | 66 s |
+>   | the block atlas being made | 88 s | 95 s |
+>
+>   The start with the mod was the shorter one. The mod's cost in the pack
+>   is therefore below what one start each way can show, and the
+>   clean-game measurement of slice 7 (about 3 seconds, about 230 MiB)
+>   stays the measured cost. The launcher's line is in whole seconds, the
+>   start with the mod was the first of the two, and a different shader
+>   pack was on at each start. Memory was not measured (ADR-010,
+>   addendum).
+> - **The copper recipes loaded as ADR-008 expects.** With the mod the
+>   game counted 79 more recipe advancements, and her world's recipe book
+>   held 79 of the mod's recipes: all 84 but the five fallbacks. So her
+>   pack has all eight copper bars and a copper nugget, every recipe that
+>   asks for them loaded, and no fallback did.
+> - **She built with it.** The world held copper braziers on a wall and on
+>   the floor, one joined to a neighbour, a hanging copper brazier, a
+>   brazier with soul fire, a Copper Campfire and an Amethyst Campfire,
+>   and she switched through five shader packs.
+>
+> **What they do not show**, and her notes or pictures still have to:
+> whether the copper recipes craft from her bars and nugget, what the
+> recipe viewer shows, whether a brazier hangs from her copper chain, the
+> colours of copper and amethyst fire, cooking, a cooking pot over a
+> brazier, the look under her renderer, and whether she plays on a server.
+>
+> **Two things to know.**
+>
+> - The start without the mod went into the test world, where the list
+>   said to stop at the title screen. The game removed that world's
+>   braziers and the brazier items she carried, which is what it does to
+>   any removed mod's blocks. The world was made for the test.
+> - The game counted 80 more recipes with the mod, one more than the mod's
+>   79. Neither log explains it or reports a problem with a recipe that
+>   the other does not. Her pack has mods that change recipes as they
+>   load.
+>
+> **The three statements the README and release notes rest on** (slice 11
+> addendum):
+>
+> - "NeoForge 21.1.266 or newer": the mod declares 21.1.266, the build it
+>   is compiled against, and ran on her 21.1.268. It stands (ADR-010,
+>   addendum on decision 5).
+> - "as Vanilla Backport does": the recipes loaded against her pack's
+>   bars and nugget. That they craft is hers to confirm.
+> - The start time and memory: the notes keep the clean-game figures. The
+>   pack adds nothing measurable to them.
+>
+> **Not checked**, as the addendum above said: a brazier on a moving
+> Create structure, the elytra over a signal fire, a dedicated server.
+
+> **Addendum (2026-11-29, the requesting player's two screenshots):** Two
+> pictures from her game came through the owner the next day. They are
+> kept on the owner's machine, not in the repository. Their minimap places
+> them in the logged world, in one of the chunk sections the start without
+> the mod later emptied, so they show the braziers before that start.
+>
+> **What they settle**, from the list the addendum above left open:
+>
+> - **The look under her renderer.** Floor, wall and hanging copper
+>   braziers, the Copper Campfire, the Amethyst Campfire and the copper
+>   brazier's item in the hotbar all draw as they should. The dark specks
+>   over the wall brazier are its smoke: the checklist's picture of a
+>   copper wall brazier (`A3-art-copper-wall-close-up`) shows the same
+>   specks in the Fabric build and the development game.
+> - **Hanging.** Two hanging copper braziers hang under a beam on
+>   copper-coloured chain.
+> - **Colours.** Normal fire in the braziers, green on the Copper Campfire,
+>   purple on the Amethyst Campfire.
+> - **Farmer's Delight.** A cooking pot on a floor brazier stands on its
+>   stand. That mod draws the stand only over a block in its tray heat
+>   sources, which take in `#minecraft:campfires`. The pot also steams,
+>   which it does while heated. So the pot heats over a brazier.
+>
+> **Still open, from her:** whether the copper recipes craft from her bars
+> and nugget, what the recipe viewer shows, food cooking on a brazier, and
+> whether she plays on a server. Soul fire, and copper or amethyst fire in
+> a brazier, are not in the pictures; the log shows a brazier with soul
+> fire in that world.
+
+> **Addendum (2026-11-29, the owner's account of her session):** The owner
+> watched her play and reported what the logs and pictures could not
+> show:
+>
+> - **Recipes.** The copper recipes craft from her pack's bars and nugget.
+>   They show in her recipe viewers, JEI with EMI over it, and moving the
+>   items from the viewer into the crafting table works. No clash was seen.
+> - **Cooking.** Food cooks on a brazier.
+> - **Farmer's Delight.** When she put the cooking pot down over a brazier
+>   it steamed, and she reached a goal: her log has "Dinner's Served!" at
+>   that time, the only goal of the session.
+> - **Putting out and relighting.** She put out the braziers and campfires
+>   and lit them again. Each came back with its own colour of flame.
+> - **Shaders.** Photon, which her log shows was on for part of the
+>   session, draws the coloured light correctly.
+>
+> **Not tried:** the elytra boost over a signal fire. A brazier on a moving
+> Create structure was not on her list and is not reported. Whether she
+> plays on a dedicated server is still to be asked.
+>
+> **The three statements the README and release notes rest on** now all
+> hold: the NeoForge build, the copper recipes with her pack's bars and
+> nugget (Vanilla Backport is in her pack), and the start time and memory
+> of the clean game.
+>
+> **What this leaves for slice 10's acceptance:**
+>
+> - The owner's judgement of the numbers and of the pack pass (ADR-010,
+>   decisions 3 and 4).
+> - From the clean-game half, still the owner's: the review of the
+>   checklist's pairs, and the three `placement` entries, which are
+>   particular wall runs placed by click and are not covered by her
+>   session.
+
+> **Addendum (2026-11-29, owner decision: the elytra boost stays
+> untested):** The owner installed her pack to try the elytra boost and
+> set the test aside: the pack runs too slowly on the owner's current
+> machine to be played. It is recorded as not checked, as ADR-010's
+> addendum provides for. From the code, it is expected to work: Quark's
+> boost asks for a lit signal fire in `minecraft:campfires` built on
+> vanilla's campfire block, and a floor brazier on a hay bale is all
+> three. Expected, not seen.
+
+> **Addendum (2026-11-29, owner decision: the numbers and the pack pass
+> accepted):** The owner accepted both, on the record above.
+>
+> - **The numbers (ADR-010, decision 3).** The measured cost is the clean
+>   game's of slice 7: about 3 seconds and about 230 MiB added to a start.
+>   In the pack, one start each way showed no cost above the difference
+>   between two starts. No block-state change follows.
+> - **The pack pass (decision 4).** As recorded in the addenda above. Not
+>   checked: the elytra boost, a brazier on a moving Create structure, a
+>   Farmer's Delight skillet over a brazier, and Jade's tooltip for a
+>   brazier.
+> - **The lowest NeoForge build the mod declares (decision 5)** stays
+>   21.1.266, the build it is compiled against; it ran on the pack's
+>   21.1.268. The README and the release notes already say so.
+>
+> **Still open in this slice:**
+>
+> - Whether the requesting player plays on a dedicated server. If she
+>   does, the release jar is run on one before it is published.
+> - From the clean-game half, the owner's: the review of the checklist's
+>   pairs, and the three `placement` entries.
 
 ## Slice 11 — Release
 
@@ -1295,4 +1490,4 @@ requesting player's pack.
 | ~~Slice 7's merge~~ | ~~Whether the floor-and-wall braziers draw through one shared model per block (slice 7 addendum; ADR-007, addendum of 2026-11-28). Recommended: yes~~ Decided 2026-11-28, owner: yes, with the merge of pull request #19 |
 | ~~Slice 8's recipes~~ | ~~How the recipes are written for 1.21.1: a conversion script, the generator now, or left to slice 9~~ Decided 2026-11-28, owner: the generator now, which accepts ADR-009 |
 | ~~Slice 8's merge~~ | ~~The ids, groups and unlocks of the five fallback recipes (recipe contract, amendment of 2026-11-28). Proposed: `<result>_from_copper_ingots` and `copper_campfire_from_copper_ingot`, in the bars recipe's group, unlocked by a copper ingot~~ Decided 2026-11-28, owner: as proposed |
-| Slice 10 | What load cost is acceptable (ADR-010, accepted 2026-11-28: the owner judges the numbers once the pack pass has them) |
+| ~~Slice 10~~ | ~~What load cost is acceptable (ADR-010, accepted 2026-11-28: the owner judges the numbers once the pack pass has them)~~ Decided 2026-11-29, owner: accepted, about 3 seconds and 230 MiB in a clean game and none measurable in the pack (slice 10 addendum) |
