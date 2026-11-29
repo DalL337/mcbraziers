@@ -2,6 +2,13 @@
 
 ## Status
 
+- 2026-11-28 — Slice 10 started — the owner accepted ADR-010. The
+  clean-game half comes first: a first, machine-made pass of the visual
+  checklist, each picture beside its Fabric reference, for the owner to
+  review. The pack half waits for the owner to install the requesting
+  player's pack.
+- 2026-11-28 — Release preparation merged — pull request #22, on the
+  owner's word.
 - 2026-11-28 — Release prepared — ahead of slice 10, on the owner's
   decision: the jar's file name, the branch's README for the NeoForge
   build and the release notes (pull request #22). Nothing is tagged or
@@ -1127,6 +1134,45 @@ requesting player's pack.
 
 **Acceptance:** the owner accepts the numbers and both passes.
 
+> **Addendum (2026-11-28, slice 10 started: the clean-game half):** The
+> owner accepted ADR-010 and chose to install the requesting player's pack
+> personally. Until it is there, the clean-game half was done as far as a
+> session can take it. Pull request #23.
+>
+> **The jar, from a fresh clone.** A clone of the branch built with the
+> full suite passing and nothing taken from the working folder. Its jar
+> holds 1,186 files: what the mod needs, nothing of the test mod or the
+> stand-in mod. Put by itself into the development game, with none of the
+> source folders loaded, it loaded, opened a world and drew the test scene,
+> with no error and no warning naming the mod, and the game loaded 1,341
+> recipes: vanilla's 1,290 and the mod's 51 for a game without copper bars.
+> A jar built on Windows and one built by CI differ in the line endings of
+> the 168 recipe and unlock files, which the game does not mind. This was a
+> rehearsal: the released jar is built again at release and run in a real
+> install.
+>
+> **The visual checklist, a first pass by machine.** 15 of the 18 entries
+> were built from the checklist's own commands in two empty worlds, and
+> photographed from its camera lines: 40 pictures, 38 of them beside their
+> Fabric references. All 28 pairs of the art and wall-corner entries were
+> looked at, and one of each fire-particle entry's, which repeat one camera
+> two seconds apart. **No defect was found.**
+> The differences seen are the ones the PRD's table expects (no copper
+> torch, vanilla's chain block above hanging copper braziers, no copper
+> bars pane or item) and the surroundings. All 13 joins the checklist
+> names were confirmed by asking the server for the block states. The
+> results are in
+> [the checklist](visual-checklist.md#first-pass-2026-11-28), entry by
+> entry.
+>
+> **Still the owner's, in a clean game:** the review of the pairs
+> (`temp/checklist-first-pass/` on the owner's machine), the three
+> `placement` entries, which need real clicks, what moves, and the PRD's
+> parity list by hand.
+>
+> **Not started:** the pack half. Neither the pack nor any NeoForge 1.21.1
+> game outside the development setup is on the machine yet.
+
 ## Slice 11 — Release
 
 **Goal:** the NeoForge 1.21.1 jar is on the mod's listings.
@@ -1211,4 +1257,4 @@ requesting player's pack.
 | ~~Slice 7's merge~~ | ~~Whether the floor-and-wall braziers draw through one shared model per block (slice 7 addendum; ADR-007, addendum of 2026-11-28). Recommended: yes~~ Decided 2026-11-28, owner: yes, with the merge of pull request #19 |
 | ~~Slice 8's recipes~~ | ~~How the recipes are written for 1.21.1: a conversion script, the generator now, or left to slice 9~~ Decided 2026-11-28, owner: the generator now, which accepts ADR-009 |
 | ~~Slice 8's merge~~ | ~~The ids, groups and unlocks of the five fallback recipes (recipe contract, amendment of 2026-11-28). Proposed: `<result>_from_copper_ingots` and `copper_campfire_from_copper_ingot`, in the bars recipe's group, unlocked by a copper ingot~~ Decided 2026-11-28, owner: as proposed |
-| Slice 10 | What load cost is acceptable (ADR-010) |
+| Slice 10 | What load cost is acceptable (ADR-010, accepted 2026-11-28: the owner judges the numbers once the pack pass has them) |

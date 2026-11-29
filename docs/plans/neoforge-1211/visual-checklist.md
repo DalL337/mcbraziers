@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-28 — First pass run by machine — 15 of the 18 entries, each picture beside its
+  Fabric reference; no defect found (last section). The owner's own run, and the three
+  `placement` entries, are still to do.
 - 2026-11-28 — Draft — written from the Fabric build's client game tests for slice 4 of the port; not yet run in game.
 
 ## What This Is
@@ -1173,3 +1176,101 @@ and particles, not vanilla's own look.
     braziers. A full Fabric run is over in about three minutes (verification
     rules, Rule 5). Whether one could age during a slower hand run was not
     looked into.
+
+## First pass, 2026-11-28
+
+Added 2026-11-28, in slice 10, on the owner's decision. A first pass made
+by machine, so that the owner's own pass can be a review of pictures. It is
+not the acceptance: that stays the owner's.
+
+### How it was made
+
+- Two empty worlds on the development server, one for `fire-particles` and
+  one for `art` with `wall-corners`, each built from this list's own
+  commands. Where an entry gives one column of a table as commands, the
+  others were written out from its table. Food was put on with
+  `/data merge block`, with a long cooking time so that it stays raw.
+- A row of command blocks moved a spectator through the camera lines, set
+  the time of day each asks for, and for A7 and A8 switched to creative and
+  filled the hotbar. A picture of the game window was taken a few seconds
+  into each view. Each picture carries its entry and screenshot name on
+  screen, and a chat line, which the references do not have.
+- The game was the development client with only the mod, on the port
+  branch at the commit that prepared the release.
+- Each picture was put under its Fabric reference, from the 42 files of the
+  full run of release 1.2.0. All 28 pairs of `art` and `wall-corners` were
+  looked at, and for A7 and A8 the two hotbars were also compared enlarged.
+  Of the `fire-particles` pictures, which are taken two seconds apart from
+  one camera per entry, one of each entry was looked at; the four of F1
+  were also counted for flame colours.
+- The pairs are on the owner's machine, not in the repository:
+  `temp/checklist-first-pass/`, one file per screenshot, named by entry and
+  screenshot name, reference on top.
+
+### What it found
+
+No defect. 38 of the 42 references have a pair, and F3, which has no
+reference, has two pictures. The other four references are the three
+`placement` entries', which need real clicks.
+
+| Entry | Pictures | Result |
+|---|---|---|
+| F1 | 4, one looked at | Matches. The copper flame's colours are only at column 3, the soul flame's only at column 2 (counted in all four pictures). Column 3 has no torch. |
+| F2 | 4, one looked at | Matches: each brazier burns its campfire's flame. |
+| F3 | 2, one looked at; no reference | The lone brazier smokes; the pit is one pit and smokes; the closed brazier sends up no column; the signal fire sends up tall smoke. Seen once, not counted. |
+| F4 | 2, one looked at | Matches. Tears on the crying bars, the crying brazier and the hanging one; none seen on the plain ones. |
+| A1 | 3 | Matches, food on the closed grate included. |
+| A2 | 1 | Matches: one closed pit, one open L. |
+| A3 | 6 | Matches, the bracket from three sides included. The chain blocks are vanilla's. |
+| A4 | 4 | Matches, all seven tiers in three placements, by day and by night. The copper column's chain block is vanilla's. |
+| A5 | 2 | Matches. No copper bars pane. |
+| A6 | 1 | Matches. |
+| A7 | 1 | Matches. The nine icons are the reference's, one for one. |
+| A8 | 1 | Matches for the five bars and the item in hand. Slot 6 has no copper bars. |
+| W1 | 4 | Matches, by day and by night. |
+| W2 | 2 | Matches. |
+| W3 | 3 | Matches. |
+
+In the 32 pictures looked at nothing is drawn as the missing texture and no
+part is missing, and neither game's log names a missing model or texture.
+
+**Differences seen, all of them expected** (Differences to expect on
+1.21.1): no copper wall torch in F1; vanilla's chain block above the
+hanging copper braziers in A3 and A4; no copper bars pane in A5 and no
+copper bars item in A8.
+
+**Differences in the surroundings, not in the mod:** this game draws
+clouds; the `fire-particles` pictures are about a tenth wider than their
+references, because a spectator's view is wider than a standing player's
+and those references were taken standing.
+
+### What it cannot judge
+
+- Anything that moves or takes time: flicker, how often lava sparks pop
+  (F2), how much smoke a pit sends up against a lone brazier (F3), that
+  stains stay still (A4, A5).
+- Anything that needs a click: the three `placement` entries, grates
+  opened and closed by hand, food put on by hand.
+- The owner's eye. A pair that matches at a glance can still differ in a
+  way a picture this size does not show.
+
+### What it settles in this list
+
+- **Open point 1, the commands.** Every command in the 15 entries ran
+  without an error on 1.21.1, and `/setblock` and `/fill` do leave pieces
+  joined: the server was asked for the states this list names (the pits of
+  A2 and F3, the troughs of A3, the corner piece of W1 and of W2, the five
+  pieces round W3's pillar, a bars pane of A5) and all 13 answers agreed.
+  The camera lines give the references' framing in spectator mode.
+- **Open points 4 and 5, the chain's colour.** Slice 8 recoloured the
+  chain on hanging copper braziers, one ramp for each aging stage. It was
+  looked at then for all four stages, enlarged, outside this list's scenes
+  (build plan, slice 8 addendum). A3 and A4 show the plain and the oxidized
+  stage.
+- **Differences to expect, F1, A3 and A4.** The "until slice 8" halves of
+  those lines are past: a copper-fire wall or hanging brazier gives off the
+  mod's own green flame, and a block in either chains tag holds a hanging
+  brazier.
+- **Checked by code, item 2.** The flame copper fire is expected to give
+  off on this build is `mcbraziers:copper_fire_flame`. A game test now
+  names each fire's flame, and the pictures of F1 hold its colours.

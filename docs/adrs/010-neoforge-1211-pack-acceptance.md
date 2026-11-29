@@ -2,6 +2,9 @@
 
 ## Status
 
+- 2026-11-28 — Accepted — owner decision: as proposed. Slice 10 started the
+  same day with its clean-game half; the owner installs the requesting
+  player's pack for the other half.
 - 2026-11-27 — Proposed — drafted with the port plan; awaiting the owner's
   decision and the requesting player's mod list (PRD Open Question 5).
 
